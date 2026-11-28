@@ -1,4 +1,4 @@
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 import {
   AuthHeader,
   Button,
@@ -6,16 +6,12 @@ import {
   UITextInput,
 } from "@src/components/shared";
 import { colors } from "@src/styles/colors";
-import {
-  AuthNavigationProp,
-  ProfileSetupRouteProp,
-} from "@src/utils/navigation";
+import { AuthNavigationProp } from "@src/utils/navigation";
 import { Image } from "expo-image";
 import { Controller, useForm } from "react-hook-form";
 import { StyleSheet, Text, View } from "react-native";
 
 const ProfileSetup = () => {
-  const route = useRoute<ProfileSetupRouteProp>();
   const nav = useNavigation<AuthNavigationProp>();
 
   const { control, handleSubmit } = useForm({
@@ -56,11 +52,15 @@ const ProfileSetup = () => {
         <Controller
           control={control}
           name="username"
-          render={({ field }) => (
+          rules={{
+            required: "Display name must be filled!",
+          }}
+          render={({ field, fieldState: { error } }) => (
             <UITextInput
               field={field}
               label="Display name"
               placeholder="Create your username"
+              error={error}
             />
           )}
         />
@@ -69,11 +69,7 @@ const ProfileSetup = () => {
       <View style={styles.footer}>
         <Button
           label="Continue"
-          onPress={handleSubmit(() =>
-            nav.navigate("SpaceSetup", {
-              id: route.params.id,
-            }),
-          )}
+          onPress={handleSubmit(() => nav.navigate("SpaceSetup"))}
         />
       </View>
     </View>

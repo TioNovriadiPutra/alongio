@@ -8,8 +8,12 @@ import {
 } from "@src/utils/navigation";
 import { Image } from "expo-image";
 import { Controller, useForm } from "react-hook-form";
+import useAuthController from "@src/controllers/authController";
+import { useLoading } from "@src/stores/pageStore";
 
 const VerifyEmail = () => {
+  const loadingState = useLoading((state) => state.show);
+
   const route = useRoute<VerifyEmailRouteProp>();
   const nav = useNavigation<AuthNavigationProp>();
 
@@ -18,6 +22,8 @@ const VerifyEmail = () => {
       otp: ["", "", "", "", "", ""],
     },
   });
+
+  const { resendOtpService, verifyOtpService } = useAuthController();
 
   return (
     <View style={styles.container}>
@@ -50,22 +56,26 @@ const VerifyEmail = () => {
               !val.some((text) => text === "") || "Code must be filled!",
           }}
           render={({ field, fieldState: { error } }) => (
-            <UIOTPInput field={field} label="Verification code" error={error} />
+            <UIOTPInput
+              field={field}
+              label="Verification code"
+              error={error}
+              onResend={resendOtpService}
+            />
           )}
         />
       </View>
 
       <View style={styles.footer}>
         <Button
+          disabled={loadingState}
+          isLoading={loadingState}
           label="Verify email"
-          onPress={handleSubmit(() => {
-            nav.replace("EmailVerified", {
-              id: "tio",
-            });
-          })}
+          onPress={handleSubmit(verifyOtpService)}
         />
 
         <TouchableOpacity
+          disabled={loadingState}
           style={styles.linkContainer}
           onPress={() => nav.replace("Register")}
         >

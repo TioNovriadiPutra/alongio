@@ -11,16 +11,10 @@ export type AuthStackParamList = {
   VerifyEmail: {
     email: string;
   };
-  ProfileSetup: {
-    id: string;
-  };
-  SpaceSetup: {
-    id: string;
-  };
+  EmailVerified: undefined;
+  ProfileSetup: undefined;
+  SpaceSetup: undefined;
   Login: undefined;
-  EmailVerified: {
-    id: string;
-  };
   ForgotPassword: undefined;
   CheckInbox: {
     email: string;
@@ -35,14 +29,6 @@ export const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 export type AuthNavigationProp = NativeStackNavigationProp<AuthStackParamList>;
 
 export type VerifyEmailRouteProp = RouteProp<AuthStackParamList, "VerifyEmail">;
-export type ProfileSetupRouteProp = RouteProp<
-  AuthStackParamList,
-  "ProfileSetup"
->;
-export type EmailVerifiedRouteProp = RouteProp<
-  AuthStackParamList,
-  "EmailVerified"
->;
 export type CheckInboxRouteProp = RouteProp<AuthStackParamList, "CheckInbox">;
 export type ChangePasswordRouteProp = RouteProp<
   AuthStackParamList,

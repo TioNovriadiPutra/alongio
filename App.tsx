@@ -4,6 +4,9 @@ import { StyleSheet } from "react-native";
 import * as SplashScreen from "expo-splash-screen";
 import { useFonts } from "expo-font";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "@src/utils/queryClient";
+import { Toast } from "@src/components/custom";
 
 SplashScreen.setOptions({
   duration: 2000,
@@ -22,9 +25,13 @@ const App = () => {
 
   return (
     <GestureHandlerRootView style={styles.container}>
-      <NavigationContainer>
-        <AuthRoute />
-      </NavigationContainer>
+      <QueryClientProvider client={queryClient}>
+        <NavigationContainer>
+          <AuthRoute />
+        </NavigationContainer>
+      </QueryClientProvider>
+
+      <Toast />
     </GestureHandlerRootView>
   );
 };
