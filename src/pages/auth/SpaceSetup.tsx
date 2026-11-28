@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import React, { useState } from "react";
+import { useState } from "react";
 import { colors } from "@src/styles/colors";
 import { AuthHeader, Button } from "@src/components/shared";
 import { Image } from "expo-image";

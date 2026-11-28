@@ -1,4 +1,12 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { colors } from "@src/styles/colors";
 import {
   AuthHeader,
@@ -11,8 +19,12 @@ import { useNavigation } from "@react-navigation/native";
 import { AuthNavigationProp } from "@src/utils/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { Sms } from "iconsax-react-nativejs";
+import useAuthController from "@src/controllers/authController";
+import { useLoading } from "@src/stores/pageStore";
 
 const Register = () => {
+  const loadingState = useLoading((state) => state.show);
+
   const nav = useNavigation<AuthNavigationProp>();
 
   const { control, handleSubmit } = useForm({
@@ -28,125 +40,141 @@ const Register = () => {
     name: "password",
   });
 
+  const { registerService } = useAuthController();
+
   return (
-    <View style={styles.container}>
-      <AuthHeader onBack={() => nav.replace("Greeting")} />
+    <KeyboardAvoidingView
+      style={styles.keyboardContainer}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <AuthHeader onBack={() => nav.replace("Greeting")} />
 
-      <View style={styles.headingContainer}>
-        <View style={styles.heading}>
-          <Text style={styles.title}>Create your{"\n"}account.</Text>
+        <View style={styles.headingContainer}>
+          <View style={styles.heading}>
+            <Text style={styles.title}>Create your{"\n"}account.</Text>
 
-          <Image
-            source={require("@src/assets/images/registerStar.webp")}
-            style={styles.registerStar}
-            contentFit="contain"
-            contentPosition="center"
-          />
-        </View>
-
-        <Text style={styles.subTitle}>
-          Start with an email address and password.
-        </Text>
-      </View>
-
-      <View style={styles.formContainer}>
-        <Controller
-          control={control}
-          name="email"
-          rules={{
-            required: "Email must be filled!",
-            pattern: {
-              value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-              message: "Invalid email format!",
-            },
-          }}
-          render={({ field, fieldState: { error } }) => (
-            <UITextInput
-              field={field}
-              label="Email address"
-              placeholder="Input your email address"
-              type="email-address"
-              error={error}
+            <Image
+              source={require("@src/assets/images/registerStar.webp")}
+              style={styles.registerStar}
+              contentFit="contain"
+              contentPosition="center"
             />
-          )}
-        />
+          </View>
 
-        <Controller
-          control={control}
-          name="password"
-          rules={{
-            required: "Password must be filled!",
-            minLength: {
-              value: 8,
-              message: "Password must at least 8 characters!",
-            },
-          }}
-          render={({ field, fieldState: { error } }) => (
-            <UITextInput
-              field={field}
-              label="Password"
-              placeholder="Create your password"
-              mode="password"
-              error={error}
-            />
-          )}
-        />
-
-        <Controller
-          control={control}
-          name="confirm_password"
-          rules={{
-            required: "Password confirmation must be filled!",
-            validate: (val) =>
-              val === password || "Password confirmation failed!",
-          }}
-          render={({ field, fieldState: { error } }) => (
-            <UITextInput
-              field={field}
-              label="Confirm password"
-              placeholder="Input your password"
-              mode="password"
-              error={error}
-            />
-          )}
-        />
-
-        <View style={styles.box}>
-          <Sms size={20} color={colors["ink"]} />
-
-          <Text style={styles.boxDesc}>
-            We’ll email you a code to verify your address.
+          <Text style={styles.subTitle}>
+            Start with an email address and password.
           </Text>
         </View>
-      </View>
 
-      <View style={styles.footer}>
-        <Button
-          label="Create account"
-          onPress={handleSubmit((data) =>
-            nav.navigate("VerifyEmail", {
-              email: data.email,
-            }),
-          )}
-        />
+        <View style={styles.formContainer}>
+          <Controller
+            control={control}
+            name="email"
+            rules={{
+              required: "Email must be filled!",
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: "Invalid email format!",
+              },
+            }}
+            render={({ field, fieldState: { error } }) => (
+              <UITextInput
+                field={field}
+                label="Email address"
+                placeholder="Input your email address"
+                type="email-address"
+                error={error}
+              />
+            )}
+          />
 
-        <View style={styles.linkContainer}>
-          <Text style={styles.link}>Already have an account? </Text>
+          <Controller
+            control={control}
+            name="password"
+            rules={{
+              required: "Password must be filled!",
+              minLength: {
+                value: 8,
+                message: "Password must at least 8 characters!",
+              },
+            }}
+            render={({ field, fieldState: { error } }) => (
+              <UITextInput
+                field={field}
+                label="Password"
+                placeholder="Create your password"
+                mode="password"
+                error={error}
+              />
+            )}
+          />
 
-          <TouchableOpacity onPress={() => nav.replace("Login")}>
-            <Text style={styles.link}>Log in</Text>
-          </TouchableOpacity>
+          <Controller
+            control={control}
+            name="confirm_password"
+            rules={{
+              required: "Password confirmation must be filled!",
+              validate: (val) =>
+                val === password || "Password confirmation failed!",
+            }}
+            render={({ field, fieldState: { error } }) => (
+              <UITextInput
+                field={field}
+                label="Confirm password"
+                placeholder="Input your password"
+                mode="password"
+                error={error}
+              />
+            )}
+          />
+
+          <View style={styles.box}>
+            <Sms size={20} color={colors["ink"]} />
+
+            <Text style={styles.boxDesc}>
+              We’ll email you a code to verify your address.
+            </Text>
+          </View>
         </View>
-      </View>
-    </View>
+
+        <View style={styles.footer}>
+          <Button
+            label="Create account"
+            disabled={loadingState}
+            isLoading={loadingState}
+            onPress={handleSubmit(registerService)}
+          />
+
+          <View style={styles.linkContainer}>
+            <Text style={styles.link}>Already have an account? </Text>
+
+            <TouchableOpacity
+              disabled={loadingState}
+              onPress={() => nav.replace("Login")}
+            >
+              <Text style={styles.link}>Log in</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 };
 
 export default Register;
 
 const styles = StyleSheet.create({
-  container: {
+  keyboardContainer: {
     flex: 1,
+    backgroundColor: colors["cream"],
+  },
+  container: {
+    flexGrow: 1,
     backgroundColor: colors["cream"],
     paddingTop: 47,
     paddingHorizontal: 20,

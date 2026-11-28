@@ -1,14 +1,26 @@
-import { StyleSheet, Text, TouchableOpacity } from "react-native";
+import {
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+} from "react-native";
 import { colors } from "@src/styles/colors";
 
 type Props = {
   mode?: "primary" | "secondary" | "destructive";
   label: string;
   disabled?: boolean;
+  isLoading?: boolean;
   onPress?: () => void;
 };
 
-const Button = ({ mode = "primary", label, disabled, onPress }: Props) => {
+const Button = ({
+  mode = "primary",
+  label,
+  disabled,
+  isLoading,
+  onPress,
+}: Props) => {
   return (
     <TouchableOpacity
       disabled={disabled}
@@ -27,6 +39,19 @@ const Button = ({ mode = "primary", label, disabled, onPress }: Props) => {
       ]}
       onPress={onPress}
     >
+      {isLoading && (
+        <ActivityIndicator
+          size={18}
+          color={
+            disabled
+              ? colors["muted"]
+              : mode === "primary"
+                ? colors["cream"]
+                : colors["ink"]
+          }
+        />
+      )}
+
       <Text
         style={[
           styles.label,
@@ -49,9 +74,12 @@ export default Button;
 
 const styles = StyleSheet.create({
   container: {
+    flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     paddingVertical: 18,
     borderRadius: 28,
+    gap: 8,
   },
   containerSecondary: {
     borderWidth: 1,

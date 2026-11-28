@@ -1,5 +1,7 @@
 import { useNavigation } from "@react-navigation/native";
 import { AuthHeader, Button, UITextInput } from "@src/components/shared";
+import useAuthController from "@src/controllers/authController";
+import { useLoading } from "@src/stores/pageStore";
 import { colors } from "@src/styles/colors";
 import { AuthNavigationProp } from "@src/utils/navigation";
 import { Image } from "expo-image";
@@ -7,14 +9,18 @@ import { Controller, useForm } from "react-hook-form";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 const Login = () => {
+  const loadingState = useLoading((state) => state.show);
+
   const nav = useNavigation<AuthNavigationProp>();
 
-  const { control } = useForm({
+  const { control, handleSubmit } = useForm({
     defaultValues: {
       email: "",
       password: "",
     },
   });
+
+  const { loginService } = useAuthController();
 
   return (
     <View style={styles.container}>
@@ -66,6 +72,7 @@ const Login = () => {
 
         <TouchableOpacity
           style={styles.forgotButton}
+          disabled={loadingState}
           onPress={() => nav.navigate("ForgotPassword")}
         >
           <Text style={styles.forgotLabel}>Forgot password?</Text>
@@ -73,12 +80,20 @@ const Login = () => {
       </View>
 
       <View style={styles.footer}>
-        <Button label="Log in" />
+        <Button
+          label="Log in"
+          disabled={loadingState}
+          isLoading={loadingState}
+          onPress={handleSubmit(loginService)}
+        />
 
         <View style={styles.registerContainer}>
           <Text style={styles.registerLabel}>New here? </Text>
 
-          <TouchableOpacity onPress={() => nav.navigate("Register")}>
+          <TouchableOpacity
+            disabled={loadingState}
+            onPress={() => nav.navigate("Register")}
+          >
             <Text style={styles.registerLabel}>Create an account</Text>
           </TouchableOpacity>
         </View>

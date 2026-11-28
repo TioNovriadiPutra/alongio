@@ -1,14 +1,10 @@
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { AuthHeader, Button, MascotAnimation } from "@src/components/shared";
 import { colors } from "@src/styles/colors";
-import {
-  AuthNavigationProp,
-  EmailVerifiedRouteProp,
-} from "@src/utils/navigation";
+import { AuthNavigationProp } from "@src/utils/navigation";
 import { StyleSheet, Text, View } from "react-native";
 
 const EmailVerified = () => {
-  const route = useRoute<EmailVerifiedRouteProp>();
   const nav = useNavigation<AuthNavigationProp>();
 
   return (
@@ -33,11 +29,7 @@ const EmailVerified = () => {
       <View style={styles.footer}>
         <Button
           label="Set up profile"
-          onPress={() =>
-            nav.replace("ProfileSetup", {
-              id: route.params.id,
-            })
-          }
+          onPress={() => nav.replace("ProfileSetup")}
         />
       </View>
     </View>
