@@ -66,7 +66,7 @@
 Most productivity apps feel like cold corporate spreadsheets. **Alongio** reimagines everyday personal and couple organization as a warm, character-driven companion—balancing thoughtful UX engineering with joyful visual craft.
 
 - **Two Seamless Modes**: Switch effortlessly between **Personal Mode** (private plans, private diary entries, solo meals) and **Couple Mode** (shared routines, collaborative memories, meal plans for two)—with privacy respected by default.
-- **Crafted End-to-End**: Every token, component, illustration, Lottie animation, toast state, and responsive breakpoint (`320px → 440px`) is authored in one cohesive system ([`design/Alongio.figcraft`](design/Alongio.figcraft) — **11 pages**, **404 reusable components**) before translating cleanly into React Native.
+- **Crafted End-to-End**: Every token, component, illustration, Lottie animation, toast state, and responsive breakpoint (`320px → 440px`) is authored in one cohesive system ([`design/Alongio.figcraft`](design/Alongio.figcraft) — **11 pages**, **412 reusable components**) before translating cleanly into React Native.
 - **Built for Tactile Delight**: Combines **UI-thread Reanimated 4 physics** with **11 custom 60fps one-shot Lottie cartoon assets**, all backed by `useReducedMotion()` accessibility fallbacks.
 
 ---
@@ -208,18 +208,24 @@ Alongio's visual direction is **Romantic Playful Geometric Abstract**—soft Bau
 - **Typography**: `Space Grotesk` (editorial geometric headings) paired with `DM Sans` (clean, legible UI & body copy).
 - **Responsive Engineering**: Validated across **7 logical mobile viewports** from compact `320 × 568` to large `440 × 956` using native Auto Layout, safe areas, and `≥ 48 × 48` minimum touch targets.
 
-### Cross-Flow Feedback, Toasts & System States
+### Cross-Flow Feedback, Global Top Toast & System States
 
-Every user journey ships with consistent, accessible feedback—**Success**, **Error**, **Warning**, and **Information** floating toasts plus **Message**, **Undo**, and **Retry** snackbars placed cleanly across all 8 flow pages.
+Every user journey ships with consistent, accessible feedback—**Success**, **Error**, **Warning**, and **Information** floating top toasts (`Section 19`) plus **Message**, **Undo**, and **Retry** snackbars placed cleanly across all 8 flow pages.
+
+<p align="center">
+  <img src="design/screens/feedback/19-global-top-toast.png" alt="Alongio Global Top Toast System" width="100%" />
+</p>
 
 <p align="center">
   <img src="design/screens/feedback/18-feedback-system-states.png" alt="Alongio Feedback & System States" width="100%" />
 </p>
 
 <details>
-<summary><strong>📸 View Toast &amp; Snackbar Placements Across All 8 App Flows (Click to expand)</strong></summary>
+<summary><strong>📸 View Toast Placements Across All 8 Flows &amp; Profile Photo Picker (Click to expand)</strong></summary>
 <br />
 
+- **Profile Setup · Photo Picker** (`Add profile photo`, `Photo selected`, `Change or remove photo`)
+  <img src="design/screens/01-authentication-onboarding/profile-setup-photo-picker.png" alt="Profile Setup Photo Picker Flow" width="100%" />
 - **Home** (`Welcome back!`, `Your space is ready`, `Connection is unstable`)
   <img src="design/screens/feedback/home-toasts.png" alt="Home Toasts" width="100%" />
 - **Tiny Planner** (`Task added`, `Task completed · Undo`, `Routine updated`, `Couldn't save · Retry`)
@@ -299,7 +305,8 @@ Alongio separates motion into **two clean layers** ([`design/MOTION.md`](design/
 | **Framework** | React Native `0.88.1` (New Architecture / Fabric) · Expo `~58.0.26` · React `19.3` · TypeScript `6.0` |
 | **Motion & Gestures** | `react-native-reanimated 4.7` · `react-native-gesture-handler 3.3` · `lottie-react-native 7.5` · `@gorhom/bottom-sheet 5` |
 | **Navigation** | `@react-navigation/native 7` · `@react-navigation/native-stack 7` |
-| **Backend & Data** | `@react-native-firebase/auth` · `@react-native-firebase/firestore` · `@react-native-firebase/storage` |
+| **State & Server Data** | `@tanstack/react-query 5` · `zustand 5` |
+| **Backend & Services** | `@react-native-firebase/auth` · `@react-native-firebase/firestore` · `@react-native-firebase/storage` · Express + TypeScript + Resend *(6-digit Email OTP)* |
 | **Forms & Media** | `react-hook-form 7` · `expo-image` · `expo-image-picker` · `expo-haptics` · `react-native-svg` · `date-fns 4` |
 | **Design & Prototyping** | FigCraft (`design/Alongio.figcraft`) · Tokenized Design System (`design/system/tokens.json`) |
 
@@ -310,7 +317,7 @@ alongio-v1/
 ├── assets/
 │   └── animations/          # 11 native-ready 60fps Lottie JSON mascot & confirmation assets
 ├── design/
-│   ├── Alongio.figcraft     # Master editable design file (11 pages · 404 components)
+│   ├── Alongio.figcraft     # Master editable design file (11 pages · 412 components)
 │   ├── DESIGN.md            # Brand identity, module guidelines & responsive standards
 │   ├── TOKENS.md            # Canonical palette, typography, spacing & geometry tokens
 │   ├── MOTION.md            # Two-layer Soft Playful Motion architecture & physics tokens
@@ -321,13 +328,15 @@ alongio-v1/
 │   └── mvp.md               # Complete MVP 1 functional specification
 └── src/
     ├── assets/              # Bundled fonts, images & runtime animation assets
-    ├── components/          # Shared primitives (MascotAnimation, Button, UIOTPInput) & custom UI
-    ├── interfaces/          # Shared TypeScript contracts
+    ├── components/          # Shared primitives (MascotAnimation, Button, UIOTPInput) & custom UI (Toast)
+    ├── controllers/         # TanStack Query mutation hooks coordinating UI loading, toasts & routing
+    ├── interfaces/          # Shared TypeScript contracts & response DTOs
     ├── pages/               # Feature screens (auth, home, planner, diary, kitchen, ...)
     ├── routes/              # React Navigation stacks & tab routing
-    ├── stores/              # App & user state management
+    ├── services/            # Firebase Auth/Firestore & OTP API integration layer
+    ├── stores/              # Zustand global UI state (loading, global top toast)
     ├── styles/              # Brand color palette & typography tokens
-    └── utils/               # Navigation helpers & utilities
+    └── utils/               # Firebase init, error mappers & navigation helpers
 ```
 
 ---
@@ -342,11 +351,14 @@ cd alongio
 # 2. Install dependencies
 npm install
 
-# 3. Start the Expo development server
+# 3. Configure local environment variables (.env — never commit this file)
+# EXPO_PUBLIC_API_URL=https://your-otp-service-url.example.com/api
+
+# 4. Start the Expo development server
 npx expo start
 ```
 
-> **Note:** Native Firebase modules (`@react-native-firebase/*`) and `lottie-react-native` require an Expo Development Build (`npx expo run:android` or `npx expo run:ios`) with your own `google-services.json` / `GoogleService-Info.plist`.
+> **Note:** Native Firebase modules (`@react-native-firebase/*`) and `lottie-react-native` require an Expo Development Build (`npx expo run:android` or `npx expo run:ios`) with your own local `google-services.json` / `GoogleService-Info.plist` and `.env` configuration (all excluded from version control).
 
 ---
 
@@ -388,11 +400,11 @@ main ──▶ feature/new ──▶ feature/new-dev (+ pull origin dev) ──�
 
 ## 🗺️ Roadmap
 
-- [x] Brand identity, token registry & 404-component FigCraft Design System
+- [x] Brand identity, token registry & 412-component FigCraft Design System
 - [x] Complete MVP UI flows across all 8 app domains (responsive `320px → 440px`)
-- [x] Cross-flow Feedback, Toast & Snackbar system across all 8 pages
+- [x] Cross-flow Feedback, Global Top Toast & Snackbar system across all 8 pages
 - [x] Custom 60fps Lottie mascots & motion specs for **Auth**, **Home**, and **Tiny Planner**
-- [ ] **In Progress**: React Native implementation of Authentication, Onboarding & Password Recovery
+- [ ] **In Progress**: React Native implementation of Authentication (Login, Register, 6-digit Email OTP), Profile Setup & Space Setup
 - [ ] Motion & Lottie storytelling packs for **Heart Diary** and **Little Kitchen**
 - [ ] Full implementation of **Tiny Planner**, **Heart Diary**, **Little Kitchen** & **Couple Space**
 
