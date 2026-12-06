@@ -16,7 +16,6 @@ import {
 import { useLoading, useToast } from "@src/stores/pageStore";
 import { AuthNavigationProp } from "@src/utils/navigation";
 import { useMutation } from "@tanstack/react-query";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAuthStore } from "@src/stores/authStore";
 
 function useAuthController() {
