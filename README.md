@@ -2,7 +2,9 @@
 
 <br />
 
-<h1>alongio<span style="color:#E88C9F">.</span></h1>
+<img src="design/assets/alongio-readme-icon.png" alt="Alongio App Icon" width="112" />
+
+<h1>alongio<span style="color:#A6A3E3">.</span></h1>
 
 <p><strong>A playful personal &amp; couple lifestyle companion — designed &amp; engineered from first principles.</strong></p>
 
@@ -221,9 +223,11 @@ Every user journey ships with consistent, accessible feedback—**Success**, **E
 </p>
 
 <details>
-<summary><strong>📸 View Toast Placements Across All 8 Flows &amp; Profile Photo Picker (Click to expand)</strong></summary>
+<summary><strong>📸 View App Icon QA, Toast Placements Across All 8 Flows &amp; Profile Photo Picker (Click to expand)</strong></summary>
 <br />
 
+- **App Icon &amp; Adaptive Identity** (`iOS 1024×1024 RGB`, `Play Store 512×512`, `Android Adaptive 66dp Safe Zone`, `Material You Monochrome`)
+  <img src="design/screens/alongio-app-icon-showcase.png" alt="Alongio App Icon QA Showcase" width="100%" />
 - **Home · Personal vs Couple Mode** (`alongio-home-personal.png` & `alongio-home.png`)
   <table><tr><td align="center" width="50%"><img src="design/screens/alongio-home-personal.png" alt="Home Personal Mode" width="240" /><br /><sub><strong>Personal Mode</strong></sub></td><td align="center" width="50%"><img src="design/screens/alongio-home.png" alt="Home Couple Mode" width="240" /><br /><sub><strong>Couple Mode</strong></sub></td></tr></table>
 - **Profile Setup · Photo Picker** (`Add profile photo`, `Photo selected`, `Change or remove photo`)
