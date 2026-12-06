@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Minimal Floating Heart -->
+  <path d="M512 372 C512 372 465 341 465 308 C465 289 480 275 498 275 C509 275 518 281 522 290 C526 281 535 275 546 275 C564 275 579 289 579 308 C579 341 532 372 532 372 C526 376 518 376 512 372 Z"
+        fill="#A6A3E3" transform="translate(-10, 12)"/>
+
+  <!-- Pink Circle Mascot -->
+  <circle cx="418" cy="492" r="108" fill="#E88C9F"/>
+  <g fill="#29272B">
+    <circle cx="394" cy="477" r="11.5"/>
+    <circle cx="441" cy="483" r="11.5"/>
+  </g>
+  <path d="M400 507 Q416 527 435 511" fill="none" stroke="#29272B" stroke-width="11" stroke-linecap="round"/>
+
+  <!-- Yellow Rounded Square Mascot -->
+  <g transform="rotate(7 596 502)">
+    <rect x="502" y="408" width="188" height="188" rx="50" fill="#F3D36B"/>
+    <circle cx="570" cy="489" r="11.5" fill="#29272B"/>
+    <circle cx="621" cy="489" r="11.5" fill="#29272B"/>
+    <path d="M577 516 Q595.5 536 614 516" fill="none" stroke="#29272B" stroke-width="11" stroke-linecap="round"/>
+  </g>
+
+  <!-- Editorial Wordmark -->
+  <text x="512" y="718" text-anchor="middle"
+        font-family="'Space Grotesk', sans-serif"
+        font-weight="700" font-size="112" letter-spacing="-4.5" fill="#29272B">alongio<tspan fill="#A6A3E3">.</tspan></text>
+</svg>
