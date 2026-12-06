@@ -24,7 +24,12 @@ export type AuthStackParamList = {
   };
 };
 
+export type AppStackParamList = {
+  Home: undefined;
+};
+
 export const AuthStack = createNativeStackNavigator<AuthStackParamList>();
+export const AppStack = createNativeStackNavigator<AppStackParamList>();
 
 export type AuthNavigationProp = NativeStackNavigationProp<AuthStackParamList>;
 

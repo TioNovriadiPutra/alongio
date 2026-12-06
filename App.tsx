@@ -7,6 +7,13 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@src/utils/queryClient";
 import { Toast } from "@src/components/custom";
+import { useAuthStore } from "@src/stores/authStore";
+import { useCallback, useEffect } from "react";
+import { onAuthStateChanged } from "@react-native-firebase/auth";
+import { firebaseAuth } from "@src/utils/firebase";
+import AppRoute from "@src/routes/AppRoute";
+
+SplashScreen.preventAutoHideAsync();
 
 SplashScreen.setOptions({
   duration: 2000,
@@ -14,6 +21,8 @@ SplashScreen.setOptions({
 });
 
 const App = () => {
+  const authState = useAuthStore();
+
   const [fontsLoaded] = useFonts({
     SpaceBold: require("@src/assets/fonts/SpaceGrotesk-Bold.ttf"),
     DMBold: require("@src/assets/fonts/DMSans-Bold.ttf"),
@@ -21,13 +30,52 @@ const App = () => {
     DMRegular: require("@src/assets/fonts/DMSans-Regular.ttf"),
   });
 
-  if (!fontsLoaded) return null;
+  useEffect(() => {
+    let authResolved = false;
+    let storageResolved = false;
+
+    const finishIfDone = () => {
+      if (authResolved && storageResolved) {
+        authState.setChecking(false);
+      }
+    };
+
+    authState.hydrateReady().finally(() => {
+      storageResolved = true;
+      finishIfDone();
+    });
+
+    const unsubscribe = onAuthStateChanged(firebaseAuth, (firebaseUser) => {
+      authState.setUser(firebaseUser);
+
+      authResolved = true;
+
+      finishIfDone();
+    });
+
+    return unsubscribe;
+  }, []);
+
+  const appReady = fontsLoaded && !authState.isChecking;
+
+  const onLayoutRootView = useCallback(async () => {
+    if (appReady) {
+      await SplashScreen.hideAsync();
+    }
+  }, [appReady]);
+
+  if (!appReady) return null;
+
+  const isLoggedIn = Boolean(authState.user) && authState.isReady;
 
   return (
-    <GestureHandlerRootView style={styles.container}>
+    <GestureHandlerRootView
+      style={styles.container}
+      onLayout={onLayoutRootView}
+    >
       <QueryClientProvider client={queryClient}>
         <NavigationContainer>
-          <AuthRoute />
+          {isLoggedIn ? <AppRoute /> : <AuthRoute />}
         </NavigationContainer>
       </QueryClientProvider>
 

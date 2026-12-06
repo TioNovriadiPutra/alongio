@@ -4,26 +4,71 @@ import {
   signInWithEmailAndPassword,
 } from "@react-native-firebase/auth";
 import {
+  LoginDTO,
   LoginInput,
   RegisterDTO,
   RegisterInput,
+  SetupProfileInput,
   VerifyOtpInput,
 } from "@src/interfaces/authInterface";
 import { ResType } from "@src/interfaces/responseInterface";
-import { firebaseAuth } from "@src/utils/firebase";
+import { firebaseAuth, firebaseDb } from "@src/utils/firebase";
 import {
+  errorResponse,
   loginErrorResponse,
+  mapError,
   registerErrorResponse,
   resendOtpErrorResponse,
   successResponse,
   verifyOtpErrorResponse,
 } from "@src/utils/serviceHelper";
+import {
+  doc,
+  getDoc,
+  serverTimestamp,
+  setDoc,
+} from "@react-native-firebase/firestore";
 
-export async function login(body: LoginInput): Promise<ResType> {
+export async function login(body: LoginInput): Promise<ResType<LoginDTO>> {
   try {
-    await signInWithEmailAndPassword(firebaseAuth, body.email, body.password);
+    const response = await signInWithEmailAndPassword(
+      firebaseAuth,
+      body.email,
+      body.password,
+    );
 
-    return successResponse("Login success!");
+    const user = response.user;
+
+    if (!user.emailVerified) {
+      await resendOtp().catch(() => null);
+
+      return successResponse("Please verify your email first!", {
+        email: user.email!,
+        nextStep: "VerifyEmail",
+      });
+    }
+
+    const profileSnap = await getDoc(doc(firebaseDb, "profiles", user.uid));
+    const profile = profileSnap.data();
+
+    if (!profile?.username?.trim()) {
+      return successResponse("Let's finish setting up your profile!", {
+        email: user.email!,
+        nextStep: "ProfileSetup",
+      });
+    }
+
+    if (!profile?.mode) {
+      return successResponse("Let's finish setting up your space!", {
+        email: user.email!,
+        nextStep: "SpaceSetup",
+      });
+    }
+
+    return successResponse("Login success!", {
+      email: user.email!,
+      nextStep: undefined,
+    });
   } catch (error) {
     throw loginErrorResponse(error);
   }
@@ -129,5 +174,76 @@ export async function verifyOtp(body: VerifyOtpInput): Promise<ResType> {
     return successResponse("Email verified");
   } catch (error) {
     throw verifyOtpErrorResponse(error);
+  }
+}
+
+export async function setupProfile(body: SetupProfileInput): Promise<ResType> {
+  try {
+    const user = firebaseAuth.currentUser;
+
+    if (!user) throw { status: 401 };
+
+    const cloudName = process.env.EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME;
+    const uploadPreset = process.env.EXPO_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
+
+    const formData = new FormData();
+
+    formData.append("file", {
+      uri: body.profile_pic,
+      type: "image/jpeg",
+      name: `profile_${user.uid}.jpg`,
+    } as any);
+    formData.append("upload_preset", uploadPreset);
+
+    const response = await fetch(
+      `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          file: body.profile_pic,
+          upload_preset: uploadPreset,
+        }),
+      },
+    );
+
+    const json = await response.json();
+
+    await setDoc(
+      doc(firebaseDb, "profiles", user.uid),
+      {
+        email: user.email,
+        username: body.username.trim(),
+        profile_pic: json.secure_url,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true },
+    );
+
+    return successResponse("Profile saved!");
+  } catch (error) {
+    throw errorResponse(error, "Couldn't save your profile. Please try again.");
+  }
+}
+
+export async function setupSpace(body: string): Promise<ResType> {
+  try {
+    const user = firebaseAuth.currentUser;
+
+    if (!user) throw { status: 401 };
+
+    await setDoc(
+      doc(firebaseDb, "profiles", user.uid),
+      {
+        mode: body,
+        coupleId: null,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true },
+    );
+
+    return successResponse("Your space is ready!");
+  } catch (error) {
+    throw mapError(error, "Couldn't save your space. Please try again.");
   }
 }

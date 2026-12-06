@@ -2,7 +2,12 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useCallback, useEffect, useRef } from "react";
 import { useToast } from "@src/stores/pageStore";
 import { colors } from "@src/styles/colors";
-import { CloseCircle, TickCircle, Warning2 } from "iconsax-react-nativejs";
+import {
+  CloseCircle,
+  InfoCircle,
+  TickCircle,
+  Warning2,
+} from "iconsax-react-nativejs";
 import Animated, {
   cancelAnimation,
   interpolate,
@@ -71,7 +76,11 @@ const Toast = () => {
         styles.container,
         {
           backgroundColor:
-            type === "success" ? colors["green"] : colors["pink"],
+            type === "success"
+              ? colors["green"]
+              : type === "info"
+                ? colors["lavender"]
+                : colors["pink"],
         },
         toastAnimatedStyle,
       ]}
@@ -79,6 +88,8 @@ const Toast = () => {
       <View style={styles.box}>
         {type === "success" ? (
           <TickCircle size={16} color={colors["ink"]} />
+        ) : type === "info" ? (
+          <InfoCircle size={16} color={colors["ink"]} />
         ) : (
           <Warning2 size={16} color={colors["ink"]} />
         )}

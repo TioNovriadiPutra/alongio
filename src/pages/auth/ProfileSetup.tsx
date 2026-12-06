@@ -5,6 +5,8 @@ import {
   UIProfileImageInput,
   UITextInput,
 } from "@src/components/shared";
+import useAuthController from "@src/controllers/authController";
+import { useLoading } from "@src/stores/pageStore";
 import { colors } from "@src/styles/colors";
 import { AuthNavigationProp } from "@src/utils/navigation";
 import { Image } from "expo-image";
@@ -12,6 +14,8 @@ import { Controller, useForm } from "react-hook-form";
 import { StyleSheet, Text, View } from "react-native";
 
 const ProfileSetup = () => {
+  const loadingState = useLoading((state) => state.show);
+
   const nav = useNavigation<AuthNavigationProp>();
 
   const { control, handleSubmit } = useForm({
@@ -20,6 +24,8 @@ const ProfileSetup = () => {
       username: "",
     },
   });
+
+  const { setupProfileService } = useAuthController();
 
   return (
     <View style={styles.container}>
@@ -69,7 +75,9 @@ const ProfileSetup = () => {
       <View style={styles.footer}>
         <Button
           label="Continue"
-          onPress={handleSubmit(() => nav.navigate("SpaceSetup"))}
+          onPress={handleSubmit(setupProfileService)}
+          disabled={loadingState}
+          isLoading={loadingState}
         />
       </View>
     </View>

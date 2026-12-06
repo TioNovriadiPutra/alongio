@@ -103,6 +103,19 @@ export const mapVerifyOtpError = (error: unknown): string => {
   return "Verification failed. Please try again.";
 };
 
+export const mapError = (error: unknown, message: string): string => {
+  const err = error as { status?: number; code?: string; message?: string };
+
+  switch (err.status) {
+    case 401:
+      return "Your session has expired. Please log in again.";
+    case 500:
+      return "Something wrong with the system. Please try again later.";
+  }
+
+  return message;
+};
+
 export function loginErrorResponse(error: unknown) {
   return {
     success: false,
@@ -143,6 +156,14 @@ export function verifyOtpErrorResponse(error: unknown) {
   return {
     success: false,
     message: mapVerifyOtpError(error),
+    data: error,
+  };
+}
+
+export function errorResponse(error: unknown, message: string) {
+  return {
+    success: false,
+    message: mapError(error, message),
     data: error,
   };
 }
