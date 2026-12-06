@@ -6,6 +6,8 @@ import { Image } from "expo-image";
 import { Lock1 } from "iconsax-react-nativejs";
 import { useNavigation } from "@react-navigation/native";
 import { AuthNavigationProp } from "@src/utils/navigation";
+import useAuthController from "@src/controllers/authController";
+import { useLoading } from "@src/stores/pageStore";
 
 const SPACE_DATA = [
   {
@@ -27,7 +29,11 @@ const SPACE_DATA = [
 const SpaceSetup = () => {
   const [currSpace, setCurrSpace] = useState<string | null>(null);
 
+  const loadingState = useLoading((state) => state.show);
+
   const nav = useNavigation<AuthNavigationProp>();
+
+  const { setupSpaceService } = useAuthController();
 
   return (
     <View style={styles.container}>
@@ -86,7 +92,11 @@ const SpaceSetup = () => {
       <View style={styles.footer}>
         <Button
           label={`Continue${currSpace ? ` in ${SPACE_DATA.find((item) => item.value === currSpace)?.label}` : ""}`}
-          disabled={currSpace === null}
+          disabled={currSpace === null || loadingState}
+          isLoading={loadingState}
+          onPress={() => {
+            if (currSpace) setupSpaceService(currSpace);
+          }}
         />
       </View>
     </View>

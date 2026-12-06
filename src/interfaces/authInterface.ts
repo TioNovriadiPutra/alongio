@@ -1,6 +1,16 @@
+import { AuthStackParamList } from "@src/utils/navigation";
+
 export interface LoginInput {
   email: string;
   password: string;
+}
+
+export interface LoginDTO {
+  email: string;
+  nextStep?: Extract<
+    keyof AuthStackParamList,
+    "VerifyEmail" | "ProfileSetup" | "SpaceSetup"
+  >;
 }
 
 export interface RegisterInput {
@@ -16,4 +26,9 @@ export interface RegisterDTO {
 
 export interface VerifyOtpInput {
   otp: string[];
+}
+
+export interface SetupProfileInput {
+  profile_pic: string | null;
+  username: string;
 }
