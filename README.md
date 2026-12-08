@@ -284,22 +284,22 @@ Alongio separates motion into **two clean layers** ([`design/MOTION.md`](design/
 </table>
 
 <details>
-<summary><strong>🎞️ Full Lottie Asset Inventory (12 Native-Ready Files in <code>assets/animations/</code>)</strong></summary>
+<summary><strong>🎞️ Full Lottie Asset Inventory (12 Native-Ready Files in <code>src/assets/animations/</code>)</strong></summary>
 
 | Asset | Module | Canvas | Motion Story |
 | :--- | :--- | :---: | :--- |
-| [`auth-splash-mascots.json`](assets/animations/auth-splash-mascots.json) | Auth · Splash | `350×350` | Paired mascot geometric entrance & warm settle |
-| [`auth-welcome-mascots.json`](assets/animations/auth-welcome-mascots.json) | Auth · Greeting | `350×322` | Squash anticipation, staggered jumps, wink & heart pop |
-| [`auth-onboarding-planner.json`](assets/animations/auth-onboarding-planner.json) | Onboarding · 1 | `350×322` | Calendar bounce & checkmark celebration boom |
-| [`auth-onboarding-diary.json`](assets/animations/auth-onboarding-diary.json) | Onboarding · 2 | `350×322` | Diary soar, ribbon sway & floating heart pop |
-| [`auth-onboarding-kitchen.json`](assets/animations/auth-onboarding-kitchen.json) | Onboarding · 3 | `350×322` | Cozy pot simmer, chopstick stir & rising steam |
-| [`auth-email-verified.json`](assets/animations/auth-email-verified.json) | Auth · Verified | `350×232` | Circle spring pop, checkmark draw-in & ink ray burst |
-| [`auth-reset-inbox.json`](assets/animations/auth-reset-inbox.json) | Auth · Reset | `350×232` | Airmail swoop-in, landing squash & flap seal draw |
-| [`home-personal-space-mascot.json`](assets/animations/home-personal-space-mascot.json) | Home · Personal | `354×163` | Solo mascot squash-leap, 4-point star spin-pop & wink |
-| [`home-shared-space-mascots.json`](assets/animations/home-shared-space-mascots.json) | Home · Couple | `354×163` | Paired couple lean-in, heart bloom & sparkle settle |
-| [`planner-progress-star.json`](assets/animations/planner-progress-star.json) | Tiny Planner | `120×79` | Star spin-pop & celebratory sparkles on progress |
-| [`planner-empty-mascots.json`](assets/animations/planner-empty-mascots.json) | Tiny Planner | `350×286` | Friendly empty-state mascot wave & gentle bob |
-| [`planner-levelup-celebration.json`](assets/animations/planner-levelup-celebration.json) | Together Growth | `350×304` | Paired couple high-five jump & milestone burst |
+| [`auth-splash-mascots.json`](src/assets/animations/auth-splash-mascots.json) | Auth · Splash | `350×350` | Paired mascot geometric entrance & warm settle |
+| [`auth-welcome-mascots.json`](src/assets/animations/auth-welcome-mascots.json) | Auth · Greeting | `350×322` | Squash anticipation, staggered jumps, wink & heart pop |
+| [`auth-onboarding-planner.json`](src/assets/animations/auth-onboarding-planner.json) | Onboarding · 1 | `350×322` | Calendar bounce & checkmark celebration boom |
+| [`auth-onboarding-diary.json`](src/assets/animations/auth-onboarding-diary.json) | Onboarding · 2 | `350×322` | Diary soar, ribbon sway & floating heart pop |
+| [`auth-onboarding-kitchen.json`](src/assets/animations/auth-onboarding-kitchen.json) | Onboarding · 3 | `350×322` | Cozy pot simmer, chopstick stir & rising steam |
+| [`auth-email-verified.json`](src/assets/animations/auth-email-verified.json) | Auth · Verified | `350×232` | Circle spring pop, checkmark draw-in & ink ray burst |
+| [`auth-reset-inbox.json`](src/assets/animations/auth-reset-inbox.json) | Auth · Reset | `350×232` | Airmail swoop-in, landing squash & flap seal draw |
+| [`home-personal-space-mascot.json`](src/assets/animations/home-personal-space-mascot.json) | Home · Personal | `354×163` | Solo mascot squash-leap, 4-point star spin-pop & wink |
+| [`home-shared-space-mascots.json`](src/assets/animations/home-shared-space-mascots.json) | Home · Couple | `354×163` | Paired couple lean-in, heart bloom & sparkle settle |
+| [`planner-progress-star.json`](src/assets/animations/planner-progress-star.json) | Tiny Planner | `120×79` | Star spin-pop & celebratory sparkles on progress |
+| [`planner-empty-mascots.json`](src/assets/animations/planner-empty-mascots.json) | Tiny Planner | `350×286` | Friendly empty-state mascot wave & gentle bob |
+| [`planner-levelup-celebration.json`](src/assets/animations/planner-levelup-celebration.json) | Together Growth | `350×304` | Paired couple high-five jump & milestone burst |
 
 </details>
 
@@ -321,8 +321,7 @@ Alongio separates motion into **two clean layers** ([`design/MOTION.md`](design/
 
 ```text
 alongio-v1/
-├── assets/
-│   └── animations/          # 12 native-ready 60fps Lottie JSON mascot & confirmation assets
+├── assets/                  # App Store, Android Adaptive, Material You monochrome icons & favicon (app.json)
 ├── design/
 │   ├── Alongio.figcraft     # Master editable design file (11 pages · 412 components)
 │   ├── DESIGN.md            # Brand identity, module guidelines & responsive standards
@@ -334,7 +333,7 @@ alongio-v1/
 │   ├── product.md           # Product vision & user modes
 │   └── mvp.md               # Complete MVP 1 functional specification
 └── src/
-    ├── assets/              # Bundled fonts, images & runtime animation assets
+    ├── assets/              # Ready-to-use bundled fonts, .webp illustrations, splash screen & 12 60fps Lottie JSONs
     ├── components/          # Shared primitives (MascotAnimation, Button, UIOTPInput, UIProfileImageInput) & custom UI (Toast)
     ├── controllers/         # TanStack Query mutation hooks coordinating UI loading, toasts & routing
     ├── interfaces/          # Shared TypeScript contracts & response DTOs

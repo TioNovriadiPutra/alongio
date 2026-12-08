@@ -5,3 +5,5 @@ export { default as AuthHeader } from "./AuthHeader";
 export { default as UIOTPInput } from "./UIOTPInput";
 export { default as UIProfileImageInput } from "./UIProfileImageInput";
 export { default as MascotAnimation } from "./MascotAnimation";
+export { default as PressableScale } from "./PressableScale";
+export { default as SlidingTabs } from "./SlidingTabs";
