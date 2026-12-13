@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { Pressable, StyleProp, ViewStyle } from "react-native";
+import { Pressable, PressableProps, StyleProp, ViewStyle } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -9,7 +9,10 @@ import Animated, {
 import * as Haptics from "expo-haptics";
 import { motion } from "@src/styles/motion";
 
-type Props = {
+type Props = Pick<
+  PressableProps,
+  "accessibilityRole" | "accessibilityLabel" | "accessibilityState" | "disabled"
+> & {
   children: ReactNode;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
@@ -25,6 +28,10 @@ const PressableScale = ({
   containerStyle,
   scaleTo = 0.97,
   haptic = false,
+  accessibilityRole,
+  accessibilityLabel,
+  accessibilityState,
+  disabled = false,
 }: Props) => {
   const scale = useSharedValue(1);
   const opacity = useSharedValue(1);
@@ -37,13 +44,19 @@ const PressableScale = ({
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       style={containerStyle}
+      accessibilityRole={accessibilityRole}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={accessibilityState}
       onPressIn={() => {
+        if (disabled) return;
         if (haptic) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         scale.value = withTiming(scaleTo, { duration: motion.duration.press });
         opacity.value = withTiming(0.92, { duration: motion.duration.press });
       }}
       onPressOut={() => {
+        if (disabled) return;
         scale.value = withSpring(1, motion.spring.mascot);
         opacity.value = withTiming(1, { duration: motion.duration.release });
       }}

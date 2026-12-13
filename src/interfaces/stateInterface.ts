@@ -14,11 +14,42 @@ export type ToastStateType = {
   hideToast: () => void;
 };
 
+export type UserMode = "personal" | "couple";
+
+export type NotificationPreferences = {
+  taskReminders: boolean;
+  sharedActivity: boolean;
+  sharedDiary: boolean;
+  mealReminders: boolean;
+  partnerUpdates: boolean;
+  togetherGrowth: boolean;
+};
+
+export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
+  taskReminders: true,
+  sharedActivity: true,
+  sharedDiary: true,
+  mealReminders: true,
+  partnerUpdates: true,
+  togetherGrowth: true,
+};
+
+export type UserProfile = {
+  email: string | null;
+  username: string | null;
+  profile_pic: string | null;
+  mode: UserMode;
+  coupleId: string | null;
+  notifications: NotificationPreferences;
+};
+
 export type AuthStateType = {
   user: User | null;
+  profile: UserProfile | null;
   isReady: boolean;
   isChecking: boolean;
   setUser: (user: User | null) => void;
+  setProfile: (profile: UserProfile | null) => void;
   setChecking: (val: boolean) => void;
   setReady: (val: boolean) => Promise<void>;
   hydrateReady: () => Promise<void>;

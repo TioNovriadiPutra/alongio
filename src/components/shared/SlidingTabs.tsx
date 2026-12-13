@@ -46,6 +46,13 @@ const SlidingTabs = <T extends string>({
   const handleSelect = (key: T) => {
     if (key === activeTab) return;
     Haptics.selectionAsync();
+    if (tabWidth > 0) {
+      const nextIndex = tabs.findIndex((tab) => tab.key === key);
+      const targetX = nextIndex * tabWidth;
+      indicatorX.value = reducedMotion
+        ? targetX
+        : withSpring(targetX, motion.spring.mascot);
+    }
     onChange(key);
   };
 
@@ -79,13 +86,7 @@ const SlidingTabs = <T extends string>({
             style={styles.tabButton}
           >
             {TabIcon && <TabIcon size={15} color={colors["ink"]} />}
-            <Text
-              numberOfLines={1}
-              style={[
-                styles.tabLabel,
-                { fontFamily: isActive ? "DMBold" : "DMMedium" },
-              ]}
-            >
+            <Text numberOfLines={1} style={styles.tabLabel}>
               {label}
             </Text>
           </Pressable>
@@ -124,7 +125,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   tabLabel: {
-    fontSize: 11.5,
+    fontFamily: "DMBold",
+    fontSize: 11,
     color: colors["ink"],
   },
 });

@@ -1,5 +1,18 @@
-import { useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useCallback, useState } from "react";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+} from "react-native-reanimated";
 import {
   Add,
   ArrowSwapHorizontal,
@@ -8,8 +21,18 @@ import {
   TextalignLeft,
 } from "iconsax-react-nativejs";
 import { PressableScale, SlidingTabs } from "@src/components/shared";
+import {
+  PlannerAgenda,
+  PlannerCalendar,
+  PlannerOverview,
+  PlannerRoutines,
+} from "@src/components/custom";
 import { colors } from "@src/styles/colors";
+import { motion } from "@src/styles/motion";
+import { useAuthStore } from "@src/stores/authStore";
 import { dateFormatter } from "@src/utils/uiHelper";
+import { useNavigation } from "@react-navigation/native";
+import { AppNavigationProp } from "@src/utils/navigation";
 
 const PLANNER_TABS = [
   { key: "overview", label: "Overview", Icon: Category },
@@ -23,36 +46,173 @@ type PlannerTabKey = (typeof PLANNER_TABS)[number]["key"];
 const Plans = () => {
   const [activeTab, setActiveTab] = useState<PlannerTabKey>("overview");
 
+  const mode = useAuthStore((state) => state.profile?.mode ?? "personal");
+
+  const nav = useNavigation<AppNavigationProp>();
+  const insets = useSafeAreaInsets();
+  const isPersonalMode = mode === "personal";
+
+  const { width: pageWidth } = useWindowDimensions();
+  const reducedMotion = useReducedMotion();
+  const pagerX = useSharedValue(0);
+
+  const pagerStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: pagerX.value }],
+  }));
+
+  const isOverview = activeTab === "overview";
+  const isRoutines = activeTab === "routines";
+  const headerTitle =
+    activeTab === "agenda"
+      ? "Daily agenda"
+      : activeTab === "calendar"
+        ? "Calendar"
+        : isRoutines
+          ? "Routines"
+          : "Tiny Planner";
+
+  const handleTabChange = useCallback(
+    (nextTab: PlannerTabKey) => {
+      const nextIndex = PLANNER_TABS.findIndex((tab) => tab.key === nextTab);
+      const targetX = -nextIndex * pageWidth;
+      pagerX.value = reducedMotion
+        ? targetX
+        : withSpring(targetX, motion.spring.mascot);
+      setActiveTab(nextTab);
+    },
+    [pageWidth, pagerX, reducedMotion],
+  );
+
+  const handleSeeAgenda = useCallback(() => {
+    handleTabChange("agenda");
+  }, [handleTabChange]);
+
+  const handleAddPlan = useCallback(() => {
+    nav.navigate("AddPlan");
+  }, [nav]);
+
+  const handleAddRoutine = useCallback(() => {
+    nav.navigate("AddRoutine");
+  }, [nav]);
+
+  const handleOpenGrowth = useCallback(() => {
+    nav.navigate("TogetherGrowth");
+  }, [nav]);
+
+  const handleSelectRoutine = useCallback(
+    (id: string) => {
+      nav.navigate("RoutineDetail", { id });
+    },
+    [nav]
+  );
+
+  const handleSelectTask = useCallback(
+    (id: string) => {
+      nav.navigate("PlanDetail", { id });
+    },
+    [nav]
+  );
+
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={styles.header}>
-        <View style={styles.headline}>
-          <Text style={styles.date}>
-            {dateFormatter(new Date()).toUpperCase()}
-          </Text>
-          <Text style={styles.title}>Tiny Planner</Text>
+    <View style={[styles.container, { paddingTop: Math.max(insets.top, 49) }]}>
+      <View style={styles.topArea}>
+        <View style={styles.header}>
+          <View style={styles.headline}>
+            <Text style={styles.date}>
+              {isOverview
+                ? dateFormatter(new Date()).toUpperCase()
+                : "TINY PLANNER"}
+            </Text>
+            <Text style={[styles.title, isRoutines && styles.titleRoutines]}>
+              {headerTitle}
+            </Text>
+          </View>
+
+          {!isRoutines && (
+            <PressableScale
+              scaleTo={0.93}
+              haptic
+              style={[styles.addButton, !isOverview && styles.addButtonDark]}
+              onPress={handleAddPlan}
+              accessibilityRole="button"
+              accessibilityLabel="Add task"
+            >
+              <Add
+                size={24}
+                color={isOverview ? colors["ink"] : colors["cream"]}
+              />
+            </PressableScale>
+          )}
         </View>
 
-        <PressableScale
-          scaleTo={0.93}
-          haptic
-          style={styles.addButton}
-          onPress={() => {}}
-        >
-          <Add size={24} color={colors["ink"]} />
-        </PressableScale>
+        <SlidingTabs
+          tabs={PLANNER_TABS}
+          activeTab={activeTab}
+          onChange={handleTabChange}
+        />
       </View>
 
-      <SlidingTabs
-        tabs={PLANNER_TABS}
-        activeTab={activeTab}
-        onChange={setActiveTab}
-      />
-    </ScrollView>
+      <View style={styles.pagerViewport}>
+        <Animated.View
+          style={[
+            styles.pagerTrack,
+            { width: pageWidth * PLANNER_TABS.length },
+            pagerStyle,
+          ]}
+        >
+          <ScrollView
+            style={[styles.tabPage, { width: pageWidth }]}
+            contentContainerStyle={styles.tabContent}
+            showsVerticalScrollIndicator={false}
+          >
+            <PlannerOverview
+              isActive={isOverview}
+              isPersonalMode={isPersonalMode}
+              onSeeAgenda={handleSeeAgenda}
+              onSelectTask={handleSelectTask}
+            />
+          </ScrollView>
+
+          <ScrollView
+            style={[styles.tabPage, { width: pageWidth }]}
+            contentContainerStyle={styles.tabContent}
+            showsVerticalScrollIndicator={false}
+          >
+            <PlannerAgenda
+              isPersonalMode={isPersonalMode}
+              onAddTask={handleAddPlan}
+              onSelectTask={handleSelectTask}
+            />
+          </ScrollView>
+
+          <ScrollView
+            style={[styles.tabPage, { width: pageWidth }]}
+            contentContainerStyle={styles.tabContent}
+            showsVerticalScrollIndicator={false}
+          >
+            <PlannerCalendar
+              isPersonalMode={isPersonalMode}
+              onViewAgenda={handleSeeAgenda}
+              onSelectTask={handleSelectTask}
+            />
+          </ScrollView>
+
+          <ScrollView
+            style={[styles.tabPage, { width: pageWidth }]}
+            contentContainerStyle={styles.tabContent}
+            showsVerticalScrollIndicator={false}
+          >
+            <PlannerRoutines
+              isActive={isRoutines}
+              isPersonalMode={isPersonalMode}
+              onOpenGrowth={handleOpenGrowth}
+              onSelectRoutine={handleSelectRoutine}
+              onNewRoutine={handleAddRoutine}
+            />
+          </ScrollView>
+        </Animated.View>
+      </View>
+    </View>
   );
 };
 
@@ -62,11 +222,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors["cream"],
-    paddingHorizontal: 20,
-    paddingTop: 49,
   },
-  content: {
-    paddingBottom: 112,
+  topArea: {
+    paddingHorizontal: 20,
   },
   header: {
     flexDirection: "row",
@@ -80,14 +238,19 @@ const styles = StyleSheet.create({
   date: {
     fontFamily: "DMBold",
     fontSize: 12,
+    lineHeight: 18,
     color: colors["muted"],
-    letterSpacing: 0.85,
   },
   title: {
     fontFamily: "SpaceBold",
-    fontSize: 33,
-    letterSpacing: -1.25,
+    fontSize: 36,
+    lineHeight: 42,
+    letterSpacing: -0.7,
     color: colors["ink"],
+  },
+  titleRoutines: {
+    fontSize: 34,
+    lineHeight: 40,
   },
   addButton: {
     width: 48,
@@ -98,5 +261,24 @@ const styles = StyleSheet.create({
     borderColor: colors["ink"],
     alignItems: "center",
     justifyContent: "center",
+  },
+  addButtonDark: {
+    backgroundColor: colors["ink"],
+    borderWidth: 0,
+  },
+  pagerViewport: {
+    flex: 1,
+    overflow: "hidden",
+  },
+  pagerTrack: {
+    flex: 1,
+    flexDirection: "row",
+  },
+  tabPage: {
+    flex: 1,
+  },
+  tabContent: {
+    paddingHorizontal: 20,
+    paddingBottom: 112,
   },
 });
