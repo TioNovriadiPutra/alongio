@@ -12,6 +12,12 @@ import {
   VerifyOtpInput,
 } from "@src/interfaces/authInterface";
 import { ResType } from "@src/interfaces/responseInterface";
+import {
+  DEFAULT_NOTIFICATION_PREFERENCES,
+  NotificationPreferences,
+  UserMode,
+  UserProfile,
+} from "@src/interfaces/stateInterface";
 import { firebaseAuth, firebaseDb } from "@src/utils/firebase";
 import {
   errorResponse,
@@ -25,6 +31,7 @@ import {
 import {
   doc,
   getDoc,
+  onSnapshot,
   serverTimestamp,
   setDoc,
 } from "@react-native-firebase/firestore";
@@ -246,4 +253,62 @@ export async function setupSpace(body: string): Promise<ResType> {
   } catch (error) {
     throw mapError(error, "Couldn't save your space. Please try again.");
   }
+}
+
+export function subscribeUserProfile(
+  uid: string,
+  onChange: (profile: UserProfile | null) => void,
+): () => void {
+  return onSnapshot(
+    doc(firebaseDb, "profiles", uid),
+    (snap) => {
+      if (!snap.exists()) {
+        onChange(null);
+        return;
+      }
+
+      const data = snap.data();
+      const mode: UserMode = data?.mode === "couple" ? "couple" : "personal";
+      const rawNotifs = data?.notifications ?? {};
+      const notifications: NotificationPreferences = {
+        taskReminders:
+          typeof rawNotifs.taskReminders === "boolean"
+            ? rawNotifs.taskReminders
+            : DEFAULT_NOTIFICATION_PREFERENCES.taskReminders,
+        sharedActivity:
+          typeof rawNotifs.sharedActivity === "boolean"
+            ? rawNotifs.sharedActivity
+            : DEFAULT_NOTIFICATION_PREFERENCES.sharedActivity,
+        sharedDiary:
+          typeof rawNotifs.sharedDiary === "boolean"
+            ? rawNotifs.sharedDiary
+            : DEFAULT_NOTIFICATION_PREFERENCES.sharedDiary,
+        mealReminders:
+          typeof rawNotifs.mealReminders === "boolean"
+            ? rawNotifs.mealReminders
+            : DEFAULT_NOTIFICATION_PREFERENCES.mealReminders,
+        partnerUpdates:
+          typeof rawNotifs.partnerUpdates === "boolean"
+            ? rawNotifs.partnerUpdates
+            : DEFAULT_NOTIFICATION_PREFERENCES.partnerUpdates,
+        togetherGrowth:
+          typeof rawNotifs.togetherGrowth === "boolean"
+            ? rawNotifs.togetherGrowth
+            : DEFAULT_NOTIFICATION_PREFERENCES.togetherGrowth,
+      };
+
+      onChange({
+        email: typeof data?.email === "string" ? data.email : null,
+        username: typeof data?.username === "string" ? data.username : null,
+        profile_pic:
+          typeof data?.profile_pic === "string" ? data.profile_pic : null,
+        mode,
+        coupleId: typeof data?.coupleId === "string" ? data.coupleId : null,
+        notifications,
+      });
+    },
+    () => {
+      onChange(null);
+    },
+  );
 }

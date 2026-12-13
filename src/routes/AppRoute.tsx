@@ -1,15 +1,177 @@
-import { AppStack } from "@src/utils/navigation";
-import { Home } from "@src/pages/app";
+import { useEffect } from "react";
+import { useNavigation } from "@react-navigation/native";
+import * as Notifications from "expo-notifications";
+import { AppNavigationProp, AppStack, AppTab } from "@src/utils/navigation";
+import {
+  AboutAlongio,
+  AccountPassword,
+  AccountSettings,
+  AddPlan,
+  AddRoutine,
+  EditPlan,
+  EditProfile,
+  EditRoutine,
+  ExperienceMode,
+  Home,
+  Me,
+  NotificationSettings,
+  PauseRoutine,
+  PlanDetail,
+  Plans,
+  PrivacySettings,
+  RoutineDetail,
+  RoutineHistory,
+  TogetherGrowth,
+  Us,
+} from "@src/pages/app";
+import { CustomBottomTab } from "@src/components/custom";
+import { toDateKey } from "@src/interfaces/plannerInterface";
+import { subscribeUserProfile } from "@src/services/authService";
+import { toggleTaskComplete } from "@src/services/plannerService";
+import { checkInRoutine } from "@src/services/routineService";
+import { useAuthStore } from "@src/stores/authStore";
+import {
+  cancelTaskReminder,
+  configureLocalNotifications,
+  MARK_COMPLETE_ACTION_ID,
+  ROUTINE_CHECK_IN_ACTION_ID,
+} from "@src/utils/notificationHelper";
+import { queryClient } from "@src/utils/queryClient";
 
-const AppRoute = () => {
+const MainAppRoute = () => {
   return (
-    <AppStack.Navigator
+    <AppTab.Navigator
       initialRouteName="Home"
+      tabBar={(props) => <CustomBottomTab {...props} />}
       screenOptions={{
         headerShown: false,
       }}
     >
-      <AppStack.Screen name="Home" component={Home} />
+      <AppTab.Screen name="Home" component={Home} />
+      <AppTab.Screen name="Plans" component={Plans} />
+      <AppTab.Screen name="Us" component={Us} />
+      <AppTab.Screen name="Me" component={Me} />
+    </AppTab.Navigator>
+  );
+};
+
+const AppRoute = () => {
+  const user = useAuthStore((state) => state.user);
+  const setProfile = useAuthStore((state) => state.setProfile);
+
+  const nav = useNavigation<AppNavigationProp>();
+
+  useEffect(() => {
+    configureLocalNotifications();
+
+    const sub = Notifications.addNotificationResponseReceivedListener(
+      (response) => {
+        const data = response.notification.request.content.data as {
+          type?: string;
+          taskId?: string;
+          routineId?: string;
+        };
+
+        if (data?.type === "task" && typeof data.taskId === "string") {
+          if (response.actionIdentifier === MARK_COMPLETE_ACTION_ID) {
+            const taskId = data.taskId;
+            const uid = useAuthStore.getState().user?.uid ?? null;
+            void toggleTaskComplete({ id: taskId, isCompleted: true })
+              .then(() => {
+                void cancelTaskReminder(taskId);
+                void Notifications.dismissNotificationAsync(
+                  response.notification.request.identifier,
+                );
+                if (uid) {
+                  void queryClient.invalidateQueries({
+                    queryKey: ["plannerTasks", uid],
+                  });
+                }
+              })
+              .catch(() => null);
+            return;
+          }
+
+          nav.navigate("PlanDetail", { id: data.taskId });
+          return;
+        }
+
+        if (data?.type === "routine" && typeof data.routineId === "string") {
+          if (response.actionIdentifier === ROUTINE_CHECK_IN_ACTION_ID) {
+            const routineId = data.routineId;
+            const todayKey = toDateKey(new Date());
+            const uid = useAuthStore.getState().user?.uid ?? null;
+            void checkInRoutine({
+              routineId,
+              dateKey: todayKey,
+              completed: true,
+            })
+              .then(() => {
+                void Notifications.dismissNotificationAsync(
+                  response.notification.request.identifier,
+                );
+                if (uid) {
+                  void queryClient.invalidateQueries({
+                    queryKey: ["plannerRoutines", uid],
+                  });
+                  void queryClient.invalidateQueries({
+                    queryKey: [
+                      "routineOccurrences",
+                      uid,
+                      routineId,
+                      todayKey.slice(0, 7),
+                    ],
+                  });
+                }
+              })
+              .catch(() => null);
+            return;
+          }
+
+          nav.navigate("RoutineDetail", { id: data.routineId });
+        }
+      },
+    );
+
+    return () => sub.remove();
+  }, [nav]);
+
+  useEffect(() => {
+    if (!user?.uid) {
+      setProfile(null);
+      return;
+    }
+
+    return subscribeUserProfile(user.uid, setProfile);
+  }, [user?.uid, setProfile]);
+
+  return (
+    <AppStack.Navigator
+      initialRouteName="MainApp"
+      screenOptions={{
+        headerShown: false,
+      }}
+    >
+      <AppStack.Screen name="MainApp" component={MainAppRoute} />
+      <AppStack.Screen name="AddPlan" component={AddPlan} />
+      <AppStack.Screen name="PlanDetail" component={PlanDetail} />
+      <AppStack.Screen name="EditPlan" component={EditPlan} />
+      <AppStack.Screen name="AddRoutine" component={AddRoutine} />
+      <AppStack.Screen name="RoutineDetail" component={RoutineDetail} />
+      <AppStack.Screen name="EditRoutine" component={EditRoutine} />
+      <AppStack.Screen name="RoutineHistory" component={RoutineHistory} />
+      <AppStack.Screen name="PauseRoutine" component={PauseRoutine} />
+      <AppStack.Screen name="TogetherGrowth" component={TogetherGrowth} />
+      <AppStack.Screen name="ExperienceMode" component={ExperienceMode} />
+      <AppStack.Screen name="EditProfile" component={EditProfile} />
+      <AppStack.Screen name="AccountSettings" component={AccountSettings} />
+      <AppStack.Screen name="AccountPassword" component={AccountPassword} />
+      <AppStack.Screen name="PrivacySettings" component={PrivacySettings} />
+      <AppStack.Screen
+        name="NotificationSettings"
+        component={NotificationSettings}
+      />
+      <AppStack.Screen name="AboutAlongio" component={AboutAlongio} />
     </AppStack.Navigator>
   );
 };

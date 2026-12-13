@@ -35,6 +35,16 @@
       ],
       "expo-image",
       "expo-font",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "largeIcon": "./assets/icon.png",
+          "color": "#E88C9F",
+          "defaultChannel": "alongio-reminders",
+          "sounds": ["./src/assets/sounds/alongio_chime.wav"]
+        }
+      ],
       "@react-native-firebase/app",
       "@react-native-firebase/auth"
     ],

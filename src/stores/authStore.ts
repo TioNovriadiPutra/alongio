@@ -4,9 +4,11 @@ import { create } from "zustand";
 
 export const useAuthStore = create<AuthStateType>((set) => ({
   user: null,
+  profile: null,
   isReady: false,
   isChecking: true,
   setUser: (user) => set({ user }),
+  setProfile: (profile) => set({ profile }),
   setChecking: (isChecking) => set({ isChecking }),
   setReady: async (val) => {
     if (val) {

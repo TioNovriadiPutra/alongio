@@ -1,8 +1,17 @@
-import { RouteProp } from "@react-navigation/native";
+import {
+  CompositeNavigationProp,
+  NavigatorScreenParams,
+  RouteProp,
+} from "@react-navigation/native";
 import {
   createNativeStackNavigator,
   NativeStackNavigationProp,
 } from "@react-navigation/native-stack";
+import {
+  BottomTabNavigationProp,
+  createBottomTabNavigator,
+} from "@react-navigation/bottom-tabs";
+import { UserMode } from "@src/interfaces/stateInterface";
 
 export type AuthStackParamList = {
   Greeting: undefined;
@@ -24,18 +33,98 @@ export type AuthStackParamList = {
   };
 };
 
-export type AppStackParamList = {
+export type PlannerTabKey = "overview" | "agenda" | "calendar" | "routines";
+
+export type MainAppStackParamList = {
   Home: undefined;
+  Plans:
+    | {
+        tab?: PlannerTabKey;
+      }
+    | undefined;
+  Us: undefined;
+  Me:
+    | {
+        switchedMode?: UserMode;
+        profileUpdated?: boolean;
+      }
+    | undefined;
+};
+
+export type AppStackParamList = {
+  MainApp: NavigatorScreenParams<MainAppStackParamList> | undefined;
+  AddPlan: undefined;
+  PlanDetail: {
+    id: string;
+  };
+  EditPlan: {
+    id: string;
+  };
+  AddRoutine: undefined;
+  RoutineDetail: {
+    id: string;
+  };
+  EditRoutine: {
+    id: string;
+  };
+  RoutineHistory: {
+    id: string;
+  };
+  PauseRoutine: {
+    id: string;
+  };
+  TogetherGrowth: undefined;
+  ExperienceMode: undefined;
+  EditProfile: undefined;
+  AccountSettings:
+    | {
+        passwordUpdated?: boolean;
+      }
+    | undefined;
+  AccountPassword: undefined;
+  PrivacySettings: undefined;
+  NotificationSettings: undefined;
+  AboutAlongio: undefined;
 };
 
 export const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 export const AppStack = createNativeStackNavigator<AppStackParamList>();
+export const AppTab = createBottomTabNavigator<MainAppStackParamList>();
 
 export type AuthNavigationProp = NativeStackNavigationProp<AuthStackParamList>;
+export type AppNavigationProp = CompositeNavigationProp<
+  BottomTabNavigationProp<MainAppStackParamList>,
+  NativeStackNavigationProp<AppStackParamList>
+>;
 
 export type VerifyEmailRouteProp = RouteProp<AuthStackParamList, "VerifyEmail">;
 export type CheckInboxRouteProp = RouteProp<AuthStackParamList, "CheckInbox">;
 export type ChangePasswordRouteProp = RouteProp<
   AuthStackParamList,
   "ChangePassword"
+>;
+export type PlanDetailRouteProp = RouteProp<AppStackParamList, "PlanDetail">;
+export type EditPlanRouteProp = RouteProp<AppStackParamList, "EditPlan">;
+export type RoutineDetailRouteProp = RouteProp<
+  AppStackParamList,
+  "RoutineDetail"
+>;
+export type EditRoutineRouteProp = RouteProp<AppStackParamList, "EditRoutine">;
+export type RoutineHistoryRouteProp = RouteProp<
+  AppStackParamList,
+  "RoutineHistory"
+>;
+export type PauseRoutineRouteProp = RouteProp<
+  AppStackParamList,
+  "PauseRoutine"
+>;
+export type MeRouteProp = RouteProp<MainAppStackParamList, "Me">;
+export type PlansRouteProp = RouteProp<MainAppStackParamList, "Plans">;
+export type AccountSettingsRouteProp = RouteProp<
+  AppStackParamList,
+  "AccountSettings"
+>;
+export type AccountSettingsNavigationProp = NativeStackNavigationProp<
+  AppStackParamList,
+  "AccountSettings"
 >;
