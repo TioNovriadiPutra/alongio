@@ -1,5 +1,5 @@
 import { useCallback, useRef } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ReduceMotion, useReducedMotion } from "react-native-reanimated";
 import BottomSheet, {
@@ -12,6 +12,7 @@ import BottomSheet, {
 import * as Haptics from "expo-haptics";
 import Svg, { Path } from "react-native-svg";
 import { Trash } from "iconsax-react-nativejs";
+import { useLoading } from "@src/stores/pageStore";
 import { colors } from "@src/styles/colors";
 import { motion } from "@src/styles/motion";
 import PressableScale from "./PressableScale";
@@ -21,6 +22,7 @@ type ConfirmDeleteSheetProps = {
   description: string;
   confirmLabel?: string;
   cancelLabel?: string;
+  closeOnConfirm?: boolean;
   onConfirm: () => void;
   onClose: () => void;
 };
@@ -30,9 +32,12 @@ const ConfirmDeleteSheet = ({
   description,
   confirmLabel = "Delete task",
   cancelLabel = "Keep task",
+  closeOnConfirm = true,
   onConfirm,
   onClose,
 }: ConfirmDeleteSheetProps) => {
+  const isLoading = useLoading((state) => state.show);
+
   const sheetRef = useRef<BottomSheet>(null);
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
@@ -43,8 +48,9 @@ const ConfirmDeleteSheet = ({
   });
 
   const handleClose = useCallback(() => {
+    if (isLoading) return;
     sheetRef.current?.close();
-  }, []);
+  }, [isLoading]);
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (
@@ -53,28 +59,24 @@ const ConfirmDeleteSheet = ({
         disappearsOnIndex={-1}
         appearsOnIndex={0}
         opacity={0.28}
-        pressBehavior="close"
+        pressBehavior={isLoading ? "none" : "close"}
         style={[props.style, styles.backdrop]}
       />
     ),
-    []
+    [isLoading]
   );
 
   const renderHandle = useCallback(
     () => (
       <View style={styles.headerBand}>
-        <Svg
-          width={114}
-          height={82}
-          viewBox="0 0 114 82"
-          style={styles.headerCorner}
-          pointerEvents="none"
-        >
-          <Path
-            d="M0 0 L114 0 L114 82 L58 82 C59.6 44.6 35.8 10.9 0 0 Z"
-            fill={colors["lavender"]}
-          />
-        </Svg>
+        <View style={styles.headerCorner} pointerEvents="none">
+          <Svg width={114} height={82} viewBox="0 0 114 82">
+            <Path
+              d="M0 0 L114 0 L114 82 L58 82 C59.6 44.6 35.8 10.9 0 0 Z"
+              fill={colors["lavender"]}
+            />
+          </Svg>
+        </View>
 
         <View style={styles.handlePill} />
 
@@ -82,10 +84,12 @@ const ConfirmDeleteSheet = ({
           <Text style={styles.headerTitle}>{title}</Text>
 
           <SheetTouchable
-            style={styles.closeButton}
+            style={[styles.closeButton, isLoading && styles.disabledControl]}
             onPress={handleClose}
+            disabled={isLoading}
             activeOpacity={0.75}
             accessibilityRole="button"
+            accessibilityState={{ disabled: isLoading }}
             accessibilityLabel="Close delete confirmation"
           >
             <Svg width={14} height={14} viewBox="0 0 14 14">
@@ -100,12 +104,15 @@ const ConfirmDeleteSheet = ({
         </View>
       </View>
     ),
-    [handleClose, title]
+    [handleClose, isLoading, title]
   );
 
   const handleConfirm = () => {
+    if (isLoading) return;
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-    sheetRef.current?.close();
+    if (closeOnConfirm) {
+      sheetRef.current?.close();
+    }
     onConfirm();
   };
 
@@ -114,7 +121,7 @@ const ConfirmDeleteSheet = ({
       ref={sheetRef}
       index={0}
       enableDynamicSizing
-      enablePanDownToClose
+      enablePanDownToClose={!isLoading}
       animateOnMount={!reducedMotion}
       animationConfigs={animationConfigs}
       backdropComponent={renderBackdrop}
@@ -139,22 +146,40 @@ const ConfirmDeleteSheet = ({
         <View style={styles.actions}>
           <PressableScale
             scaleTo={0.97}
-            style={styles.deleteButton}
+            disabled={isLoading}
+            style={[
+              styles.deleteButton,
+              isLoading && styles.deleteButtonDisabled,
+            ]}
             onPress={handleConfirm}
             accessibilityRole="button"
+            accessibilityState={{ disabled: isLoading, busy: isLoading }}
             accessibilityLabel={confirmLabel}
           >
-            <View style={styles.deleteIconWell}>
-              <Trash size={18} color={colors["ink"]} />
-            </View>
-            <Text style={styles.actionLabel}>{confirmLabel}</Text>
+            {isLoading ? (
+              <ActivityIndicator size={18} color={colors["muted"]} />
+            ) : (
+              <View style={styles.deleteIconWell}>
+                <Trash size={18} color={colors["ink"]} />
+              </View>
+            )}
+            <Text
+              style={[
+                styles.actionLabel,
+                isLoading && styles.actionLabelDisabled,
+              ]}
+            >
+              {confirmLabel}
+            </Text>
           </PressableScale>
 
           <PressableScale
             scaleTo={0.97}
-            style={styles.keepButton}
+            disabled={isLoading}
+            style={[styles.keepButton, isLoading && styles.disabledControl]}
             onPress={handleClose}
             accessibilityRole="button"
+            accessibilityState={{ disabled: isLoading }}
             accessibilityLabel={cancelLabel}
           >
             <Text style={styles.actionLabel}>{cancelLabel}</Text>
@@ -263,6 +288,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
+  deleteButtonDisabled: {
+    backgroundColor: colors["lavender"],
+  },
   deleteIconWell: {
     width: 32,
     height: 32,
@@ -284,5 +312,11 @@ const styles = StyleSheet.create({
     fontFamily: "DMBold",
     fontSize: 15,
     color: colors["ink"],
+  },
+  actionLabelDisabled: {
+    color: colors["muted"],
+  },
+  disabledControl: {
+    opacity: 0.45,
   },
 });

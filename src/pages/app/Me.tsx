@@ -130,28 +130,20 @@ const Me = () => {
         <View style={styles.heroCard}>
           <View style={styles.paperPorthole} pointerEvents="none" />
 
-          <Svg
-            width={223}
-            height={72}
-            viewBox="0 0 223 72"
-            style={styles.creamPocket}
-            pointerEvents="none"
-          >
-            <Path d="M0 72 L159 0 L223 72 Z" fill={colors["cream"]} />
-          </Svg>
+          <View style={styles.creamPocket} pointerEvents="none">
+            <Svg width={223} height={72} viewBox="0 0 223 72">
+              <Path d="M0 72 L159 0 L223 72 Z" fill={colors["cream"]} />
+            </Svg>
+          </View>
 
-          <Svg
-            width={18}
-            height={18}
-            viewBox="0 0 18 18"
-            style={styles.heroStar}
-            pointerEvents="none"
-          >
-            <Path
-              d="M9 0 C9 6 12 9 18 9 C12 9 9 12 9 18 C9 12 6 9 0 9 C6 9 9 6 9 0 Z"
-              fill={colors["ink"]}
-            />
-          </Svg>
+          <View style={styles.heroStar} pointerEvents="none">
+            <Svg width={18} height={18} viewBox="0 0 18 18">
+              <Path
+                d="M9 0 C9 6 12 9 18 9 C12 9 9 12 9 18 C9 12 6 9 0 9 C6 9 9 6 9 0 Z"
+                fill={colors["ink"]}
+              />
+            </Svg>
+          </View>
 
           <View style={styles.avatarWrap}>
             <MeProfileAvatar photoUri={profile?.profile_pic} />

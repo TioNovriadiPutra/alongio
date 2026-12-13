@@ -1,10 +1,9 @@
-import { memo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import {
   addDays,
   addMonths,
   format,
-  isSameDay,
   isSameMonth,
   startOfMonth,
   startOfWeek,
@@ -13,56 +12,108 @@ import {
 import * as Haptics from "expo-haptics";
 import { ArrowLeft2, ArrowRight2 } from "iconsax-react-nativejs";
 import { PressableScale } from "@src/components/shared";
+import { PlannerTask, toDateKey } from "@src/interfaces/plannerInterface";
+import {
+  getRoutinesForDate,
+  PlannerRoutine,
+} from "@src/interfaces/routineInterface";
 import { colors } from "@src/styles/colors";
-import PlannerTaskRow, { PlannerTaskItem } from "./PlannerTaskRow";
+import PlannerErrorState from "./PlannerErrorState";
+import PlannerSkeleton from "./PlannerSkeleton";
+import PlannerTaskRow from "./PlannerTaskRow";
+import RoutineCard from "./RoutineCard";
 
 const WEEKDAY_LABELS = ["M", "Tu", "W", "Th", "F", "Sa", "Su"] as const;
 
-// shortcut: static preview task markers & selected-day list for Calendar slicing, replace with plannerController data once wired
-const PREVIEW_TASK_DAYS = new Set([6, 12, 19, 20, 22, 25, 28]);
-
-const PREVIEW_SCHEDULE_TASKS: PlannerTaskItem[] = [
-  { id: "1", title: "Pick up coffee", time: "8:30 AM", visibility: "Personal" },
-  { id: "2", title: "Dinner together", time: "7:00 PM", visibility: "Shared" },
-];
-
-const PREVIEW_PERSONAL_SCHEDULE_TASKS: PlannerTaskItem[] = [
-  { id: "1", title: "Pick up coffee", time: "8:30 AM", visibility: "Personal" },
-  {
-    id: "2",
-    title: "Plan tomorrow’s breakfast",
-    time: "7:00 PM",
-    visibility: "Personal",
-  },
-];
-
 type PlannerCalendarProps = {
+  tasks: PlannerTask[];
+  routines?: PlannerRoutine[];
+  isLoading?: boolean;
+  isError?: boolean;
+  isRetrying?: boolean;
   isPersonalMode?: boolean;
+  onRetry?: () => void;
   onViewAgenda: () => void;
   onSelectTask?: (id: string) => void;
+  onSelectRoutine?: (id: string) => void;
+  onToggleTask?: (id: string, isCompleted: boolean) => void;
 };
 
 const PlannerCalendar = ({
+  tasks,
+  routines = [],
+  isLoading = false,
+  isError = false,
+  isRetrying = false,
   isPersonalMode = false,
+  onRetry,
   onViewAgenda,
   onSelectTask,
+  onSelectRoutine,
+  onToggleTask,
 }: PlannerCalendarProps) => {
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
   const [viewMonth, setViewMonth] = useState<Date>(() =>
     startOfMonth(new Date())
   );
-  const [completedIds, setCompletedIds] = useState<string[]>([]);
 
-  const scheduleTasks = isPersonalMode
-    ? PREVIEW_PERSONAL_SCHEDULE_TASKS
-    : PREVIEW_SCHEDULE_TASKS;
-
-  const gridStart = startOfWeek(startOfMonth(viewMonth), { weekStartsOn: 1 });
-  const weeks = Array.from({ length: 6 }, (_, weekIndex) =>
-    Array.from({ length: 7 }, (_, dayIndex) =>
-      addDays(gridStart, weekIndex * 7 + dayIndex)
-    )
+  const taskDateKeys = useMemo(
+    () => new Set(tasks.map((task) => task.dateKey)),
+    [tasks]
   );
+
+  const selectedDateKey = toDateKey(selectedDate);
+  const scheduleTasks = useMemo(
+    () => tasks.filter((task) => task.dateKey === selectedDateKey),
+    [selectedDateKey, tasks]
+  );
+  const dayRoutines = useMemo(
+    () => getRoutinesForDate(routines, selectedDate),
+    [routines, selectedDate]
+  );
+
+  const summaryParts = [
+    ...(scheduleTasks.length > 0 || dayRoutines.length === 0
+      ? [
+          `${scheduleTasks.length} ${scheduleTasks.length === 1 ? "task" : "tasks"}`,
+        ]
+      : []),
+    ...(dayRoutines.length > 0
+      ? [
+          `${dayRoutines.length} ${dayRoutines.length === 1 ? "routine" : "routines"}`,
+        ]
+      : []),
+  ];
+  const scheduleSummaryText = summaryParts.join(" · ");
+
+  const calendarWeeks = useMemo(() => {
+    const gridStart = startOfWeek(startOfMonth(viewMonth), { weekStartsOn: 1 });
+    return Array.from({ length: 6 }, (_, weekIndex) =>
+      Array.from({ length: 7 }, (_, dayIndex) => {
+        const date = addDays(gridStart, weekIndex * 7 + dayIndex);
+        return {
+          date,
+          dateKey: toDateKey(date),
+          dayNumber: String(date.getDate()),
+          accessibilityLabel: format(date, "EEEE, MMMM d"),
+          inMonth: isSameMonth(date, viewMonth),
+        };
+      })
+    );
+  }, [viewMonth]);
+
+  const routineDateKeys = useMemo(() => {
+    const keys = new Set<string>();
+    if (routines.length === 0) return keys;
+    for (const week of calendarWeeks) {
+      for (const cell of week) {
+        if (cell.inMonth && getRoutinesForDate(routines, cell.date).length > 0) {
+          keys.add(cell.dateKey);
+        }
+      }
+    }
+    return keys;
+  }, [calendarWeeks, routines]);
 
   const handleShiftMonth = (direction: -1 | 1) => {
     Haptics.selectionAsync();
@@ -79,11 +130,15 @@ const PlannerCalendar = ({
     }
   };
 
-  const handleToggleTask = (id: string) => {
-    setCompletedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+  if (isError) {
+    return (
+      <PlannerErrorState
+        variant="plans"
+        isRetrying={isRetrying}
+        onRetry={onRetry}
+      />
     );
-  };
+  }
 
   return (
     <View style={styles.container}>
@@ -131,30 +186,31 @@ const PlannerCalendar = ({
         </View>
 
         <View>
-          {weeks.map((week, wIdx) => (
+          {calendarWeeks.map((week, wIdx) => (
             <View key={wIdx} style={styles.weekRow}>
-              {week.map((day) => {
-                const inMonth = isSameMonth(day, viewMonth);
-                const selected = isSameDay(day, selectedDate);
-                const hasTasks = inMonth && PREVIEW_TASK_DAYS.has(day.getDate());
+              {week.map((cell) => {
+                const selected = cell.dateKey === selectedDateKey;
+                const hasTasks = cell.inMonth && taskDateKeys.has(cell.dateKey);
+                const hasRoutines =
+                  cell.inMonth && routineDateKeys.has(cell.dateKey);
 
                 return (
                   <Pressable
-                    key={day.toISOString()}
+                    key={cell.dateKey}
                     style={styles.dayTarget}
-                    onPress={() => handleSelectDay(day)}
+                    onPress={() => handleSelectDay(cell.date)}
                     accessibilityRole="button"
                     accessibilityState={{ selected }}
-                    accessibilityLabel={format(day, "EEEE, MMMM d")}
+                    accessibilityLabel={cell.accessibilityLabel}
                   >
                     <View
                       style={[
                         styles.dayTile,
                         selected && styles.dayTileSelected,
-                        !selected && inMonth && styles.dayTileInMonth,
+                        !selected && cell.inMonth && styles.dayTileInMonth,
                       ]}
                     >
-                      {!selected && inMonth && (
+                      {!selected && cell.inMonth && (
                         <View
                           pointerEvents="none"
                           style={[
@@ -174,14 +230,19 @@ const PlannerCalendar = ({
                       <Text
                         style={[
                           styles.dayText,
-                          !inMonth && !selected && styles.dayTextMuted,
+                          !cell.inMonth && !selected && styles.dayTextMuted,
                           selected && styles.dayTextSelected,
                         ]}
                       >
-                        {format(day, "d")}
+                        {cell.dayNumber}
                       </Text>
 
-                      {hasTasks && <View style={styles.dayDot} />}
+                      {(hasTasks || hasRoutines) && (
+                        <View style={styles.markerRow}>
+                          {hasTasks && <View style={styles.dayDot} />}
+                          {hasRoutines && <View style={styles.routinePill} />}
+                        </View>
+                      )}
                     </View>
                   </Pressable>
                 );
@@ -204,7 +265,9 @@ const PlannerCalendar = ({
               {format(selectedDate, "EEE, MMM d")}
             </Text>
             <Text style={styles.scheduleSummary} numberOfLines={1}>
-              3 tasks · 1 routine
+              {isLoading && tasks.length === 0 && routines.length === 0
+                ? "Loading..."
+                : scheduleSummaryText}
             </Text>
           </View>
 
@@ -220,17 +283,37 @@ const PlannerCalendar = ({
           </PressableScale>
         </View>
 
-        <View style={styles.taskList}>
-          {scheduleTasks.map((task) => (
-            <PlannerTaskRow
-              key={task.id}
-              task={task}
-              completed={completedIds.includes(task.id)}
-              onPress={() => onSelectTask?.(task.id)}
-              onToggleComplete={() => handleToggleTask(task.id)}
-            />
-          ))}
-        </View>
+        {isLoading && tasks.length === 0 && routines.length === 0 ? (
+          <View style={styles.skeletonWrap}>
+            <PlannerSkeleton variant="rows" />
+          </View>
+        ) : scheduleTasks.length > 0 || dayRoutines.length > 0 ? (
+          <View style={styles.taskList}>
+            {scheduleTasks.map((task) => (
+              <PlannerTaskRow
+                key={task.id}
+                task={task}
+                completed={task.isCompleted}
+                onPress={() => onSelectTask?.(task.id)}
+                onToggleComplete={(nextCompleted) =>
+                  onToggleTask?.(task.id, nextCompleted)
+                }
+              />
+            ))}
+            {dayRoutines.map((routine) => (
+              <RoutineCard
+                key={routine.id}
+                routine={routine}
+                isPersonalMode={isPersonalMode}
+                referenceDate={selectedDate}
+                compact
+                onPress={() => onSelectRoutine?.(routine.id)}
+              />
+            ))}
+          </View>
+        ) : (
+          <Text style={styles.emptyText}>No tasks on this day.</Text>
+        )}
       </View>
     </View>
   );
@@ -355,13 +438,24 @@ const styles = StyleSheet.create({
   dayTextSelected: {
     fontFamily: "DMBold",
   },
-  dayDot: {
+  markerRow: {
     position: "absolute",
     bottom: 5,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+  },
+  dayDot: {
     width: 4,
     height: 4,
     borderRadius: 2,
     backgroundColor: colors["ink"],
+  },
+  routinePill: {
+    width: 10,
+    height: 3,
+    borderRadius: 1.5,
+    backgroundColor: colors["pink"],
   },
   schedulePanel: {
     marginTop: 7,
@@ -426,5 +520,16 @@ const styles = StyleSheet.create({
   },
   taskList: {
     gap: 8,
+  },
+  skeletonWrap: {
+    paddingHorizontal: 10,
+  },
+  emptyText: {
+    paddingHorizontal: 12,
+    paddingTop: 4,
+    paddingBottom: 6,
+    fontFamily: "DMRegular",
+    fontSize: 14,
+    color: colors["muted"],
   },
 });

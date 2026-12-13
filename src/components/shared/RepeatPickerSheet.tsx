@@ -71,6 +71,7 @@ export const formatRepeatShort = (schedule: RepeatSchedule): string => {
     const dayIdx = sorted[0] ?? 6;
     return `Every ${SHORT_DAYS[dayIdx]}`;
   }
+  if (sorted.length === 0) return "Select days";
   return sorted.map((idx) => SHORT_DAYS[idx]).join(", ");
 };
 
@@ -79,11 +80,14 @@ const formatRepeatSummary = (schedule: RepeatSchedule): string => {
   if (schedule.mode === "weekly") {
     return `Every ${FULL_DAYS[sorted[0] ?? 6]}`;
   }
+  if (sorted.length === 0) return "Choose at least one day";
   const plurals = sorted.map((idx) => `${FULL_DAYS[idx]}s`);
   if (plurals.length === 1) return plurals[0];
   if (plurals.length === 2) return `${plurals[0]} and ${plurals[1]}`;
   return `${plurals.slice(0, -1).join(", ")}, and ${plurals[plurals.length - 1]}`;
 };
+
+const getTodayWeekdayIndex = (): number => (new Date().getDay() + 6) % 7;
 
 type RepeatPickerSheetProps = {
   selectedSchedule: RepeatSchedule;
@@ -128,18 +132,14 @@ const RepeatPickerSheet = ({
   const renderHandle = useCallback(
     () => (
       <View style={styles.headerBand}>
-        <Svg
-          width={114}
-          height={82}
-          viewBox="0 0 114 82"
-          style={styles.headerCorner}
-          pointerEvents="none"
-        >
-          <Path
-            d="M0 0 L114 0 L114 82 L58 82 C59.6 44.6 35.8 10.9 0 0 Z"
-            fill={colors["lavender"]}
-          />
-        </Svg>
+        <View style={styles.headerCorner} pointerEvents="none">
+          <Svg width={114} height={82} viewBox="0 0 114 82">
+            <Path
+              d="M0 0 L114 0 L114 82 L58 82 C59.6 44.6 35.8 10.9 0 0 Z"
+              fill={colors["lavender"]}
+            />
+          </Svg>
+        </View>
 
         <View style={styles.handlePill} />
 
@@ -168,21 +168,20 @@ const RepeatPickerSheet = ({
     [handleClose]
   );
 
+  const canSave = draft.mode === "daily" || draft.days.length > 0;
+
   const handleSelectMode = (mode: RepeatMode) => {
     if (draft.mode === mode) return;
     Haptics.selectionAsync();
-    setDraft((prev) => {
-      if (mode === "weekly") {
-        return { mode, days: [prev.days[0] ?? 6] };
-      }
-      if (mode === "selected") {
-        return {
-          mode,
-          days: prev.days.length > 0 ? prev.days : [0, 2, 3],
-        };
-      }
-      return { mode, days: prev.days };
-    });
+    if (mode === "daily") {
+      setDraft({ mode, days: [] });
+      return;
+    }
+    if (mode === "weekly") {
+      setDraft({ mode, days: [getTodayWeekdayIndex()] });
+      return;
+    }
+    setDraft({ mode, days: [] });
   };
 
   const handleToggleDay = (dayIdx: number) => {
@@ -192,7 +191,6 @@ const RepeatPickerSheet = ({
         return { ...prev, days: [dayIdx] };
       }
       const exists = prev.days.includes(dayIdx);
-      if (exists && prev.days.length === 1) return prev;
       const nextDays = exists
         ? prev.days.filter((d) => d !== dayIdx)
         : [...prev.days, dayIdx].sort((a, b) => a - b);
@@ -201,6 +199,7 @@ const RepeatPickerSheet = ({
   };
 
   const handleConfirm = () => {
+    if (!canSave) return;
     onConfirm(draft);
     sheetRef.current?.close();
   };
@@ -306,9 +305,14 @@ const RepeatPickerSheet = ({
         <PressableScale
           scaleTo={0.97}
           haptic
-          style={styles.confirmButton}
+          disabled={!canSave}
+          style={[
+            styles.confirmButton,
+            !canSave && styles.confirmButtonDisabled,
+          ]}
           onPress={handleConfirm}
           accessibilityRole="button"
+          accessibilityState={{ disabled: !canSave }}
           accessibilityLabel="Save repeat schedule"
         >
           <View style={styles.confirmIconWell}>
@@ -323,7 +327,14 @@ const RepeatPickerSheet = ({
             </Svg>
           </View>
 
-          <Text style={styles.confirmLabel}>Save repeat schedule</Text>
+          <Text
+            style={[
+              styles.confirmLabel,
+              !canSave && styles.confirmLabelDisabled,
+            ]}
+          >
+            Save repeat schedule
+          </Text>
         </PressableScale>
       </BottomSheetView>
     </BottomSheet>
@@ -517,6 +528,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
+  confirmButtonDisabled: {
+    backgroundColor: colors["lavender"],
+  },
   confirmIconWell: {
     width: 32,
     height: 32,
@@ -529,5 +543,8 @@ const styles = StyleSheet.create({
     fontFamily: "DMBold",
     fontSize: 15,
     color: colors["ink"],
+  },
+  confirmLabelDisabled: {
+    color: colors["muted"],
   },
 });

@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect } from "react";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
+import { format } from "date-fns";
 import Animated, {
   interpolateColor,
   useAnimatedStyle,
@@ -27,69 +28,34 @@ import {
   SharedPartnerMark,
 } from "@src/components/shared";
 import { TaskDetailHeroArt } from "@src/components/custom";
+import usePlannerController, {
+  usePlannerTasks,
+} from "@src/controllers/plannerController";
+import { fromDateKey } from "@src/interfaces/plannerInterface";
+import { useTaskSync } from "@src/stores/pageStore";
 import { colors } from "@src/styles/colors";
 import { motion } from "@src/styles/motion";
 import { AppNavigationProp, PlanDetailRouteProp } from "@src/utils/navigation";
 
-type TaskDetailPreview = {
-  title: string;
-  dateLabel: string;
-  time: string;
-  reminder: string;
-  visibility: "Personal" | "Shared";
-  notes: string;
-};
-
-// shortcut: static preview task details for UI slicing, replace with plannerController query by id once wired
-const PREVIEW_TASKS_BY_ID: Record<string, TaskDetailPreview> = {
-  "1": {
-    title: "Pick up\ncoffee",
-    dateLabel: "Thu, Nov 19",
-    time: "8:30 AM",
-    reminder: "15 min before",
-    visibility: "Personal",
-    notes: "Oat latte with less ice on the way home.",
-  },
-  "2": {
-    title: "Dinner\ntogether",
-    dateLabel: "Thu, Nov 19",
-    time: "7:00 PM",
-    reminder: "15 min before",
-    visibility: "Shared",
-    notes: "Pick a place near home and book a table for two.",
-  },
-  "3": {
-    title: "Water the\nplants",
-    dateLabel: "Thu, Nov 19",
-    time: "8:30 PM",
-    reminder: "At task time",
-    visibility: "Personal",
-    notes: "Check the balcony herbs too.",
-  },
-  "4": {
-    title: "Pick up\ngroceries",
-    dateLabel: "Fri, Nov 20",
-    time: "5:30 PM",
-    reminder: "30 min before",
-    visibility: "Shared",
-    notes: "Grab fresh tomatoes, basil, and milk.",
-  },
-};
-
 const PlanDetail = () => {
-  const [isCompleted, setIsCompleted] = useState(false);
+  const syncingIds = useTaskSync((state) => state.syncingIds);
 
   const insets = useSafeAreaInsets();
   const nav = useNavigation<AppNavigationProp>();
   const route = useRoute<PlanDetailRouteProp>();
+  const { tasks } = usePlannerTasks();
+  const { toggleTaskService } = usePlannerController();
   const reducedMotion = useReducedMotion();
-  const progress = useSharedValue(0);
-  const heroScale = useSharedValue(1);
 
-  const task =
-    PREVIEW_TASKS_BY_ID[route.params.id] ?? PREVIEW_TASKS_BY_ID["2"];
-  const isShared = task.visibility === "Shared";
+  const isSyncing = Boolean(syncingIds[route.params.id]);
+
+  const task = tasks.find((item) => item.id === route.params.id);
+  const isCompleted = task?.isCompleted ?? false;
+  const isShared = task?.visibility === "Shared";
   const restingHeroColor = isShared ? colors["yellow"] : colors["lavender"];
+
+  const progress = useSharedValue(isCompleted ? 1 : 0);
+  const heroScale = useSharedValue(1);
 
   const heroCardStyle = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(
@@ -121,48 +87,19 @@ const PlanDetail = () => {
     ),
   }));
 
-  const metadataRows = [
-    {
-      key: "date",
-      label: "Date",
-      value: task.dateLabel,
-      wellColor: colors["yellow"],
-      Icon: Calendar,
-    },
-    {
-      key: "time",
-      label: "Time",
-      value: task.time,
-      wellColor: colors["lavender"],
-      Icon: Clock,
-    },
-    {
-      key: "reminder",
-      label: "Reminder",
-      value: task.reminder,
-      wellColor: colors["pink"],
-      Icon: Notification,
-    },
-    {
-      key: "visibility",
-      label: "Visibility",
-      value: task.visibility,
-      wellColor: colors["green"],
-      Icon: isShared ? Profile2User : Lock,
-    },
-  ];
-
   const handleBack = () => {
     nav.goBack();
   };
 
   const handleEdit = () => {
-    nav.navigate("EditPlan", { id: route.params.id });
+    if (!task) return;
+    nav.navigate("EditPlan", { id: task.id });
   };
 
   const handleToggleComplete = () => {
+    if (!task || isSyncing) return;
     const nextCompleted = !isCompleted;
-    setIsCompleted(nextCompleted);
+    toggleTaskService({ id: task.id, isCompleted: nextCompleted });
 
     if (nextCompleted) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -192,6 +129,51 @@ const PlanDetail = () => {
       easing: isCompleted ? motion.easing.enter : motion.easing.exit,
     });
   }, [isCompleted, progress, reducedMotion]);
+
+  if (!task) {
+    return (
+      <View style={[styles.screen, { paddingTop: Math.max(insets.top, 44) }]}>
+        <View style={styles.missingHeader}>
+          <BackButton onPress={handleBack} />
+          <Text style={styles.headerTitle}>Task details</Text>
+        </View>
+        <View style={styles.missingBody}>
+          <Text style={styles.missingText}>This task is no longer available.</Text>
+        </View>
+      </View>
+    );
+  }
+
+  const metadataRows = [
+    {
+      key: "date",
+      label: "Date",
+      value: format(fromDateKey(task.dateKey), "EEE, MMM d"),
+      wellColor: colors["yellow"],
+      Icon: Calendar,
+    },
+    {
+      key: "time",
+      label: "Time",
+      value: task.time ?? "No time",
+      wellColor: colors["lavender"],
+      Icon: Clock,
+    },
+    {
+      key: "reminder",
+      label: "Reminder",
+      value: task.reminder,
+      wellColor: colors["pink"],
+      Icon: Notification,
+    },
+    {
+      key: "visibility",
+      label: "Visibility",
+      value: task.visibility,
+      wellColor: isShared ? colors["green"] : colors["lavender"],
+      Icon: isShared ? Profile2User : Lock,
+    },
+  ];
 
   return (
     <View style={styles.screen}>
@@ -266,15 +248,11 @@ const PlanDetail = () => {
         </View>
 
         <View style={styles.notesCard}>
-          <Svg
-            width={39}
-            height={38}
-            viewBox="0 0 39 38"
-            style={styles.notesFold}
-            pointerEvents="none"
-          >
-            <Path d="M0 0 L39 0 L39 38 Z" fill={colors["indigo"]} />
-          </Svg>
+          <View style={styles.notesFold} pointerEvents="none">
+            <Svg width={39} height={38} viewBox="0 0 39 38">
+              <Path d="M0 0 L39 0 L39 38 Z" fill={colors["indigo"]} />
+            </Svg>
+          </View>
 
           <Text style={styles.notesTitle}>Notes</Text>
           <Text
@@ -293,15 +271,19 @@ const PlanDetail = () => {
       >
         <PressableScale
           scaleTo={0.97}
+          disabled={isSyncing}
           onPress={handleToggleComplete}
           accessibilityRole="button"
+          accessibilityState={{ disabled: isSyncing, busy: isSyncing }}
           accessibilityLabel={
             isCompleted ? "Mark incomplete" : "Mark complete"
           }
         >
           <Animated.View style={[styles.actionCta, ctaButtonStyle]}>
             <Animated.View style={[styles.actionIconWell, ctaIconWellStyle]}>
-              {isCompleted ? (
+              {isSyncing ? (
+                <ActivityIndicator size="small" color={colors["ink"]} />
+              ) : isCompleted ? (
                 <ArrowLeft size={18} color={colors["ink"]} />
               ) : (
                 <Svg width={16} height={12} viewBox="0 0 18 13">
@@ -318,7 +300,11 @@ const PlanDetail = () => {
             </Animated.View>
 
             <Text style={styles.actionLabel}>
-              {isCompleted ? "Mark incomplete" : "Mark complete"}
+              {isSyncing
+                ? "Saving..."
+                : isCompleted
+                  ? "Mark incomplete"
+                  : "Mark complete"}
             </Text>
           </Animated.View>
         </PressableScale>
@@ -340,6 +326,23 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 20,
     paddingBottom: 24,
+  },
+  missingHeader: {
+    paddingHorizontal: 20,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+  },
+  missingBody: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 24,
+  },
+  missingText: {
+    fontFamily: "DMRegular",
+    fontSize: 15,
+    color: colors["muted"],
   },
   header: {
     flexDirection: "row",

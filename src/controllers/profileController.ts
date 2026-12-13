@@ -16,6 +16,10 @@ import {
 import { useAuthStore } from "@src/stores/authStore";
 import { useLoading, useToast } from "@src/stores/pageStore";
 import { AppNavigationProp } from "@src/utils/navigation";
+import {
+  cancelAllRoutineReminders,
+  cancelAllTaskReminders,
+} from "@src/utils/notificationHelper";
 
 function useProfileController() {
   const { showLoading, hideLoading } = useLoading();
@@ -70,6 +74,8 @@ function useProfileController() {
     onMutate: showLoading,
     onSettled: hideLoading,
     onSuccess: () => {
+      void cancelAllTaskReminders();
+      void cancelAllRoutineReminders();
       setProfile(null);
       setReady(false);
     },
@@ -80,6 +86,12 @@ function useProfileController() {
     mutationKey: ["updateNotificationPreferences"],
     mutationFn: (notifications: NotificationPreferences) =>
       updateNotificationPreferences(notifications),
+    onSuccess: (_response, notifications) => {
+      if (!notifications.taskReminders) {
+        void cancelAllTaskReminders();
+        void cancelAllRoutineReminders();
+      }
+    },
     onError: (error) => showToast("failed", error.message),
   });
 

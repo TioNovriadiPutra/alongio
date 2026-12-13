@@ -324,7 +324,7 @@ Alongio separates motion into **two clean layers** ([`design/MOTION.md`](design/
 
 ```text
 alongio-v1/
-├── assets/                  # App Store, Android Adaptive, Material You monochrome icons & favicon (app.json)
+├── assets/                  # App Store, Android Adaptive, Material You monochrome, notification icons & favicon (app.json)
 ├── design/
 │   ├── Alongio.figcraft     # Master editable design file (11 pages · 412 components)
 │   ├── DESIGN.md            # Brand identity, module guidelines & responsive standards
@@ -336,7 +336,7 @@ alongio-v1/
 │   ├── product.md           # Product vision & user modes
 │   └── mvp.md               # Complete MVP 1 functional specification
 └── src/
-    ├── assets/              # Ready-to-use bundled fonts, .webp illustrations, splash screen & 15 60fps Lottie JSONs
+    ├── assets/              # Bundled fonts, .webp illustrations, custom notification chime & 15 60fps Lottie JSONs
     ├── components/          # Shared primitives (MascotAnimation, Button, UIOTPInput, UIProfileImageInput) & custom UI (Toast)
     ├── controllers/         # TanStack Query mutation hooks coordinating UI loading, toasts & routing
     ├── interfaces/          # Shared TypeScript contracts & response DTOs
@@ -345,7 +345,7 @@ alongio-v1/
     ├── services/            # Firebase Auth/Firestore, OTP API & Cloudinary media integration
     ├── stores/              # Zustand global stores (authStore session hydration, loading & toast)
     ├── styles/              # Brand color palette & typography tokens
-    └── utils/               # Firebase init, error mappers & navigation helpers
+    └── utils/               # Firebase init, local notification scheduler, error mappers & navigation helpers
 ```
 
 ---
@@ -418,7 +418,8 @@ main ──▶ feature/new ──▶ feature/new-dev (+ pull origin dev) ──�
 - [x] Custom 60fps Lottie mascots & motion specs for **Auth**, **Home (Personal & Couple)**, and **Tiny Planner**
 - [x] Full React Native **Authentication & Onboarding Flow** (Login, Register, 6-digit Email OTP via Resend, Profile Setup with Cloudinary, Space Setup & persistent session gating)
 - [x] Full React Native **Profile & Settings (`Me`) Flow** (real-time Firestore profile & Personal/Couple Mode switch, Edit Profile with Cloudinary & camera/gallery picker, Account security & password update, Privacy, `expo-notifications` permission & Firestore preferences, About Alongio)
-- [ ] **In Progress**: React Native implementation of **Tiny Planner** (Overview, Agenda, Calendar, Routines, Together Growth & Personal/Couple Mode UI complete — data layer next), **Home**, **Couple Space (`Us`)**, **Heart Diary**, and **Little Kitchen**
+- [x] Full React Native **Tiny Planner (Personal Mode)** (real-time Firestore tasks, recurring routines & monthly check-in history, Overview/Agenda/Calendar/Routines tabs with routine markers, debounced optimistic toggles, empty/skeleton/error retry states, and custom-chime `expo-notifications` local reminders with background `Mark complete` / `Check in` actions)
+- [ ] **In Progress**: **Home** Personal Mode, **Couple Space (`Us`)** & shared **Tiny Planner** Couple Mode / Together Growth integration, **Heart Diary**, and **Little Kitchen**
 - [ ] Motion & Lottie storytelling packs for **Heart Diary** and **Little Kitchen**
 
 ---

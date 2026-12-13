@@ -26,6 +26,7 @@ For every design task:
 ### Workspace & Protection Rules
 - **Groups:** `00 — Design System`, `01 — Authentication & Onboarding`, `02 — Home`, `03 — Tiny Planner`, `04 — Heart Diary`, `05 — Little Kitchen`, `06 — Couple Space`, `07 — Profile & Settings`, `08 — Little Updates`.
 - **Protection:** Never modify approved screens, master components, or tokens without explicit permission. Never reposition existing frames or create duplicate design systems. Never edit `design/Alongio.figcraft` concurrently while the file is open in FigCraft desktop (unless attached via `--control 7979`).
+- **Zero Minor Drift (Mandatory Design ↔ Code Sync):** Even minor differences—such as navigation arrows, error presentation (Top Toast vs inline banner), copy, spacing, radii, or micro-controls—must always be synchronized between `design/Alongio.figcraft` (with re-exported PNGs in `design/screens/`) and `src/**`. Never leave a discrepancy as an accepted "minor diff": either align code to FigCraft or, once the owner explicitly approves the code version, update `design/Alongio.figcraft` and re-export the affected screens so FigCraft remains the 100% accurate source of truth.
 - **Layer Locking:** Only report a layer as locked after verifying native lock state. Do not create progress tracking documents.
 
 ---

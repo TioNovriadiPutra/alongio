@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AppState,
   Linking,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -22,6 +21,7 @@ import {
 import { useAuthStore } from "@src/stores/authStore";
 import { colors } from "@src/styles/colors";
 import { AppNavigationProp } from "@src/utils/navigation";
+import { ensureNotificationChannel } from "@src/utils/notificationHelper";
 
 const PREFERENCE_ITEMS = [
   { key: "taskReminders", label: "Task & routine reminders" },
@@ -34,15 +34,6 @@ const PREFERENCE_ITEMS = [
 
 type PreferenceKey = keyof NotificationPreferences;
 type PermissionUiState = "checking" | "granted" | "undetermined" | "denied";
-
-const ensureAndroidChannel = async () => {
-  if (Platform.OS !== "android") return;
-
-  await Notifications.setNotificationChannelAsync("default", {
-    name: "Alongio",
-    importance: Notifications.AndroidImportance.DEFAULT,
-  });
-};
 
 const NotificationSettings = () => {
   const [preferences, setPreferences] = useState<NotificationPreferences>(
@@ -65,7 +56,7 @@ const NotificationSettings = () => {
 
   const syncPermissionStatus = useCallback(async (allowPrompt: boolean) => {
     // Android 13+ requires at least one notification channel before requesting permission.
-    await ensureAndroidChannel();
+    await ensureNotificationChannel();
 
     const status = await Notifications.getPermissionsAsync();
 
@@ -93,7 +84,7 @@ const NotificationSettings = () => {
   }, [nav]);
 
   const handleAllowNotifications = useCallback(async () => {
-    await ensureAndroidChannel();
+    await ensureNotificationChannel();
     const result = await Notifications.requestPermissionsAsync();
     setPermissionState(result.granted ? "granted" : "denied");
   }, []);

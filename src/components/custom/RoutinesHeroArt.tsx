@@ -23,18 +23,14 @@ const RoutinesHeroArt = ({
       pointerEvents="box-none"
     >
       {showCorner && (
-        <Svg
-          width={85}
-          height={87}
-          viewBox="0 0 85 87"
-          style={styles.indigoCorner}
-          pointerEvents="none"
-        >
-          <Path
-            d="M0 0 L85 0 L85 87 C38 86 2 49 0 0 Z"
-            fill={colors["indigo"]}
-          />
-        </Svg>
+        <View style={styles.indigoCorner} pointerEvents="none">
+          <Svg width={85} height={87} viewBox="0 0 85 87">
+            <Path
+              d="M0 0 L85 0 L85 87 C38 86 2 49 0 0 Z"
+              fill={colors["indigo"]}
+            />
+          </Svg>
+        </View>
       )}
 
       <View

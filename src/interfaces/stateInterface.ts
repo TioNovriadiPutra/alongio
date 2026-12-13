@@ -6,6 +6,12 @@ export type LoadingStateType = {
   hideLoading: () => void;
 };
 
+export type TaskSyncStateType = {
+  syncingIds: Record<string, boolean>;
+  setTaskSyncing: (id: string, syncing: boolean) => void;
+  clearTaskSyncing: () => void;
+};
+
 export type ToastStateType = {
   show: boolean;
   type: "success" | "failed" | "info";

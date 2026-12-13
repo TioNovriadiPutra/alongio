@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  ActivityIndicator,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -19,6 +20,7 @@ import {
   Calendar,
   Clock,
   Edit2,
+  Lock,
   Notification,
   Profile2User,
 } from "iconsax-react-nativejs";
@@ -33,6 +35,8 @@ import {
 import type { ReminderOptionValue } from "@src/components/shared/ReminderPickerSheet";
 import type { VisibilityOptionValue } from "@src/components/shared/VisibilityPickerSheet";
 import { colors } from "@src/styles/colors";
+import { useAuthStore } from "@src/stores/authStore";
+import { useLoading } from "@src/stores/pageStore";
 import { AppNavigationProp } from "@src/utils/navigation";
 import CreateTaskBanner from "./CreateTaskBanner";
 
@@ -64,15 +68,21 @@ const PlanForm = ({
 }: PlanFormProps) => {
   const [activeSheet, setActiveSheet] = useState<ActiveSheet>(null);
 
+  const mode = useAuthStore((state) => state.profile?.mode ?? "personal");
+  const isLoading = useLoading((state) => state.show);
+
   const insets = useSafeAreaInsets();
   const nav = useNavigation<AppNavigationProp>();
+  const isPersonalMode = mode === "personal";
   const { control, handleSubmit, setValue, watch } = useForm<PlanFormValues>({
     defaultValues: {
       title: initialValues?.title ?? "",
       date: initialValues?.date ?? new Date(),
       time: initialValues?.time ?? null,
       reminder: initialValues?.reminder ?? "None",
-      visibility: initialValues?.visibility ?? "Personal",
+      visibility: isPersonalMode
+        ? "Personal"
+        : (initialValues?.visibility ?? "Personal"),
       notes: initialValues?.notes ?? "",
     },
   });
@@ -84,13 +94,22 @@ const PlanForm = ({
     "reminder",
     "visibility",
   ]);
+  const effectiveVisibility: VisibilityOptionValue = isPersonalMode
+    ? "Personal"
+    : visibility;
+  const isShared = effectiveVisibility === "Shared";
   const isReady = title.trim().length > 0;
 
+  const isSubmitDisabled = !isReady || isLoading;
+
   const handleBack = () => {
+    if (isLoading) return;
     nav.goBack();
   };
 
   const handleOpenSheet = (sheet: Exclude<ActiveSheet, null>) => {
+    // shortcut: lock Shared visibility by mode only until Couple Space pairing (`coupleId`) is wired
+    if (sheet === "visibility" && isPersonalMode) return;
     Keyboard.dismiss();
     setActiveSheet(sheet);
   };
@@ -115,6 +134,13 @@ const PlanForm = ({
     setValue("visibility", nextVisibility, { shouldDirty: true });
   };
 
+  const handleSubmitForm = (values: PlanFormValues) => {
+    onSubmit({
+      ...values,
+      visibility: isPersonalMode ? "Personal" : values.visibility,
+    });
+  };
+
   const settingRows = [
     {
       key: "date",
@@ -122,6 +148,7 @@ const PlanForm = ({
       value: format(date, "EEE, MMM d"),
       wellColor: colors["yellow"],
       Icon: Calendar,
+      locked: false,
       onPress: () => handleOpenSheet("date"),
     },
     {
@@ -130,6 +157,7 @@ const PlanForm = ({
       value: time ?? "No time",
       wellColor: colors["lavender"],
       Icon: Clock,
+      locked: false,
       onPress: () => handleOpenSheet("time"),
     },
     {
@@ -138,14 +166,16 @@ const PlanForm = ({
       value: reminder,
       wellColor: colors["pink"],
       Icon: Notification,
+      locked: false,
       onPress: () => handleOpenSheet("reminder"),
     },
     {
       key: "visibility",
       label: "Visibility",
-      value: visibility,
-      wellColor: colors["green"],
-      Icon: Profile2User,
+      value: effectiveVisibility,
+      wellColor: isShared ? colors["green"] : colors["lavender"],
+      Icon: isShared ? Profile2User : Lock,
+      locked: isPersonalMode,
       onPress: () => handleOpenSheet("visibility"),
     },
   ];
@@ -201,13 +231,14 @@ const PlanForm = ({
 
         <View style={styles.settingsList}>
           {settingRows.map(
-            ({ key, label, value, wellColor, Icon, onPress }) => (
+            ({ key, label, value, wellColor, Icon, locked, onPress }) => (
               <PressableScale
                 key={key}
                 scaleTo={0.985}
-                style={styles.settingRow}
+                disabled={locked}
+                style={[styles.settingRow, locked && styles.settingRowLocked]}
                 onPress={onPress}
-                accessibilityRole="button"
+                accessibilityRole={locked ? "text" : "button"}
                 accessibilityLabel={`${label}: ${value}`}
               >
                 <View
@@ -229,9 +260,11 @@ const PlanForm = ({
                   <Text style={styles.settingValue}>{value}</Text>
                 </View>
 
-                <View style={styles.chevronWell}>
-                  <ArrowRight2 size={15} color={colors["ink"]} />
-                </View>
+                {!locked && (
+                  <View style={styles.chevronWell}>
+                    <ArrowRight2 size={15} color={colors["ink"]} />
+                  </View>
+                )}
               </PressableScale>
             )
           )}
@@ -245,15 +278,11 @@ const PlanForm = ({
             name="notes"
             render={({ field: { value, onChange, onBlur } }) => (
               <View style={styles.notesCard}>
-                <Svg
-                  width={32}
-                  height={32}
-                  viewBox="0 0 32 32"
-                  style={styles.notesFold}
-                  pointerEvents="none"
-                >
-                  <Path d="M0 0 L32 0 L32 32 Z" fill={colors["indigo"]} />
-                </Svg>
+                <View style={styles.notesFold} pointerEvents="none">
+                  <Svg width={32} height={32} viewBox="0 0 32 32">
+                    <Path d="M0 0 L32 0 L32 32 Z" fill={colors["indigo"]} />
+                  </Svg>
+                </View>
 
                 <TextInput
                   value={value}
@@ -275,9 +304,11 @@ const PlanForm = ({
           <PressableScale
             scaleTo={0.96}
             haptic
-            style={styles.deleteButton}
+            disabled={isLoading}
+            style={[styles.deleteButton, isLoading && styles.disabledControl]}
             onPress={onDelete}
             accessibilityRole="button"
+            accessibilityState={{ disabled: isLoading }}
             accessibilityLabel="Delete task"
           >
             <Text style={styles.deleteLabel}>Delete task</Text>
@@ -294,35 +325,43 @@ const PlanForm = ({
         <PressableScale
           scaleTo={0.97}
           haptic
-          disabled={!isReady}
+          disabled={isSubmitDisabled}
           style={[
             styles.submitButton,
-            isReady ? styles.submitButtonReady : styles.submitButtonDisabled,
+            isSubmitDisabled
+              ? styles.submitButtonDisabled
+              : styles.submitButtonReady,
           ]}
-          onPress={handleSubmit(onSubmit)}
+          onPress={handleSubmit(handleSubmitForm)}
           accessibilityRole="button"
-          accessibilityState={{ disabled: !isReady }}
+          accessibilityState={{ disabled: isSubmitDisabled, busy: isLoading }}
           accessibilityLabel={submitLabel}
         >
-          <View style={styles.submitIconWell}>
-            <Svg width={20} height={20} viewBox="0 0 22 22">
-              <Path
-                d="M11 1 C11 7 7 11 1 11 C7 11 11 15 11 21 C11 15 15 11 21 11 C15 11 11 7 11 1 Z"
-                stroke={colors["ink"]}
-                strokeWidth={1.8}
-                strokeLinejoin="round"
-                fill="none"
-              />
-            </Svg>
-          </View>
+          {isLoading ? (
+            <ActivityIndicator size={18} color={colors["muted"]} />
+          ) : (
+            <View style={styles.submitIconWell}>
+              <Svg width={20} height={20} viewBox="0 0 22 22">
+                <Path
+                  d="M11 1 C11 7 7 11 1 11 C7 11 11 15 11 21 C11 15 15 11 21 11 C15 11 11 7 11 1 Z"
+                  stroke={colors["ink"]}
+                  strokeWidth={1.8}
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+              </Svg>
+            </View>
+          )}
 
           <Text
             style={[
               styles.submitLabel,
-              isReady ? styles.submitLabelReady : styles.submitLabelDisabled,
+              isSubmitDisabled
+                ? styles.submitLabelDisabled
+                : styles.submitLabelReady,
             ]}
           >
-            {submitLabel}
+            {isLoading ? "Saving..." : submitLabel}
           </Text>
         </PressableScale>
       </View>
@@ -351,9 +390,9 @@ const PlanForm = ({
         />
       )}
 
-      {activeSheet === "visibility" && (
+      {activeSheet === "visibility" && !isPersonalMode && (
         <VisibilityPickerSheet
-          selectedVisibility={visibility}
+          selectedVisibility={effectiveVisibility}
           onConfirm={handleConfirmVisibility}
           onClose={handleCloseSheet}
         />
@@ -437,6 +476,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingLeft: 8,
     paddingRight: 12,
+  },
+  settingRowLocked: {
+    paddingRight: 16,
   },
   settingRowBg: {
     backgroundColor: colors["lavender"],
@@ -555,5 +597,8 @@ const styles = StyleSheet.create({
   },
   submitLabelReady: {
     color: colors["ink"],
+  },
+  disabledControl: {
+    opacity: 0.5,
   },
 });

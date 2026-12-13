@@ -1,5 +1,6 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -27,12 +28,20 @@ import {
   PlannerOverview,
   PlannerRoutines,
 } from "@src/components/custom";
+import usePlannerController, {
+  usePlannerTasks,
+} from "@src/controllers/plannerController";
+import { usePlannerRoutines } from "@src/controllers/routineController";
 import { colors } from "@src/styles/colors";
 import { motion } from "@src/styles/motion";
 import { useAuthStore } from "@src/stores/authStore";
 import { dateFormatter } from "@src/utils/uiHelper";
-import { useNavigation } from "@react-navigation/native";
-import { AppNavigationProp } from "@src/utils/navigation";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import {
+  AppNavigationProp,
+  PlannerTabKey,
+  PlansRouteProp,
+} from "@src/utils/navigation";
 
 const PLANNER_TABS = [
   { key: "overview", label: "Overview", Icon: Category },
@@ -41,15 +50,29 @@ const PLANNER_TABS = [
   { key: "routines", label: "Routines", Icon: ArrowSwapHorizontal },
 ] as const;
 
-type PlannerTabKey = (typeof PLANNER_TABS)[number]["key"];
-
 const Plans = () => {
   const [activeTab, setActiveTab] = useState<PlannerTabKey>("overview");
 
   const mode = useAuthStore((state) => state.profile?.mode ?? "personal");
 
   const nav = useNavigation<AppNavigationProp>();
+  const route = useRoute<PlansRouteProp>();
   const insets = useSafeAreaInsets();
+  const {
+    tasks,
+    isLoading,
+    isRefetching: isTasksRefetching,
+    isError: isTasksError,
+    refetch: refetchTasks,
+  } = usePlannerTasks({ live: true });
+  const {
+    routines,
+    isLoading: isRoutinesLoading,
+    isRefetching: isRoutinesRefetching,
+    isError: isRoutinesError,
+    refetch: refetchRoutines,
+  } = usePlannerRoutines({ live: true });
+  const { toggleTaskService } = usePlannerController();
   const isPersonalMode = mode === "personal";
 
   const { width: pageWidth } = useWindowDimensions();
@@ -113,6 +136,35 @@ const Plans = () => {
     [nav]
   );
 
+  const handleToggleTask = useCallback(
+    (id: string, isCompleted: boolean) => {
+      toggleTaskService({ id, isCompleted });
+    },
+    [toggleTaskService]
+  );
+
+  const handleRefreshTasks = useCallback(() => {
+    void refetchTasks();
+  }, [refetchTasks]);
+
+  const handleRefreshPlans = useCallback(() => {
+    void refetchTasks();
+    if (isRoutinesError) void refetchRoutines();
+  }, [isRoutinesError, refetchRoutines, refetchTasks]);
+
+  const handleRefreshRoutines = useCallback(() => {
+    void refetchRoutines();
+  }, [refetchRoutines]);
+
+  useEffect(() => {
+    const requestedTab = route.params?.tab;
+    if (!requestedTab) return;
+    const nextIndex = PLANNER_TABS.findIndex((tab) => tab.key === requestedTab);
+    pagerX.value = -nextIndex * pageWidth;
+    setActiveTab(requestedTab);
+    nav.setParams({ tab: undefined });
+  }, [nav, pageWidth, pagerX, route.params?.tab]);
+
   return (
     <View style={[styles.container, { paddingTop: Math.max(insets.top, 49) }]}>
       <View style={styles.topArea}>
@@ -164,24 +216,26 @@ const Plans = () => {
             style={[styles.tabPage, { width: pageWidth }]}
             contentContainerStyle={styles.tabContent}
             showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={isTasksRefetching}
+                onRefresh={handleRefreshTasks}
+                tintColor={colors["ink"]}
+                colors={[colors["ink"]]}
+              />
+            }
           >
             <PlannerOverview
+              tasks={tasks}
+              isLoading={isLoading}
+              isError={isTasksError}
+              isRetrying={isTasksRefetching}
               isActive={isOverview}
-              isPersonalMode={isPersonalMode}
+              onRetry={handleRefreshTasks}
               onSeeAgenda={handleSeeAgenda}
-              onSelectTask={handleSelectTask}
-            />
-          </ScrollView>
-
-          <ScrollView
-            style={[styles.tabPage, { width: pageWidth }]}
-            contentContainerStyle={styles.tabContent}
-            showsVerticalScrollIndicator={false}
-          >
-            <PlannerAgenda
-              isPersonalMode={isPersonalMode}
               onAddTask={handleAddPlan}
               onSelectTask={handleSelectTask}
+              onToggleTask={handleToggleTask}
             />
           </ScrollView>
 
@@ -189,11 +243,55 @@ const Plans = () => {
             style={[styles.tabPage, { width: pageWidth }]}
             contentContainerStyle={styles.tabContent}
             showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={isTasksRefetching}
+                onRefresh={handleRefreshTasks}
+                tintColor={colors["ink"]}
+                colors={[colors["ink"]]}
+              />
+            }
+          >
+            <PlannerAgenda
+              tasks={tasks}
+              routines={routines}
+              isLoading={isLoading}
+              isError={isTasksError}
+              isRetrying={isTasksRefetching}
+              isPersonalMode={isPersonalMode}
+              onRetry={handleRefreshPlans}
+              onAddTask={handleAddPlan}
+              onSelectTask={handleSelectTask}
+              onSelectRoutine={handleSelectRoutine}
+              onToggleTask={handleToggleTask}
+            />
+          </ScrollView>
+
+          <ScrollView
+            style={[styles.tabPage, { width: pageWidth }]}
+            contentContainerStyle={styles.tabContent}
+            showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={isTasksRefetching}
+                onRefresh={handleRefreshTasks}
+                tintColor={colors["ink"]}
+                colors={[colors["ink"]]}
+              />
+            }
           >
             <PlannerCalendar
+              tasks={tasks}
+              routines={routines}
+              isLoading={isLoading}
+              isError={isTasksError}
+              isRetrying={isTasksRefetching}
               isPersonalMode={isPersonalMode}
+              onRetry={handleRefreshPlans}
               onViewAgenda={handleSeeAgenda}
               onSelectTask={handleSelectTask}
+              onSelectRoutine={handleSelectRoutine}
+              onToggleTask={handleToggleTask}
             />
           </ScrollView>
 
@@ -201,10 +299,23 @@ const Plans = () => {
             style={[styles.tabPage, { width: pageWidth }]}
             contentContainerStyle={styles.tabContent}
             showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={isRoutinesRefetching}
+                onRefresh={handleRefreshRoutines}
+                tintColor={colors["ink"]}
+                colors={[colors["ink"]]}
+              />
+            }
           >
             <PlannerRoutines
+              routines={routines}
+              isLoading={isRoutinesLoading}
+              isError={isRoutinesError}
+              isRetrying={isRoutinesRefetching}
               isActive={isRoutines}
               isPersonalMode={isPersonalMode}
+              onRetry={handleRefreshRoutines}
               onOpenGrowth={handleOpenGrowth}
               onSelectRoutine={handleSelectRoutine}
               onNewRoutine={handleAddRoutine}

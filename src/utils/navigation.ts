@@ -33,9 +33,15 @@ export type AuthStackParamList = {
   };
 };
 
+export type PlannerTabKey = "overview" | "agenda" | "calendar" | "routines";
+
 export type MainAppStackParamList = {
   Home: undefined;
-  Plans: undefined;
+  Plans:
+    | {
+        tab?: PlannerTabKey;
+      }
+    | undefined;
   Us: undefined;
   Me:
     | {
@@ -56,6 +62,15 @@ export type AppStackParamList = {
   };
   AddRoutine: undefined;
   RoutineDetail: {
+    id: string;
+  };
+  EditRoutine: {
+    id: string;
+  };
+  RoutineHistory: {
+    id: string;
+  };
+  PauseRoutine: {
     id: string;
   };
   TogetherGrowth: undefined;
@@ -94,7 +109,17 @@ export type RoutineDetailRouteProp = RouteProp<
   AppStackParamList,
   "RoutineDetail"
 >;
+export type EditRoutineRouteProp = RouteProp<AppStackParamList, "EditRoutine">;
+export type RoutineHistoryRouteProp = RouteProp<
+  AppStackParamList,
+  "RoutineHistory"
+>;
+export type PauseRoutineRouteProp = RouteProp<
+  AppStackParamList,
+  "PauseRoutine"
+>;
 export type MeRouteProp = RouteProp<MainAppStackParamList, "Me">;
+export type PlansRouteProp = RouteProp<MainAppStackParamList, "Plans">;
 export type AccountSettingsRouteProp = RouteProp<
   AppStackParamList,
   "AccountSettings"

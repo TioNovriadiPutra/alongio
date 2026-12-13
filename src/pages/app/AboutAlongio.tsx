@@ -76,18 +76,14 @@ const AboutAlongio = () => {
         <View style={styles.founderCard}>
           <View style={styles.founderOrbit} pointerEvents="none" />
 
-          <Svg
-            width={14}
-            height={14}
-            viewBox="0 0 14 14"
-            style={styles.founderStar}
-            pointerEvents="none"
-          >
-            <Path
-              d="M7 0 C7 4.67 9.33 7 14 7 C9.33 7 7 9.33 7 14 C7 9.33 4.67 7 0 7 C4.67 7 7 4.67 7 0 Z"
-              fill={colors["ink"]}
-            />
-          </Svg>
+          <View style={styles.founderStar} pointerEvents="none">
+            <Svg width={14} height={14} viewBox="0 0 14 14">
+              <Path
+                d="M7 0 C7 4.67 9.33 7 14 7 C9.33 7 7 9.33 7 14 C7 9.33 4.67 7 0 7 C4.67 7 7 4.67 7 0 Z"
+                fill={colors["ink"]}
+              />
+            </Svg>
+          </View>
 
           <Text style={styles.founderEyebrow}>CRAFTED BY</Text>
           <Text style={styles.founderName}>Tio Novriadi Putra</Text>

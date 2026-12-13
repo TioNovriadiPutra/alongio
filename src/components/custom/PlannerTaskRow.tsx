@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { memo, useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   interpolate,
   interpolateColor,
@@ -15,6 +15,7 @@ import Svg, { Path } from "react-native-svg";
 import * as Haptics from "expo-haptics";
 import { ArrowRight2 } from "iconsax-react-nativejs";
 import { PressableScale, SharedPartnerMark } from "@src/components/shared";
+import { useTaskSync } from "@src/stores/pageStore";
 import { colors } from "@src/styles/colors";
 import { motion } from "@src/styles/motion";
 
@@ -24,7 +25,7 @@ const CHECK_LENGTH = 25;
 export type PlannerTaskItem = {
   id: string;
   title: string;
-  time: string;
+  time: string | null;
   visibility: "Personal" | "Shared";
 };
 
@@ -34,7 +35,7 @@ type PlannerTaskRowProps = {
   surfaceColor?: string;
   cornerColor?: string;
   onPress?: () => void;
-  onToggleComplete?: () => void;
+  onToggleComplete?: (nextCompleted: boolean) => void;
 };
 
 const PlannerTaskRow = ({
@@ -45,11 +46,17 @@ const PlannerTaskRow = ({
   onPress,
   onToggleComplete,
 }: PlannerTaskRowProps) => {
+  const [isChecked, setIsChecked] = useState(completed);
+
+  const isSyncing = useTaskSync((state) => Boolean(state.syncingIds[task.id]));
+
   const reducedMotion = useReducedMotion();
   const progress = useSharedValue(completed ? 1 : 0);
   const checkScale = useSharedValue(1);
+  const targetRef = useRef(completed ? 1 : 0);
 
   const isShared = task.visibility === "Shared";
+  const timeLabel = task.time ?? "Anytime";
   const restingCardColor =
     surfaceColor ?? (isShared ? colors["yellow"] : colors["lavender"]);
   const restingCardOpacity = surfaceColor ? 1 : isShared ? 0.64 : 0.66;
@@ -107,18 +114,34 @@ const PlannerTaskRow = ({
   }));
 
   const handleToggleComplete = () => {
+    if (isSyncing) return;
+    const nextChecked = !isChecked;
+    setIsChecked(nextChecked);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    if (!reducedMotion) {
+
+    const target = nextChecked ? 1 : 0;
+    targetRef.current = target;
+    if (reducedMotion) {
+      progress.value = target;
+    } else {
+      progress.value = withTiming(target, {
+        duration: motion.duration.stateChange,
+        easing: nextChecked ? motion.easing.enter : motion.easing.exit,
+      });
       checkScale.value = withSequence(
         withTiming(0.86, { duration: motion.duration.press }),
         withSpring(1, motion.spring.mascot)
       );
     }
-    onToggleComplete?.();
+
+    onToggleComplete?.(nextChecked);
   };
 
   useEffect(() => {
     const target = completed ? 1 : 0;
+    setIsChecked(completed);
+    if (targetRef.current === target) return;
+    targetRef.current = target;
     if (reducedMotion) {
       progress.value = target;
       return;
@@ -135,7 +158,7 @@ const PlannerTaskRow = ({
       style={styles.card}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${task.title}, ${task.time}, ${task.visibility}${completed ? ", completed" : ""}`}
+      accessibilityLabel={`${task.title}, ${timeLabel}, ${task.visibility}${isChecked ? ", completed" : ""}`}
     >
       <Animated.View
         pointerEvents="none"
@@ -149,10 +172,15 @@ const PlannerTaskRow = ({
 
       <Pressable
         style={styles.completionTarget}
+        disabled={isSyncing}
         onPress={handleToggleComplete}
         accessibilityRole="checkbox"
-        accessibilityState={{ checked: completed }}
-        accessibilityLabel={`Mark ${task.title} ${completed ? "incomplete" : "complete"}`}
+        accessibilityState={{
+          checked: isChecked,
+          disabled: isSyncing,
+          busy: isSyncing,
+        }}
+        accessibilityLabel={`Mark ${task.title} ${isChecked ? "incomplete" : "complete"}`}
       >
         <Animated.View style={[styles.completionWell, completionWellStyle]}>
           <Animated.View style={[styles.checkbox, checkboxStyle]}>
@@ -186,14 +214,22 @@ const PlannerTaskRow = ({
             />
           </View>
           <Text style={styles.summary} numberOfLines={1}>
-            {`${task.time} · ${task.visibility}`}
+            {`${timeLabel} · ${task.visibility}`}
           </Text>
         </View>
 
         <View style={styles.trailing}>
           {isShared && <SharedPartnerMark />}
           <View style={styles.chevronWell}>
-            <ArrowRight2 size={15} color={colors["ink"]} />
+            {isSyncing ? (
+              <ActivityIndicator
+                size="small"
+                color={colors["ink"]}
+                style={styles.syncSpinner}
+              />
+            ) : (
+              <ArrowRight2 size={15} color={colors["ink"]} />
+            )}
           </View>
         </View>
       </View>
@@ -201,7 +237,7 @@ const PlannerTaskRow = ({
   );
 };
 
-export default PlannerTaskRow;
+export default memo(PlannerTaskRow);
 
 const styles = StyleSheet.create({
   card: {
@@ -289,5 +325,8 @@ const styles = StyleSheet.create({
     height: 24,
     alignItems: "center",
     justifyContent: "center",
+  },
+  syncSpinner: {
+    transform: [{ scale: 0.78 }],
   },
 });

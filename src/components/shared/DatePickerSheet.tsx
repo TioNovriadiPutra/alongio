@@ -76,18 +76,14 @@ const DatePickerSheet = ({
   const renderHandle = useCallback(
     () => (
       <View style={styles.headerBand}>
-        <Svg
-          width={114}
-          height={82}
-          viewBox="0 0 114 82"
-          style={styles.headerCorner}
-          pointerEvents="none"
-        >
-          <Path
-            d="M0 0 L114 0 L114 82 L58 82 C59.6 44.6 35.8 10.9 0 0 Z"
-            fill={colors["lavender"]}
-          />
-        </Svg>
+        <View style={styles.headerCorner} pointerEvents="none">
+          <Svg width={114} height={82} viewBox="0 0 114 82">
+            <Path
+              d="M0 0 L114 0 L114 82 L58 82 C59.6 44.6 35.8 10.9 0 0 Z"
+              fill={colors["lavender"]}
+            />
+          </Svg>
+        </View>
 
         <View style={styles.handlePill} />
 

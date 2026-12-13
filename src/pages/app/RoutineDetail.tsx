@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
@@ -7,92 +6,93 @@ import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { Add, Calendar, Clock } from "iconsax-react-nativejs";
 import { BackButton, PressableScale } from "@src/components/shared";
 import { RoutinesHeroArt } from "@src/components/custom";
+import useRoutineController, {
+  routineCheckInSyncKey,
+  usePlannerRoutines,
+} from "@src/controllers/routineController";
+import { toDateKey } from "@src/interfaces/plannerInterface";
+import {
+  formatRoutineSchedule,
+  getRoutineMonthProgress,
+  isRoutineScheduledOnDate,
+} from "@src/interfaces/routineInterface";
+import { useTaskSync } from "@src/stores/pageStore";
 import { colors } from "@src/styles/colors";
 import {
   AppNavigationProp,
   RoutineDetailRouteProp,
 } from "@src/utils/navigation";
 
-type RoutineDetailPreview = {
-  title: string;
-  schedule: string;
-  monthLabel: string;
-  completedCount: number;
-  totalCount: number;
-  visibility: "Personal" | "Shared";
-  completionMode?: string;
-  partnerName?: string;
-  checkInPrompt?: string;
-};
-
-// shortcut: static preview routine details for UI slicing, replace with routineController query by id once wired
-const PREVIEW_ROUTINES_BY_ID: Record<string, RoutineDetailPreview> = {
-  r1: {
-    title: "Evening\nwalk",
-    schedule: "Mon, Wed, Thu · 7:30 PM",
-    monthLabel: "November 2026",
-    completedCount: 8,
-    totalCount: 13,
-    visibility: "Shared",
-    completionMode: "Both partners check in",
-    partnerName: "Alex",
-  },
-  r2: {
-    title: "Sunday\nmeal prep",
-    schedule: "Weekly · Sun · 5:00 PM",
-    monthLabel: "November 2026",
-    completedCount: 3,
-    totalCount: 5,
-    visibility: "Shared",
-    completionMode: "Either partner can check in",
-    partnerName: "Alex",
-  },
-  p1: {
-    title: "Morning stretch",
-    schedule: "Daily · 8:00 AM",
-    monthLabel: "November 2026",
-    completedCount: 11,
-    totalCount: 30,
-    visibility: "Personal",
-    checkInPrompt: "Ready for today’s stretch?",
-  },
-  p2: {
-    title: "Water the plants",
-    schedule: "Weekly · Sunday",
-    monthLabel: "November 2026",
-    completedCount: 3,
-    totalCount: 5,
-    visibility: "Personal",
-    checkInPrompt: "Ready for today’s routine?",
-  },
-};
-
 const RoutineDetail = () => {
-  const [isCheckedIn, setIsCheckedIn] = useState(false);
+  const syncingIds = useTaskSync((state) => state.syncingIds);
 
   const insets = useSafeAreaInsets();
   const nav = useNavigation<AppNavigationProp>();
   const route = useRoute<RoutineDetailRouteProp>();
+  const { routines } = usePlannerRoutines();
+  const { checkInRoutineService } = useRoutineController();
 
-  const routine =
-    PREVIEW_ROUTINES_BY_ID[route.params.id] ?? PREVIEW_ROUTINES_BY_ID.r1;
-  const isPersonal = routine.visibility === "Personal";
-  const completedCount =
-    isPersonal && isCheckedIn
-      ? Math.min(routine.totalCount, routine.completedCount + 1)
-      : routine.completedCount;
-  const percent = Math.min(
-    100,
-    Math.round((completedCount / routine.totalCount) * 100)
-  );
+  const routine = routines.find((item) => item.id === route.params.id);
 
   const handleBack = () => {
     nav.goBack();
   };
 
+  const handleEdit = () => {
+    if (!routine) return;
+    nav.navigate("EditRoutine", { id: routine.id });
+  };
+
+  const handleOpenHistory = () => {
+    if (!routine) return;
+    nav.navigate("RoutineHistory", { id: routine.id });
+  };
+
+  if (!routine) {
+    return (
+      <View style={[styles.screen, { paddingTop: Math.max(insets.top, 44) }]}>
+        <View style={styles.missingHeader}>
+          <BackButton onPress={handleBack} />
+          <Text style={styles.headerTitle}>Routine details</Text>
+        </View>
+        <View style={styles.missingBody}>
+          <Text style={styles.missingText}>
+            This routine is no longer available.
+          </Text>
+        </View>
+      </View>
+    );
+  }
+
+  const today = new Date();
+  const todayKey = toDateKey(today);
+  const isPersonal = routine.visibility === "Personal";
+  const isPaused = routine.isPaused;
+  const isScheduledToday =
+    !isPaused && isRoutineScheduledOnDate(routine.repeats, today);
+  const isCheckedIn = routine.completedDates.includes(todayKey);
+  const isCheckInSyncing = Boolean(
+    syncingIds[routineCheckInSyncKey(routine.id, todayKey)],
+  );
+  const baseSchedule = formatRoutineSchedule(routine);
+  const scheduleLabel = isPaused ? `Paused · ${baseSchedule}` : baseSchedule;
+  const { monthYearLabel, completedCount, totalCount, percent } =
+    getRoutineMonthProgress(routine, today);
+  // shortcut: static partner label until Couple Space pairing (`couples/{coupleId}`) is wired
+  const partnerName = "Alex";
+  const completionModeLabel =
+    routine.completion === "Either partner"
+      ? "Either partner can check in"
+      : "Both partners check in";
+
   const handleCheckIn = () => {
+    if (isCheckInSyncing) return;
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    setIsCheckedIn(true);
+    checkInRoutineService({
+      routineId: routine.id,
+      dateKey: todayKey,
+      completed: true,
+    });
   };
 
   return (
@@ -115,7 +115,7 @@ const RoutineDetail = () => {
             scaleTo={0.94}
             haptic
             style={styles.editButton}
-            onPress={() => {}}
+            onPress={handleEdit}
             accessibilityRole="button"
             accessibilityLabel="Edit routine"
           >
@@ -154,17 +154,17 @@ const RoutineDetail = () => {
               {isPersonal ? "PERSONAL ROUTINE" : "SHARED ROUTINE"}
             </Text>
             <Text style={styles.heroTitle}>{routine.title}</Text>
-            <Text style={styles.heroSchedule}>{routine.schedule}</Text>
+            <Text style={styles.heroSchedule}>{scheduleLabel}</Text>
           </View>
         </View>
 
         <View style={styles.progressCard}>
-          <Text style={styles.progressMonth}>{routine.monthLabel}</Text>
+          <Text style={styles.progressMonth}>{monthYearLabel}</Text>
 
           <View style={styles.progressNumbers}>
             <Text style={styles.progressPercent}>{`${percent}%`}</Text>
             <Text style={styles.progressCount}>
-              {`${completedCount} of ${routine.totalCount} scheduled complete`}
+              {`${completedCount} of ${totalCount} scheduled complete`}
             </Text>
           </View>
 
@@ -186,7 +186,7 @@ const RoutineDetail = () => {
             scaleTo={0.95}
             haptic
             style={styles.historyButton}
-            onPress={() => {}}
+            onPress={handleOpenHistory}
             accessibilityRole="button"
             accessibilityLabel="View history"
           >
@@ -225,18 +225,26 @@ const RoutineDetail = () => {
               <Text style={styles.personalCheckInTitle}>
                 {isCheckedIn
                   ? "Today’s check-in is complete."
-                  : (routine.checkInPrompt ?? "Ready for today’s routine?")}
+                  : isPaused
+                    ? "This routine is paused."
+                    : isScheduledToday
+                      ? "Ready for today’s routine?"
+                      : "Not scheduled for today."}
               </Text>
               {!isCheckedIn && (
                 <Text style={styles.personalCheckInSubtitle}>
-                  Only you can see this check-in.
+                  {isPaused
+                    ? "Resume in Edit whenever you’re ready."
+                    : isScheduledToday
+                      ? "Only you can see this check-in."
+                      : `Runs ${baseSchedule}.`}
                 </Text>
               )}
             </View>
           </View>
         ) : (
           <>
-            <Text style={styles.modeLabel}>{routine.completionMode}</Text>
+            <Text style={styles.modeLabel}>{completionModeLabel}</Text>
 
             <View style={styles.partnerList}>
               <View
@@ -280,7 +288,11 @@ const RoutineDetail = () => {
                 <View style={styles.partnerText}>
                   <Text style={styles.partnerName}>You</Text>
                   <Text style={styles.partnerStatus}>
-                    {isCheckedIn ? "Checked in" : "Ready to check in"}
+                    {isCheckedIn
+                      ? "Checked in"
+                      : isScheduledToday
+                        ? "Ready to check in"
+                        : "Not scheduled today"}
                   </Text>
                 </View>
 
@@ -326,7 +338,7 @@ const RoutineDetail = () => {
                 </View>
 
                 <View style={styles.partnerText}>
-                  <Text style={styles.partnerName}>{routine.partnerName}</Text>
+                  <Text style={styles.partnerName}>{partnerName}</Text>
                   <Text style={styles.partnerStatus}>Check-in pending</Text>
                 </View>
 
@@ -338,8 +350,8 @@ const RoutineDetail = () => {
 
             <Text style={styles.helperCopy}>
               {isCheckedIn
-                ? `You’re checked in. ${routine.partnerName} can check in when ready.`
-                : `Your check-in is separate from ${routine.partnerName}’s.`}
+                ? `You’re checked in. ${partnerName} can check in when ready.`
+                : `Your check-in is separate from ${partnerName}’s.`}
             </Text>
           </>
         )}
@@ -352,7 +364,7 @@ const RoutineDetail = () => {
         ]}
       >
         {isPersonal ? (
-          isCheckedIn ? (
+          isCheckedIn || !isScheduledToday ? (
             <PressableScale
               scaleTo={0.97}
               haptic
@@ -398,7 +410,7 @@ const RoutineDetail = () => {
               <Text style={styles.checkInLabel}>Mark complete</Text>
             </PressableScale>
           )
-        ) : isCheckedIn ? (
+        ) : isCheckedIn || !isScheduledToday ? (
           <PressableScale
             scaleTo={0.97}
             haptic
@@ -453,6 +465,23 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 20,
     paddingBottom: 24,
+  },
+  missingHeader: {
+    paddingHorizontal: 20,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+  },
+  missingBody: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 24,
+  },
+  missingText: {
+    fontFamily: "DMRegular",
+    fontSize: 15,
+    color: colors["muted"],
   },
   header: {
     flexDirection: "row",

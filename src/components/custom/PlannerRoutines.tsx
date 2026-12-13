@@ -1,78 +1,107 @@
 import { memo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { format } from "date-fns";
-import Svg, { Circle, Path, Rect } from "react-native-svg";
-import { Lock } from "iconsax-react-nativejs";
+import Svg, { Circle, Path } from "react-native-svg";
+import { ArrowSwapHorizontal } from "iconsax-react-nativejs";
 import { PressableScale } from "@src/components/shared";
+import { PlannerRoutine } from "@src/interfaces/routineInterface";
 import { colors } from "@src/styles/colors";
+import PlannerErrorState from "./PlannerErrorState";
+import PlannerSkeleton from "./PlannerSkeleton";
+import RoutineCard from "./RoutineCard";
 import RoutinesHeroArt from "./RoutinesHeroArt";
 
-type RoutinePreviewItem = {
-  id: string;
-  title: string;
-  schedule: string;
-  monthLabel: string;
-  completedCount: number;
-  totalCount: number;
-};
-
-// shortcut: static preview routines for Couple Mode slicing, replace with routineController data once wired
-const PREVIEW_ROUTINES: RoutinePreviewItem[] = [
-  {
-    id: "r1",
-    title: "Evening walk",
-    schedule: "Today · 7:30 PM · Both check in",
-    monthLabel: "November",
-    completedCount: 8,
-    totalCount: 13,
-  },
-  {
-    id: "r2",
-    title: "Sunday meal prep",
-    schedule: "Weekly · Either partner",
-    monthLabel: "November",
-    completedCount: 3,
-    totalCount: 5,
-  },
-];
-
-const PREVIEW_PERSONAL_ROUTINES: RoutinePreviewItem[] = [
-  {
-    id: "p1",
-    title: "Morning stretch",
-    schedule: "Daily · 8:00 AM",
-    monthLabel: "November",
-    completedCount: 12,
-    totalCount: 30,
-  },
-  {
-    id: "p2",
-    title: "Water the plants",
-    schedule: "Weekly · Sunday",
-    monthLabel: "November",
-    completedCount: 3,
-    totalCount: 5,
-  },
-];
-
 type PlannerRoutinesProps = {
+  routines: PlannerRoutine[];
+  isLoading?: boolean;
+  isError?: boolean;
+  isRetrying?: boolean;
   isActive?: boolean;
   isPersonalMode?: boolean;
+  onRetry?: () => void;
   onOpenGrowth?: () => void;
   onSelectRoutine?: (id: string) => void;
   onNewRoutine?: () => void;
 };
 
 const PlannerRoutines = ({
+  routines,
+  isLoading = false,
+  isError = false,
+  isRetrying = false,
   isActive = true,
   isPersonalMode = false,
+  onRetry,
   onOpenGrowth,
   onSelectRoutine,
   onNewRoutine,
 }: PlannerRoutinesProps) => {
-  const routines = isPersonalMode
-    ? PREVIEW_PERSONAL_ROUTINES
-    : PREVIEW_ROUTINES;
+  if (isError) {
+    return (
+      <PlannerErrorState
+        variant="routines"
+        isRetrying={isRetrying}
+        onRetry={onRetry}
+      />
+    );
+  }
+
+  if (routines.length === 0) {
+    if (isLoading) {
+      return <PlannerSkeleton variant="routines" />;
+    }
+
+    return (
+      <View style={styles.emptyContainer}>
+        <View style={styles.emptyCard}>
+          <View style={styles.emptyArtWrap} pointerEvents="none">
+            <Svg width={212} height={122} viewBox="0 0 212 122">
+              <Path
+                d="M14 21 C14 28.7 7.7 35 0 35 C7.7 35 14 41.3 14 49 C14 41.3 20.3 35 28 35 C20.3 35 14 28.7 14 21 Z"
+                fill={colors["indigo"]}
+              />
+              <Circle cx={101} cy={61} r={61} fill={colors["yellow"]} />
+              <Path
+                d="M189 44 C189 50.1 184.1 55 178 55 C184.1 55 189 59.9 189 66 C189 59.9 193.9 55 200 55 C193.9 55 189 50.1 189 44 Z"
+                fill={colors["ink"]}
+              />
+            </Svg>
+
+            <View style={styles.emptyOrbitIcon} pointerEvents="none">
+              <ArrowSwapHorizontal size={22} color={colors["ink"]} />
+            </View>
+          </View>
+
+          <Text style={styles.emptyTitle}>Make a little rhythm.</Text>
+          <Text style={styles.emptySubtitle}>
+            Start with something you’ll enjoy doing again.
+          </Text>
+        </View>
+
+        <PressableScale
+          scaleTo={0.97}
+          haptic
+          style={styles.emptyCta}
+          onPress={onNewRoutine}
+          accessibilityRole="button"
+          accessibilityLabel="Create a routine"
+        >
+          <View style={styles.ctaIconWell}>
+            <Svg width={20} height={20} viewBox="0 0 22 22">
+              <Path
+                d="M11 1 C11 7 7 11 1 11 C7 11 11 15 11 21 C11 15 15 11 21 11 C15 11 11 7 11 1 Z"
+                stroke={colors["ink"]}
+                strokeWidth={1.8}
+                strokeLinejoin="round"
+                fill="none"
+              />
+            </Svg>
+          </View>
+          <Text style={styles.ctaLabel}>Create a routine</Text>
+        </PressableScale>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -171,91 +200,14 @@ const PlannerRoutines = ({
       </Text>
 
       <View style={styles.routineList}>
-        {routines.map((routine) => {
-          const progressPct = Math.min(
-            100,
-            Math.round((routine.completedCount / routine.totalCount) * 100)
-          );
-
-          return (
-            <PressableScale
-              key={routine.id}
-              scaleTo={0.985}
-              style={[
-                styles.routineCard,
-                isPersonalMode && styles.routineCardPersonal,
-              ]}
-              onPress={() => onSelectRoutine?.(routine.id)}
-              accessibilityRole="button"
-              accessibilityLabel={`${routine.title}, ${routine.schedule}`}
-            >
-              <View style={styles.routineTop}>
-                <View style={styles.routineText}>
-                  <Text style={styles.routineTitle} numberOfLines={1}>
-                    {routine.title}
-                  </Text>
-                  <Text style={styles.routineSchedule} numberOfLines={1}>
-                    {routine.schedule}
-                  </Text>
-                </View>
-
-                {isPersonalMode ? (
-                  <View style={styles.personalLockWell}>
-                    <Lock size={20} color={colors["ink"]} />
-                  </View>
-                ) : (
-                  <Svg
-                    width={74}
-                    height={44}
-                    viewBox="0 0 74 44"
-                    accessible={false}
-                  >
-                    <Circle cx={22} cy={22} r={21} fill={colors["pink"]} />
-                    <Circle cx={14.5} cy={17} r={1.85} fill={colors["ink"]} />
-                    <Circle cx={28.5} cy={17} r={1.85} fill={colors["ink"]} />
-                    <Path
-                      d="M15.5 23.5 Q21.5 29.5 27.5 23.5"
-                      stroke={colors["ink"]}
-                      strokeWidth={1.9}
-                      strokeLinecap="round"
-                      fill="none"
-                    />
-
-                    <Rect
-                      x={33}
-                      y={2}
-                      width={40}
-                      height={40}
-                      rx={10}
-                      fill={colors["indigo"]}
-                    />
-                    <Circle cx={46} cy={17} r={1.85} fill={colors["ink"]} />
-                    <Circle cx={60} cy={17} r={1.85} fill={colors["ink"]} />
-                    <Path
-                      d="M47 23.5 Q53 29.5 59 23.5"
-                      stroke={colors["ink"]}
-                      strokeWidth={1.9}
-                      strokeLinecap="round"
-                      fill="none"
-                    />
-                  </Svg>
-                )}
-              </View>
-
-              <View style={styles.progressGroup}>
-                <Text style={styles.monthlyCount}>
-                  {`${routine.monthLabel} · ${routine.completedCount} of ${routine.totalCount} complete`}
-                </Text>
-
-                <View style={styles.progressTrack}>
-                  <View
-                    style={[styles.progressFill, { width: `${progressPct}%` }]}
-                  />
-                </View>
-              </View>
-            </PressableScale>
-          );
-        })}
+        {routines.map((routine) => (
+          <RoutineCard
+            key={routine.id}
+            routine={routine}
+            isPersonalMode={isPersonalMode}
+            onPress={() => onSelectRoutine?.(routine.id)}
+          />
+        ))}
       </View>
 
       <PressableScale
@@ -286,6 +238,60 @@ const PlannerRoutines = ({
 export default memo(PlannerRoutines);
 
 const styles = StyleSheet.create({
+  emptyContainer: {
+    marginTop: 26,
+  },
+  emptyCard: {
+    width: "100%",
+    minHeight: 388,
+    borderRadius: 24,
+    backgroundColor: colors["lavender"],
+    paddingTop: 48,
+    paddingHorizontal: 24,
+    paddingBottom: 42,
+  },
+  emptyArtWrap: {
+    alignSelf: "center",
+    width: 212,
+    height: 122,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  emptyOrbitIcon: {
+    position: "absolute",
+    left: 101 - 22,
+    top: 61 - 22,
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  emptyTitle: {
+    marginTop: 37,
+    fontFamily: "SpaceBold",
+    fontSize: 25,
+    lineHeight: 31,
+    letterSpacing: -0.7,
+    color: colors["ink"],
+  },
+  emptySubtitle: {
+    marginTop: 18,
+    fontFamily: "DMRegular",
+    fontSize: 15,
+    lineHeight: 20,
+    color: colors["ink"],
+  },
+  emptyCta: {
+    marginTop: 20,
+    width: "100%",
+    height: 56,
+    borderRadius: 24,
+    backgroundColor: colors["yellow"],
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
   container: {
     marginTop: 18,
   },
@@ -371,69 +377,6 @@ const styles = StyleSheet.create({
   },
   routineList: {
     gap: 12,
-  },
-  routineCard: {
-    width: "100%",
-    minHeight: 116,
-    borderRadius: 20,
-    backgroundColor: colors["green"],
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    justifyContent: "space-between",
-    gap: 12,
-  },
-  routineCardPersonal: {
-    backgroundColor: colors["lavender"],
-  },
-  personalLockWell: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: colors["cream"],
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  routineTop: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  routineText: {
-    flex: 1,
-    gap: 4,
-  },
-  routineTitle: {
-    fontFamily: "SpaceBold",
-    fontSize: 20,
-    color: colors["ink"],
-  },
-  routineSchedule: {
-    fontFamily: "DMRegular",
-    fontSize: 12,
-    lineHeight: 17,
-    color: colors["ink"],
-  },
-  progressGroup: {
-    gap: 7,
-  },
-  monthlyCount: {
-    fontFamily: "DMBold",
-    fontSize: 12,
-    lineHeight: 17,
-    color: colors["ink"],
-  },
-  progressTrack: {
-    width: "100%",
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors["cream"],
-    overflow: "hidden",
-  },
-  progressFill: {
-    height: "100%",
-    borderRadius: 4,
-    backgroundColor: colors["ink"],
   },
   newRoutineCta: {
     marginTop: 14,

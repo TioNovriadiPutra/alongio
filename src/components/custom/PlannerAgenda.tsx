@@ -1,4 +1,4 @@
-import { memo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import {
   addDays,
@@ -13,118 +13,175 @@ import {
   Add,
   ArrowLeft2,
   ArrowRight2,
+  Clock,
   Moon,
   Sun1,
 } from "iconsax-react-nativejs";
 import { PressableScale } from "@src/components/shared";
+import {
+  getTaskMinutes,
+  PlannerTask,
+  toDateKey,
+} from "@src/interfaces/plannerInterface";
+import {
+  getRoutinesForDate,
+  PlannerRoutine,
+} from "@src/interfaces/routineInterface";
 import { colors } from "@src/styles/colors";
-import PlannerTaskRow, { PlannerTaskItem } from "./PlannerTaskRow";
+import PlannerErrorState from "./PlannerErrorState";
+import PlannerSkeleton from "./PlannerSkeleton";
+import PlannerTaskRow from "./PlannerTaskRow";
+import RoutineCard from "./RoutineCard";
+
+type AgendaBlockKey = "morning" | "afternoon" | "evening" | "later" | "anytime";
 
 type AgendaTimeBlock = {
-  key: "morning" | "evening" | "later";
+  key: AgendaBlockKey;
   label: string;
   color: string;
   Icon: typeof Sun1;
-  tasks: PlannerTaskItem[];
+  tasks: PlannerTask[];
 };
 
 const WEEKDAY_LABELS = ["M", "Tu", "W", "Th", "F", "Sa", "Su"] as const;
 
-// shortcut: static preview agenda blocks and task-dot days for UI slicing, replace with plannerController data once wired
-const AGENDA_PREVIEW_BLOCKS: AgendaTimeBlock[] = [
-  {
-    key: "morning",
-    label: "Morning",
-    color: colors["yellow"],
-    Icon: Sun1,
-    tasks: [
-      {
-        id: "1",
-        title: "Pick up coffee",
-        time: "8:30 AM",
-        visibility: "Personal",
-      },
-    ],
-  },
-  {
-    key: "evening",
-    label: "Evening",
-    color: colors["pink"],
-    Icon: Moon,
-    tasks: [
-      {
-        id: "2",
-        title: "Dinner together",
-        time: "7:00 PM",
-        visibility: "Shared",
-      },
-    ],
-  },
-  {
-    key: "later",
-    label: "Later tonight",
-    color: colors["indigo"],
-    Icon: Moon,
-    tasks: [
-      {
-        id: "3",
-        title: "Water the plants",
-        time: "8:30 PM",
-        visibility: "Personal",
-      },
-    ],
-  },
+const BLOCK_META: Record<
+  AgendaBlockKey,
+  { label: string; color: string; Icon: typeof Sun1 }
+> = {
+  morning: { label: "Morning", color: colors["yellow"], Icon: Sun1 },
+  afternoon: { label: "Afternoon", color: colors["green"], Icon: Sun1 },
+  evening: { label: "Evening", color: colors["pink"], Icon: Moon },
+  later: { label: "Later tonight", color: colors["indigo"], Icon: Moon },
+  anytime: { label: "Anytime", color: colors["lavender"], Icon: Clock },
+};
+
+const BLOCK_ORDER: readonly AgendaBlockKey[] = [
+  "morning",
+  "afternoon",
+  "evening",
+  "later",
+  "anytime",
 ];
 
-const AGENDA_PERSONAL_BLOCKS: AgendaTimeBlock[] = [
-  AGENDA_PREVIEW_BLOCKS[0],
-  {
-    key: "evening",
-    label: "Evening",
-    color: colors["pink"],
-    Icon: Moon,
-    tasks: [
-      {
-        id: "2",
-        title: "Plan tomorrow’s breakfast",
-        time: "7:00 PM",
-        visibility: "Personal",
-      },
-    ],
-  },
-  AGENDA_PREVIEW_BLOCKS[2],
-];
-
-const PREVIEW_DOT_INDEXES = new Set([3, 4, 6]);
+const getBlockKey = (time: string | null): AgendaBlockKey => {
+  if (!time) return "anytime";
+  const minutes = getTaskMinutes(time);
+  if (minutes < 12 * 60) return "morning";
+  if (minutes < 17 * 60) return "afternoon";
+  if (minutes < 20 * 60 + 30) return "evening";
+  return "later";
+};
 
 type PlannerAgendaProps = {
+  tasks: PlannerTask[];
+  routines?: PlannerRoutine[];
+  isLoading?: boolean;
+  isError?: boolean;
+  isRetrying?: boolean;
   isPersonalMode?: boolean;
+  onRetry?: () => void;
   onAddTask?: () => void;
   onSelectTask?: (id: string) => void;
+  onSelectRoutine?: (id: string) => void;
+  onToggleTask?: (id: string, isCompleted: boolean) => void;
 };
 
 const PlannerAgenda = ({
+  tasks,
+  routines = [],
+  isLoading = false,
+  isError = false,
+  isRetrying = false,
   isPersonalMode = false,
+  onRetry,
   onAddTask,
   onSelectTask,
+  onSelectRoutine,
+  onToggleTask,
 }: PlannerAgendaProps) => {
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
-  const [completedIds, setCompletedIds] = useState<string[]>([]);
 
-  const agendaBlocks = isPersonalMode
-    ? AGENDA_PERSONAL_BLOCKS
-    : AGENDA_PREVIEW_BLOCKS;
-  const weekStart = startOfWeek(selectedDate, { weekStartsOn: 1 });
-  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
-  const totalTasks = agendaBlocks.reduce(
-    (sum, block) => sum + block.tasks.length,
-    0,
+  const taskDateKeys = useMemo(
+    () => new Set(tasks.map((task) => task.dateKey)),
+    [tasks]
   );
+
+  const selectedDateKey = toDateKey(selectedDate);
+  const dayRoutines = useMemo(
+    () => getRoutinesForDate(routines, selectedDate),
+    [routines, selectedDate]
+  );
+
+  const { agendaBlocks, totalTasks } = useMemo(() => {
+    const dayTasks = tasks.filter((task) => task.dateKey === selectedDateKey);
+    const grouped: Record<AgendaBlockKey, PlannerTask[]> = {
+      morning: [],
+      afternoon: [],
+      evening: [],
+      later: [],
+      anytime: [],
+    };
+
+    for (const task of dayTasks) {
+      grouped[getBlockKey(task.time)].push(task);
+    }
+
+    const blocks: AgendaTimeBlock[] = BLOCK_ORDER.filter(
+      (key) => grouped[key].length > 0
+    ).map((key) => ({
+      key,
+      ...BLOCK_META[key],
+      tasks: grouped[key],
+    }));
+
+    return { agendaBlocks: blocks, totalTasks: dayTasks.length };
+  }, [selectedDateKey, tasks]);
+
+  const summaryParts = [
+    ...(totalTasks > 0 || dayRoutines.length === 0
+      ? [`${totalTasks} ${totalTasks === 1 ? "task" : "tasks"}`]
+      : []),
+    ...(dayRoutines.length > 0
+      ? [
+          `${dayRoutines.length} ${dayRoutines.length === 1 ? "routine" : "routines"}`,
+        ]
+      : []),
+  ];
+  const daySummaryText = summaryParts.join(" · ");
+
+  const weekStart = startOfWeek(selectedDate, { weekStartsOn: 1 });
+  const weekStartKey = toDateKey(weekStart);
+
+  const weekCells = useMemo(() => {
+    const start = startOfWeek(selectedDate, { weekStartsOn: 1 });
+    return Array.from({ length: 7 }, (_, i) => {
+      const date = addDays(start, i);
+      return {
+        date,
+        dateKey: toDateKey(date),
+        dayNumber: String(date.getDate()),
+        accessibilityLabel: format(date, "EEEE, MMMM d"),
+      };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [weekStartKey]);
+
+  const routineDateKeys = useMemo(() => {
+    const keys = new Set<string>();
+    if (routines.length === 0) return keys;
+    for (const cell of weekCells) {
+      if (getRoutinesForDate(routines, cell.date).length > 0) {
+        keys.add(cell.dateKey);
+      }
+    }
+    return keys;
+  }, [routines, weekCells]);
 
   const handleShiftWeek = (direction: -1 | 1) => {
     Haptics.selectionAsync();
     setSelectedDate((prev) =>
-      direction === -1 ? subWeeks(prev, 1) : addWeeks(prev, 1),
+      direction === -1 ? subWeeks(prev, 1) : addWeeks(prev, 1)
     );
   };
 
@@ -134,11 +191,15 @@ const PlannerAgenda = ({
     setSelectedDate(day);
   };
 
-  const handleToggleTask = (id: string) => {
-    setCompletedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+  if (isError) {
+    return (
+      <PlannerErrorState
+        variant="plans"
+        isRetrying={isRetrying}
+        onRetry={onRetry}
+      />
     );
-  };
+  }
 
   return (
     <View style={styles.container}>
@@ -185,18 +246,19 @@ const PlannerAgenda = ({
         </View>
 
         <View style={styles.dateRow}>
-          {weekDays.map((day, index) => {
-            const selected = isSameDay(day, selectedDate);
-            const hasTasks = PREVIEW_DOT_INDEXES.has(index);
+          {weekCells.map((cell) => {
+            const selected = cell.dateKey === selectedDateKey;
+            const hasTasks = taskDateKeys.has(cell.dateKey);
+            const hasRoutines = routineDateKeys.has(cell.dateKey);
 
             return (
               <Pressable
-                key={day.toISOString()}
+                key={cell.dateKey}
                 style={styles.dayTarget}
-                onPress={() => handleSelectDay(day)}
+                onPress={() => handleSelectDay(cell.date)}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
-                accessibilityLabel={format(day, "EEEE, MMMM d")}
+                accessibilityLabel={cell.accessibilityLabel}
               >
                 <View
                   style={[
@@ -223,10 +285,15 @@ const PlannerAgenda = ({
                       selected && styles.dayNumberSelected,
                     ]}
                   >
-                    {format(day, "d")}
+                    {cell.dayNumber}
                   </Text>
 
-                  {hasTasks && <View style={styles.taskDot} />}
+                  {(hasTasks || hasRoutines) && (
+                    <View style={styles.markerRow}>
+                      {hasTasks && <View style={styles.taskDot} />}
+                      {hasRoutines && <View style={styles.routinePill} />}
+                    </View>
+                  )}
                 </View>
               </Pressable>
             );
@@ -239,39 +306,82 @@ const PlannerAgenda = ({
           {format(selectedDate, "EEEE, MMMM d")}
         </Text>
         <Text style={styles.daySummary}>
-          {`${totalTasks} tasks · 1 routine`}
+          {isLoading && tasks.length === 0 && routines.length === 0
+            ? "Loading..."
+            : daySummaryText}
         </Text>
       </View>
 
-      <View style={styles.timeBlocks}>
-        {agendaBlocks.map(({ key, label, color, Icon, tasks }) => (
-          <View
-            key={key}
-            style={[styles.timeBlock, { backgroundColor: color }]}
-          >
-            <View pointerEvents="none" style={styles.timeBlockCorner} />
-
-            <View style={styles.timeBlockHeader}>
-              <Icon size={16} color={colors["ink"]} />
-              <Text style={styles.timeBlockLabel}>{label}</Text>
+      {isLoading && tasks.length === 0 && routines.length === 0 ? (
+        <PlannerSkeleton variant="rows" />
+      ) : agendaBlocks.length === 0 && dayRoutines.length === 0 ? (
+        <View style={styles.emptyCard}>
+          <Text style={styles.emptyText}>No tasks planned for this day.</Text>
+        </View>
+      ) : (
+        <View style={styles.sectionsWrap}>
+          {dayRoutines.length > 0 && (
+            <View style={styles.routineSection}>
+              <Text style={styles.subSectionTitle}>Routines</Text>
+              <View style={styles.routineList}>
+                {dayRoutines.map((routine) => (
+                  <RoutineCard
+                    key={routine.id}
+                    routine={routine}
+                    isPersonalMode={isPersonalMode}
+                    referenceDate={selectedDate}
+                    onPress={() => onSelectRoutine?.(routine.id)}
+                  />
+                ))}
+              </View>
             </View>
+          )}
 
-            <View style={styles.blockTasks}>
-              {tasks.map((task) => (
-                <PlannerTaskRow
-                  key={task.id}
-                  task={task}
-                  completed={completedIds.includes(task.id)}
-                  surfaceColor={colors["cream"]}
-                  cornerColor={color}
-                  onPress={() => onSelectTask?.(task.id)}
-                  onToggleComplete={() => handleToggleTask(task.id)}
-                />
-              ))}
+          {agendaBlocks.length > 0 && (
+            <View style={styles.taskSection}>
+              {dayRoutines.length > 0 && (
+                <Text style={styles.subSectionTitle}>Tasks</Text>
+              )}
+              <View style={styles.timeBlocks}>
+                {agendaBlocks.map(
+                  ({ key, label, color, Icon, tasks: blockTasks }) => (
+                    <View
+                      key={key}
+                      style={[styles.timeBlock, { backgroundColor: color }]}
+                    >
+                      <View
+                        pointerEvents="none"
+                        style={styles.timeBlockCorner}
+                      />
+
+                      <View style={styles.timeBlockHeader}>
+                        <Icon size={16} color={colors["ink"]} />
+                        <Text style={styles.timeBlockLabel}>{label}</Text>
+                      </View>
+
+                      <View style={styles.blockTasks}>
+                        {blockTasks.map((task) => (
+                          <PlannerTaskRow
+                            key={task.id}
+                            task={task}
+                            completed={task.isCompleted}
+                            surfaceColor={colors["cream"]}
+                            cornerColor={color}
+                            onPress={() => onSelectTask?.(task.id)}
+                            onToggleComplete={(nextCompleted) =>
+                              onToggleTask?.(task.id, nextCompleted)
+                            }
+                          />
+                        ))}
+                      </View>
+                    </View>
+                  )
+                )}
+              </View>
             </View>
-          </View>
-        ))}
-      </View>
+          )}
+        </View>
+      )}
 
       <PressableScale
         scaleTo={0.97}
@@ -396,13 +506,24 @@ const styles = StyleSheet.create({
   dayNumberSelected: {
     fontFamily: "DMBold",
   },
-  taskDot: {
+  markerRow: {
     position: "absolute",
     bottom: 5,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+  },
+  taskDot: {
     width: 4,
     height: 4,
     borderRadius: 2,
     backgroundColor: colors["ink"],
+  },
+  routinePill: {
+    width: 10,
+    height: 3,
+    borderRadius: 1.5,
+    backgroundColor: colors["pink"],
   },
   dayHeader: {
     marginTop: 14,
@@ -425,6 +546,25 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 20,
     color: colors["muted"],
+  },
+  sectionsWrap: {
+    gap: 18,
+  },
+  routineSection: {
+    gap: 10,
+  },
+  routineList: {
+    gap: 10,
+  },
+  taskSection: {
+    gap: 10,
+  },
+  subSectionTitle: {
+    fontFamily: "SpaceBold",
+    fontSize: 18,
+    lineHeight: 24,
+    letterSpacing: -0.5,
+    color: colors["ink"],
   },
   timeBlocks: {
     gap: 6,
@@ -459,6 +599,17 @@ const styles = StyleSheet.create({
   },
   blockTasks: {
     gap: 4,
+  },
+  emptyCard: {
+    borderRadius: 16,
+    backgroundColor: colors["lavender"],
+    paddingHorizontal: 16,
+    paddingVertical: 18,
+  },
+  emptyText: {
+    fontFamily: "DMRegular",
+    fontSize: 14,
+    color: colors["muted"],
   },
   addTaskCta: {
     marginTop: 26,
