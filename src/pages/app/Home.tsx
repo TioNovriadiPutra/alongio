@@ -1,28 +1,163 @@
+import { useCallback, useMemo } from "react";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { MascotAnimation, PressableScale } from "@src/components/shared";
+import { usePlannerTasks } from "@src/controllers/plannerController";
+import {
+  fromDateKey,
+  getTaskMinutes,
+  sortPlannerTasks,
+  toDateKey,
+} from "@src/interfaces/plannerInterface";
+import { useAuthStore } from "@src/stores/authStore";
+import { useToast } from "@src/stores/pageStore";
 import { colors } from "@src/styles/colors";
 import { AppNavigationProp } from "@src/utils/navigation";
 import { dateFormatter } from "@src/utils/uiHelper";
 import { Image } from "expo-image";
-import { ArrowUp, Notification } from "iconsax-react-nativejs";
 import {
+  ArrowRight2,
+  ArrowUp,
+  Calendar,
+  Notification,
+} from "iconsax-react-nativejs";
+import {
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+const PERSONAL_HERO_MASCOT = require("@src/assets/animations/home-personal-space-mascot.json");
+const SHARED_HERO_MASCOT = require("@src/assets/animations/home-shared-space-mascots.json");
 
 const Home = () => {
-  const isFocused = useIsFocused();
+  const profile = useAuthStore((state) => state.profile);
+  const showToast = useToast((state) => state.showToast);
 
+  const isFocused = useIsFocused();
   const nav = useNavigation<AppNavigationProp>();
+  const insets = useSafeAreaInsets();
+  const {
+    tasks,
+    isLoading: isTasksLoading,
+    isRefetching: isTasksRefetching,
+    isError: isTasksError,
+    refetch: refetchTasks,
+  } = usePlannerTasks();
+
+  const { today, nextReminder, reminderDetail } = useMemo(() => {
+    const now = new Date();
+    const todayKey = toDateKey(now);
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+    const upcoming = sortPlannerTasks(
+      tasks.filter((task) => !task.isCompleted && task.dateKey >= todayKey),
+    );
+    const todayTasks = upcoming.filter((task) => task.dateKey === todayKey);
+    const picked =
+      todayTasks.find((task) => getTaskMinutes(task.time) >= nowMinutes) ??
+      todayTasks[0] ??
+      upcoming[0] ??
+      null;
+
+    if (!picked) {
+      return {
+        today: now,
+        nextReminder: null,
+        reminderDetail: isTasksError
+          ? "Couldn’t load plans · Tap to retry"
+          : isTasksLoading
+            ? "Checking today’s plans…"
+            : "All clear for now · Add a plan",
+      };
+    }
+
+    const whenLabel =
+      picked.dateKey === todayKey
+        ? picked.time ?? "Today"
+        : `${dateFormatter(fromDateKey(picked.dateKey), "EEE, d MMM")}${picked.time ? `, ${picked.time}` : ""}`;
+
+    return {
+      today: now,
+      nextReminder: picked,
+      reminderDetail: `${picked.title} · ${whenLabel}`,
+    };
+  }, [isFocused, isTasksError, isTasksLoading, tasks]);
+
+  const isPersonalMode = (profile?.mode ?? "personal") === "personal";
+  const firstName = profile?.username?.trim().split(/\s+/)[0];
+  const headlineTitle = isPersonalMode
+    ? firstName
+      ? `Hello, ${firstName}!`
+      : "Hello, there!"
+    : "Hello, lovebirds!";
+  const headlineSubtitle = isPersonalMode
+    ? "Take today at your own pace."
+    : "Let’s make today a good day.";
+  const heroEyebrow = isPersonalMode
+    ? "YOUR PERSONAL SPACE"
+    : "YOUR SHARED SPACE";
+  const heroTitle = isPersonalMode
+    ? "Little days,\nyour way."
+    : "Life is\nbetter in two.";
+  const heroButtonLabel = isPersonalMode ? "My space" : "Our space";
+
+  // shortcut: opens NotificationSettings until Little Updates inbox screen is built
+  const handleOpenNotifications = useCallback(() => {
+    nav.navigate("NotificationSettings");
+  }, [nav]);
+
+  const handleOpenSpace = useCallback(() => {
+    nav.navigate(isPersonalMode ? "Me" : "Us");
+  }, [isPersonalMode, nav]);
+
+  const handleOpenPlans = useCallback(() => {
+    nav.navigate("Plans");
+  }, [nav]);
+
+  const handleOpenReminder = useCallback(() => {
+    if (nextReminder) {
+      nav.navigate("PlanDetail", { id: nextReminder.id });
+      return;
+    }
+    if (isTasksError) {
+      void refetchTasks();
+      return;
+    }
+    nav.navigate("AddPlan");
+  }, [isTasksError, nav, nextReminder, refetchTasks]);
+
+  const handleRefresh = useCallback(() => {
+    void refetchTasks();
+  }, [refetchTasks]);
+
+  // shortcut: shows info toast until Heart Diary and Little Kitchen screens are implemented
+  const handleComingSoon = useCallback(
+    (feature: string) => {
+      showToast("info", `${feature} is coming soon.`);
+    },
+    [showToast],
+  );
 
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={{ paddingBottom: 112 }}
+      contentContainerStyle={{
+        paddingTop: Math.max(insets.top + 8, 44),
+        paddingBottom: 112 + insets.bottom,
+      }}
       showsVerticalScrollIndicator={false}
+      refreshControl={
+        <RefreshControl
+          refreshing={isTasksRefetching}
+          onRefresh={handleRefresh}
+          tintColor={colors["ink"]}
+          colors={[colors["ink"]]}
+        />
+      }
     >
       <View style={styles.header}>
         <Image
@@ -32,26 +167,40 @@ const Home = () => {
           contentPosition="center"
         />
 
-        <TouchableOpacity style={styles.notifButton}>
+        <TouchableOpacity
+          style={styles.notifButton}
+          onPress={handleOpenNotifications}
+          hitSlop={4}
+          accessibilityRole="button"
+          accessibilityLabel="Notifications"
+        >
           <Notification size={17} color={colors["ink"]} />
         </TouchableOpacity>
       </View>
 
       <View style={styles.headline}>
-        <Text style={styles.date}>
-          {dateFormatter(new Date()).toUpperCase()}
+        <Text style={styles.date}>{dateFormatter(today).toUpperCase()}</Text>
+
+        <Text style={styles.headlineTitle} numberOfLines={1} adjustsFontSizeToFit>
+          {headlineTitle}
         </Text>
 
-        <Text style={styles.headlineTitle}>Hello, lovebirds!</Text>
-
-        <Text style={styles.headlineSubTitle}>
-          Let’s make today a good day.
-        </Text>
+        <Text style={styles.headlineSubTitle}>{headlineSubtitle}</Text>
       </View>
 
-      <View style={styles.heroCard}>
+      <View
+        style={[
+          styles.heroCard,
+          {
+            backgroundColor: isPersonalMode
+              ? colors["green"]
+              : colors["indigo"],
+          },
+        ]}
+      >
         <MascotAnimation
-          source={require("@src/assets/animations/home-shared-space-mascots.json")}
+          key={isPersonalMode ? "personal" : "couple"}
+          source={isPersonalMode ? PERSONAL_HERO_MASCOT : SHARED_HERO_MASCOT}
           aspectRatio={354 / 163}
           borderRadius={24}
           isActive={isFocused}
@@ -62,14 +211,22 @@ const Home = () => {
           style={[StyleSheet.absoluteFill, styles.heroOverlay]}
           pointerEvents="box-none"
         >
-          <View pointerEvents="none">
-            <Text style={styles.heroEyebrow}>YOUR SHARED SPACE</Text>
+          <View style={styles.heroCopy} pointerEvents="none">
+            <Text style={styles.heroEyebrow}>{heroEyebrow}</Text>
 
-            <Text style={styles.heroTitle}>Life is{"\n"}better in two.</Text>
+            <Text style={styles.heroTitle}>{heroTitle}</Text>
           </View>
 
-          <PressableScale scaleTo={0.93} style={styles.heroButton}>
-            <Text style={styles.heroButtonText}>Our space</Text>
+          <PressableScale
+            scaleTo={0.93}
+            haptic
+            containerStyle={styles.heroButtonHitArea}
+            style={styles.heroButton}
+            onPress={handleOpenSpace}
+            accessibilityRole="button"
+            accessibilityLabel={heroButtonLabel}
+          >
+            <Text style={styles.heroButtonText}>{heroButtonLabel}</Text>
 
             <ArrowUp
               size={14}
@@ -84,8 +241,11 @@ const Home = () => {
         <Text style={styles.contentTitle}>Your little things.</Text>
 
         <PressableScale
+          haptic
           style={styles.plannerCard}
-          onPress={() => nav.navigate("Plans")}
+          onPress={handleOpenPlans}
+          accessibilityRole="button"
+          accessibilityLabel="Tiny Planner, Little plans, big days."
         >
           <View style={styles.plannerLeft}>
             <ArrowUp
@@ -112,8 +272,12 @@ const Home = () => {
 
         <View style={styles.grid}>
           <PressableScale
+            haptic
             containerStyle={{ flex: 1 }}
             style={[styles.gridButton, { backgroundColor: colors["pink"] }]}
+            onPress={() => handleComingSoon("Heart Diary")}
+            accessibilityRole="button"
+            accessibilityLabel="Heart Diary, Dear little heart."
           >
             <ArrowUp
               size={20}
@@ -136,8 +300,12 @@ const Home = () => {
           </PressableScale>
 
           <PressableScale
+            haptic
             containerStyle={{ flex: 1 }}
             style={[styles.gridButton, { backgroundColor: colors["green"] }]}
+            onPress={() => handleComingSoon("Little Kitchen")}
+            accessibilityRole="button"
+            accessibilityLabel="Little Kitchen, Made with love."
           >
             <ArrowUp
               size={20}
@@ -159,6 +327,28 @@ const Home = () => {
             </View>
           </PressableScale>
         </View>
+
+        <PressableScale
+          scaleTo={0.98}
+          haptic
+          style={styles.reminderCard}
+          onPress={handleOpenReminder}
+          accessibilityRole="button"
+          accessibilityLabel={`A little reminder, ${reminderDetail}`}
+        >
+          <View style={styles.reminderIconBadge}>
+            <Calendar size={20} color={colors["ink"]} />
+          </View>
+
+          <View style={styles.reminderText}>
+            <Text style={styles.reminderTitle}>A little reminder</Text>
+            <Text style={styles.reminderDetail} numberOfLines={1}>
+              {reminderDetail}
+            </Text>
+          </View>
+
+          <ArrowRight2 size={16} color={colors["ink"]} />
+        </PressableScale>
       </View>
     </ScrollView>
   );
@@ -168,9 +358,9 @@ export default Home;
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
     backgroundColor: colors["cream"],
     paddingHorizontal: 18,
-    paddingTop: 44,
   },
   header: {
     flexDirection: "row",
@@ -186,7 +376,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     backgroundColor: colors["lavender"],
-    borderRadius: "50%",
+    borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -214,6 +404,8 @@ const styles = StyleSheet.create({
   heroCard: {
     position: "relative",
     width: "100%",
+    minHeight: 158,
+    justifyContent: "flex-end",
     borderRadius: 24,
     overflow: "hidden",
     backgroundColor: colors["indigo"],
@@ -225,12 +417,14 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "flex-start",
   },
+  heroCopy: {
+    maxWidth: "56%",
+  },
   heroEyebrow: {
     fontFamily: "DMBold",
     fontSize: 10.5,
     letterSpacing: 1.1,
     color: colors["ink"],
-    opacity: 0.75,
     marginBottom: 4,
   },
   heroTitle: {
@@ -239,6 +433,11 @@ const styles = StyleSheet.create({
     lineHeight: 27,
     letterSpacing: -0.6,
     color: colors["ink"],
+  },
+  heroButtonHitArea: {
+    paddingVertical: 8,
+    marginVertical: -8,
+    paddingRight: 8,
   },
   heroButton: {
     flexDirection: "row",
@@ -276,6 +475,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   plannerLeft: {
+    flex: 1,
     paddingRight: 8,
   },
   plannerTextGroup: {
@@ -290,7 +490,7 @@ const styles = StyleSheet.create({
   plannerSubtitle: {
     fontFamily: "DMRegular",
     fontSize: 13,
-    color: colors["muted"],
+    color: colors["ink"],
   },
   plannerIllustration: {
     width: 127.5,
@@ -325,11 +525,47 @@ const styles = StyleSheet.create({
   gridSubTitle: {
     fontFamily: "DMRegular",
     fontSize: 12.5,
-    color: colors["muted"],
+    color: colors["ink"],
   },
   arrow: {
     position: "absolute",
     top: 20,
     left: 18,
+  },
+  reminderCard: {
+    marginTop: 4,
+    minHeight: 62,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors["ink"],
+    backgroundColor: colors["cream"],
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+  },
+  reminderIconBadge: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: colors["lavender"],
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  reminderText: {
+    flex: 1,
+    gap: 2,
+  },
+  reminderTitle: {
+    fontFamily: "SpaceBold",
+    fontSize: 16.5,
+    letterSpacing: -0.35,
+    color: colors["ink"],
+  },
+  reminderDetail: {
+    fontFamily: "DMRegular",
+    fontSize: 13,
+    color: colors["muted"],
   },
 });

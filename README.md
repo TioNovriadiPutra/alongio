@@ -331,7 +331,7 @@ alongio-v1/
 │   ├── TOKENS.md            # Canonical palette, typography, spacing & geometry tokens
 │   ├── MOTION.md            # Two-layer Soft Playful Motion architecture & physics tokens
 │   ├── animations/previews/ # Playwright-verified multi-frame Lottie QA contact sheets
-│   └── screens/             # Exported UI, Design System, Feedback & Motion previews
+│   └── screens/             # Exported UI, Design System & Feedback previews
 ├── docs/
 │   ├── product.md           # Product vision & user modes
 │   └── mvp.md               # Complete MVP 1 functional specification
@@ -419,7 +419,8 @@ main ──▶ feature/new ──▶ feature/new-dev (+ pull origin dev) ──�
 - [x] Full React Native **Authentication & Onboarding Flow** (Login, Register, 6-digit Email OTP via Resend, Profile Setup with Cloudinary, Space Setup & persistent session gating)
 - [x] Full React Native **Profile & Settings (`Me`) Flow** (real-time Firestore profile & Personal/Couple Mode switch, Edit Profile with Cloudinary & camera/gallery picker, Account security & password update, Privacy, `expo-notifications` permission & Firestore preferences, About Alongio)
 - [x] Full React Native **Tiny Planner (Personal Mode)** (real-time Firestore tasks, recurring routines & monthly check-in history, Overview/Agenda/Calendar/Routines tabs with routine markers, debounced optimistic toggles, empty/skeleton/error retry states, and custom-chime `expo-notifications` local reminders with background `Mark complete` / `Check in` actions)
-- [ ] **In Progress**: **Home** Personal Mode, **Couple Space (`Us`)** & shared **Tiny Planner** Couple Mode / Together Growth integration, **Heart Diary**, and **Little Kitchen**
+- [x] Full React Native **Home Launcher (Personal & Couple Mode)** (mode-aware greeting & surface switching, 60fps one-shot Personal & Shared Space Lottie mascots with clean mode-switch reload, live `A little reminder` card backed by upcoming planner tasks with empty/error retry & pull-to-refresh, and quick feature launcher tiles)
+- [ ] **In Progress**: **Couple Space (`Us`)** & shared **Tiny Planner** Couple Mode / Together Growth integration, **Heart Diary**, and **Little Kitchen**
 - [ ] Motion & Lottie storytelling packs for **Heart Diary** and **Little Kitchen**
 
 ---

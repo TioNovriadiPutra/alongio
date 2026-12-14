@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { ArrowRight2, Profile2User, User } from "iconsax-react-nativejs";
+import Svg, { Path } from "react-native-svg";
 import { BackButton, PressableScale } from "@src/components/shared";
 import { MeProfileAvatar, SwitchModeSheet } from "@src/components/custom";
 import useProfileController from "@src/controllers/profileController";
@@ -81,48 +82,116 @@ const ExperienceMode = () => {
           scaleTo={0.98}
           haptic={!isPersonalMode}
           disabled={isPersonalMode}
-          style={[styles.modeCard, styles.personalCard]}
+          style={[
+            styles.modeCard,
+            isPersonalMode ? styles.personalActiveCard : styles.inactiveCard,
+          ]}
           onPress={() => handleSelectMode("personal")}
           accessibilityRole="button"
           accessibilityState={{ selected: isPersonalMode }}
-          accessibilityLabel={`Personal Mode, Your own private space, ${isPersonalMode ? "Current" : "Open"}`}
+          accessibilityLabel={`Personal Mode, Your own private space, ${isPersonalMode ? "Active" : "Switch"}`}
         >
-          <View style={styles.modeIconBadge}>
+          <View
+            style={[
+              styles.modeIconBadge,
+              !isPersonalMode && styles.personalIconTint,
+            ]}
+          >
             <User size={20} color={colors["ink"]} />
           </View>
 
           <View style={styles.modeText}>
             <Text style={styles.modeTitle}>Personal Mode</Text>
-            <Text style={styles.modeSubtitle}>Your own private space</Text>
+            <Text
+              style={[
+                styles.modeSubtitle,
+                !isPersonalMode && styles.inactiveSubtitle,
+              ]}
+            >
+              Your own private space
+            </Text>
           </View>
 
-          <Text style={styles.modeStatus}>
-            {isPersonalMode ? "Current" : "Open"}
-          </Text>
+          {isPersonalMode ? (
+            <View style={styles.activeBadge}>
+              <View pointerEvents="none">
+                <Svg width={11} height={10} viewBox="0 0 11 10">
+                  <Path
+                    d="M1.5 5.2 L4.2 8 L9.5 2"
+                    stroke={colors["cream"]}
+                    strokeWidth={1.8}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    fill="none"
+                  />
+                </Svg>
+              </View>
+              <Text style={styles.activeBadgeLabel}>Active</Text>
+            </View>
+          ) : (
+            <View style={styles.switchCue}>
+              <Text style={styles.switchLabel}>Switch</Text>
+              <ArrowRight2 size={14} color={colors["ink"]} />
+            </View>
+          )}
         </PressableScale>
 
         <PressableScale
           scaleTo={0.98}
           haptic={isPersonalMode}
           disabled={!isPersonalMode}
-          style={[styles.modeCard, styles.coupleCard]}
+          style={[
+            styles.modeCard,
+            !isPersonalMode ? styles.coupleActiveCard : styles.inactiveCard,
+          ]}
           onPress={() => handleSelectMode("couple")}
           accessibilityRole="button"
           accessibilityState={{ selected: !isPersonalMode }}
-          accessibilityLabel={`Couple Mode, A shared space for two, ${!isPersonalMode ? "Current" : "Open"}`}
+          accessibilityLabel={`Couple Mode, A shared space for two, ${!isPersonalMode ? "Active" : "Switch"}`}
         >
-          <View style={styles.modeIconBadge}>
+          <View
+            style={[
+              styles.modeIconBadge,
+              isPersonalMode && styles.coupleIconTint,
+            ]}
+          >
             <Profile2User size={20} color={colors["ink"]} />
           </View>
 
           <View style={styles.modeText}>
             <Text style={styles.modeTitle}>Couple Mode</Text>
-            <Text style={styles.modeSubtitle}>A shared space for two</Text>
+            <Text
+              style={[
+                styles.modeSubtitle,
+                isPersonalMode && styles.inactiveSubtitle,
+              ]}
+            >
+              A shared space for two
+            </Text>
           </View>
 
-          <Text style={styles.modeStatus}>
-            {!isPersonalMode ? "Current" : "Open"}
-          </Text>
+          {!isPersonalMode ? (
+            <View style={styles.activeBadge}>
+              <View pointerEvents="none">
+                <Svg width={11} height={10} viewBox="0 0 11 10">
+                  <Path
+                    d="M1.5 5.2 L4.2 8 L9.5 2"
+                    stroke={colors["cream"]}
+                    strokeWidth={1.8}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    fill="none"
+                  />
+                </Svg>
+              </View>
+              <Text style={styles.activeBadgeLabel}>Active</Text>
+            </View>
+          ) : (
+            <View style={styles.switchCue}>
+              <Text style={styles.switchLabel}>Switch</Text>
+              <ArrowRight2 size={14} color={colors["ink"]} />
+            </View>
+          )}
         </PressableScale>
 
         <PressableScale
@@ -234,11 +303,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
   },
-  personalCard: {
-    backgroundColor: colors["lavender"],
+  personalActiveCard: {
+    backgroundColor: colors["green"],
+    borderWidth: 2,
+    borderColor: colors["ink"],
   },
-  coupleCard: {
+  coupleActiveCard: {
     backgroundColor: colors["pink"],
+    borderWidth: 2,
+    borderColor: colors["ink"],
+  },
+  inactiveCard: {
+    backgroundColor: colors["cream"],
+    borderWidth: 1.5,
+    borderColor: colors["lavender"],
   },
   modeIconBadge: {
     width: 44,
@@ -247,6 +325,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors["cream"],
     alignItems: "center",
     justifyContent: "center",
+  },
+  personalIconTint: {
+    backgroundColor: colors["green"],
+  },
+  coupleIconTint: {
+    backgroundColor: colors["pink"],
   },
   modeText: {
     flex: 1,
@@ -264,11 +348,35 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors["ink"],
   },
-  modeStatus: {
+  inactiveSubtitle: {
+    color: colors["muted"],
+  },
+  activeBadge: {
+    height: 28,
+    borderRadius: 999,
+    paddingLeft: 8,
+    paddingRight: 10,
+    backgroundColor: colors["ink"],
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+  },
+  activeBadgeLabel: {
+    fontFamily: "DMBold",
+    fontSize: 12,
+    color: colors["cream"],
+  },
+  switchCue: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingRight: 4,
+  },
+  switchLabel: {
     fontFamily: "DMBold",
     fontSize: 12,
     color: colors["ink"],
-    paddingRight: 4,
   },
   partnerRow: {
     minHeight: 64,
