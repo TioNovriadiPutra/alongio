@@ -28,5 +28,5 @@ GoogleService-Info.plist
 .agents/
 AGENTS.md
 skills-lock.json
-design/
-services/
+/design/
+/services/
