@@ -16,6 +16,10 @@ app.get("/health", (_req, res) => {
 
 app.use("/api/auth", authRoutes);
 
-app.listen(env.port, () => {
-  console.log(`Alongio email service running on http://localhost:${env.port}`);
-});
+if (!env.isVercel) {
+  app.listen(env.port, () => {
+    console.log(`Alongio email service running on http://localhost:${env.port}`);
+  });
+}
+
+export default app;
