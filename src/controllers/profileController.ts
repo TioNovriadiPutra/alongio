@@ -20,6 +20,7 @@ import {
   cancelAllRoutineReminders,
   cancelAllTaskReminders,
 } from "@src/utils/notificationHelper";
+import { queryClient } from "@src/utils/queryClient";
 
 function useProfileController() {
   const { showLoading, hideLoading } = useLoading();
@@ -76,6 +77,7 @@ function useProfileController() {
     onSuccess: () => {
       void cancelAllTaskReminders();
       void cancelAllRoutineReminders();
+      queryClient.clear();
       setProfile(null);
       setReady(false);
     },

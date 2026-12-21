@@ -16,7 +16,7 @@ import { Controller, useForm } from "react-hook-form";
 import * as ImagePicker from "expo-image-picker";
 import Svg, { Path } from "react-native-svg";
 import { Camera, Warning2 } from "iconsax-react-nativejs";
-import { BackButton, Button, PressableScale } from "@src/components/shared";
+import { Button, PressableScale, ScreenHeader } from "@src/components/shared";
 import {
   DiscardChangesSheet,
   MeProfileAvatar,
@@ -178,10 +178,7 @@ const EditProfile = () => {
 
   return (
     <View style={[styles.container, { paddingTop: Math.max(insets.top, 48) }]}>
-      <View style={styles.header}>
-        <BackButton onPress={handleBack} />
-        <Text style={styles.headerTitle}>Edit profile</Text>
-      </View>
+      <ScreenHeader title="Edit profile" onBack={handleBack} />
 
       <KeyboardAvoidingView
         style={styles.flex}
@@ -343,21 +340,6 @@ const styles = StyleSheet.create({
   },
   flex: {
     flex: 1,
-  },
-  header: {
-    paddingHorizontal: 20,
-    paddingBottom: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-  },
-  headerTitle: {
-    flex: 1,
-    fontFamily: "SpaceBold",
-    fontSize: 24,
-    lineHeight: 29,
-    letterSpacing: -0.55,
-    color: colors["ink"],
   },
   content: {
     paddingHorizontal: 20,

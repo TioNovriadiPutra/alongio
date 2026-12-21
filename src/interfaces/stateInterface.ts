@@ -46,6 +46,7 @@ export type UserProfile = {
   profile_pic: string | null;
   mode: UserMode;
   coupleId: string | null;
+  activeInviteCode: string | null;
   notifications: NotificationPreferences;
 };
 

@@ -1,6 +1,14 @@
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { ControllerRenderProps } from "react-hook-form";
 import { colors } from "@src/styles/colors";
+import { useToast } from "@src/stores/pageStore";
 import {
   ArrowRight2,
   Camera,
@@ -21,6 +29,7 @@ import { Image } from "expo-image";
 
 type Props = {
   field: ControllerRenderProps<any, any>;
+  disabled?: boolean;
 };
 
 const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = {
@@ -31,8 +40,10 @@ const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = {
   base64: true,
 };
 
-const UIProfileImageInput = ({ field }: Props) => {
+const UIProfileImageInput = ({ field, disabled }: Props) => {
   const [showDropdown, setShowDropdown] = useState(false);
+
+  const showToast = useToast((state) => state.showToast);
 
   const dropdownAnim = useSharedValue(0);
 
@@ -44,6 +55,8 @@ const UIProfileImageInput = ({ field }: Props) => {
     };
   });
 
+  const hasPhoto = Boolean(field.value);
+
   const onHandleClose = () => {
     dropdownAnim.value = withTiming(0, { duration: 300 });
 
@@ -52,38 +65,55 @@ const UIProfileImageInput = ({ field }: Props) => {
     }, 300);
   };
 
+  const closeImmediately = () => {
+    dropdownAnim.value = 0;
+    setShowDropdown(false);
+  };
+
   const onHandleCamera = async () => {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
 
-    if (permission.granted) {
-      onHandleClose();
+    if (!permission.granted) {
+      showToast("info", "Allow camera access in settings to take a photo.");
+      return;
+    }
 
-      const result = await ImagePicker.launchCameraAsync(PICKER_OPTIONS);
+    // Close Modal before launching native picker activity to avoid Android modal conflict.
+    closeImmediately();
 
-      if (!result.canceled && result.assets[0]) {
-        const asset = result.assets[0];
-        const mime = asset.mimeType ?? "image/jpeg";
+    const result = await ImagePicker.launchCameraAsync(PICKER_OPTIONS);
 
-        field.onChange(`data:${mime};base64,${asset.base64}`);
-      }
+    if (!result.canceled && result.assets[0]?.base64) {
+      const asset = result.assets[0];
+      const mime = asset.mimeType ?? "image/jpeg";
+
+      field.onChange(`data:${mime};base64,${asset.base64}`);
     }
   };
 
   const onHandleGallery = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
-    if (permission.granted) {
-      onHandleClose();
-
-      const result = await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS);
-
-      if (!result.canceled && result.assets[0]) {
-        const asset = result.assets[0];
-        const mime = asset.mimeType ?? "image/jpeg";
-
-        field.onChange(`data:${mime};base64,${asset.base64}`);
-      }
+    if (!permission.granted) {
+      showToast("info", "Allow photo library access in settings to pick a photo.");
+      return;
     }
+
+    closeImmediately();
+
+    const result = await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS);
+
+    if (!result.canceled && result.assets[0]?.base64) {
+      const asset = result.assets[0];
+      const mime = asset.mimeType ?? "image/jpeg";
+
+      field.onChange(`data:${mime};base64,${asset.base64}`);
+    }
+  };
+
+  const onHandleRemove = () => {
+    field.onChange(null);
+    onHandleClose();
   };
 
   useEffect(() => {
@@ -94,102 +124,127 @@ const UIProfileImageInput = ({ field }: Props) => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.imageContainer}>
-        {field.value ? (
-          <Image
-            source={{ uri: field.value }}
-            style={styles.avatar}
-            contentFit="cover"
-            contentPosition="center"
-          />
-        ) : (
-          <Camera size={20} color={colors["ink"]} />
-        )}
-      </View>
+      <TouchableOpacity
+        disabled={disabled}
+        activeOpacity={0.8}
+        style={styles.trigger}
+        onPress={() => setShowDropdown(true)}
+      >
+        <View style={styles.imageContainer}>
+          {field.value ? (
+            <Image
+              source={{ uri: field.value }}
+              style={styles.avatar}
+              contentFit="cover"
+              contentPosition="center"
+            />
+          ) : (
+            <Camera size={20} color={colors["ink"]} />
+          )}
+        </View>
 
-      <TouchableOpacity onPress={() => setShowDropdown(true)}>
-        <Text style={styles.buttonLabel}>Add a photo</Text>
+        <Text style={styles.buttonLabel}>
+          {hasPhoto ? "Change photo" : "Add a photo"}
+        </Text>
+
+        <Text style={styles.helperLabel}>
+          {hasPhoto ? "Tap to update or remove" : "Optional"}
+        </Text>
       </TouchableOpacity>
 
-      <Modal visible={showDropdown} transparent>
-        <View style={styles.backdrop}>
-          <Animated.View style={[styles.sheet, dropdownAnimatedStyle]}>
-            <View style={styles.sheetHeader}>
-              <Text style={styles.title}>Add profile photo</Text>
+      <Modal
+        visible={showDropdown}
+        transparent
+        onRequestClose={onHandleClose}
+      >
+        <Pressable style={styles.backdrop} onPress={onHandleClose}>
+          <Pressable onPress={() => {}}>
+            <Animated.View style={[styles.sheet, dropdownAnimatedStyle]}>
+              <View style={styles.sheetHeader}>
+                <Text style={styles.title}>
+                  {hasPhoto ? "Change profile photo" : "Add profile photo"}
+                </Text>
 
-              <TouchableOpacity
-                style={styles.closeButton}
-                onPress={onHandleClose}
-              >
-                <CloseCircle size={24} color={colors["ink"]} />
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.content}>
-              <TouchableOpacity
-                style={styles.optionButton}
-                onPress={onHandleCamera}
-              >
-                <View
-                  style={[styles.icon, { backgroundColor: colors["yellow"] }]}
+                <TouchableOpacity
+                  style={styles.closeButton}
+                  onPress={onHandleClose}
                 >
-                  <Camera size={24} color={colors["ink"]} />
-                </View>
+                  <CloseCircle size={24} color={colors["ink"]} />
+                </TouchableOpacity>
+              </View>
 
-                <View style={styles.contentDesc}>
-                  <Text style={styles.contentTitle}>Camera</Text>
-
-                  <Text style={styles.contentSubTitle}>
-                    Take a profile photo
-                  </Text>
-                </View>
-
-                <ArrowRight2 size={20} color={colors["ink"]} />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.optionButton}
-                onPress={onHandleGallery}
-              >
-                <View
-                  style={[styles.icon, { backgroundColor: colors["lavender"] }]}
+              <View style={styles.content}>
+                <TouchableOpacity
+                  style={styles.optionButton}
+                  onPress={onHandleCamera}
                 >
-                  <Gallery size={24} color={colors["ink"]} />
-                </View>
-
-                <View style={styles.contentDesc}>
-                  <Text style={styles.contentTitle}>Gallery</Text>
-
-                  <Text style={styles.contentSubTitle}>
-                    Pick a photo from your device
-                  </Text>
-                </View>
-
-                <ArrowRight2 size={20} color={colors["ink"]} />
-              </TouchableOpacity>
-
-              {field.value && (
-                <TouchableOpacity style={styles.optionButton}>
                   <View
-                    style={[styles.icon, { backgroundColor: colors["pink"] }]}
+                    style={[styles.icon, { backgroundColor: colors["yellow"] }]}
                   >
-                    <Trash size={24} color={colors["ink"]} />
+                    <Camera size={24} color={colors["ink"]} />
                   </View>
 
                   <View style={styles.contentDesc}>
-                    <Text style={styles.contentTitle}>Remove photo</Text>
+                    <Text style={styles.contentTitle}>Camera</Text>
 
                     <Text style={styles.contentSubTitle}>
-                      Use the default placeholder instead
+                      Take a profile photo
                     </Text>
                   </View>
 
                   <ArrowRight2 size={20} color={colors["ink"]} />
                 </TouchableOpacity>
-              )}
-            </View>
-          </Animated.View>
-        </View>
+
+                <TouchableOpacity
+                  style={styles.optionButton}
+                  onPress={onHandleGallery}
+                >
+                  <View
+                    style={[
+                      styles.icon,
+                      { backgroundColor: colors["lavender"] },
+                    ]}
+                  >
+                    <Gallery size={24} color={colors["ink"]} />
+                  </View>
+
+                  <View style={styles.contentDesc}>
+                    <Text style={styles.contentTitle}>Gallery</Text>
+
+                    <Text style={styles.contentSubTitle}>
+                      Pick a photo from your device
+                    </Text>
+                  </View>
+
+                  <ArrowRight2 size={20} color={colors["ink"]} />
+                </TouchableOpacity>
+
+                {hasPhoto && (
+                  <TouchableOpacity
+                    style={styles.optionButton}
+                    onPress={onHandleRemove}
+                  >
+                    <View
+                      style={[styles.icon, { backgroundColor: colors["pink"] }]}
+                    >
+                      <Trash size={24} color={colors["ink"]} />
+                    </View>
+
+                    <View style={styles.contentDesc}>
+                      <Text style={styles.contentTitle}>Remove photo</Text>
+
+                      <Text style={styles.contentSubTitle}>
+                        Use the default placeholder instead
+                      </Text>
+                    </View>
+
+                    <ArrowRight2 size={20} color={colors["ink"]} />
+                  </TouchableOpacity>
+                )}
+              </View>
+            </Animated.View>
+          </Pressable>
+        </Pressable>
       </Modal>
     </View>
   );
@@ -200,7 +255,10 @@ export default UIProfileImageInput;
 const styles = StyleSheet.create({
   container: {
     alignItems: "center",
-    gap: 10,
+  },
+  trigger: {
+    alignItems: "center",
+    gap: 8,
   },
   imageContainer: {
     width: 92,
@@ -219,6 +277,11 @@ const styles = StyleSheet.create({
     fontFamily: "DMBold",
     fontSize: 14,
     color: colors["ink"],
+  },
+  helperLabel: {
+    fontFamily: "DMRegular",
+    fontSize: 12,
+    color: colors["muted"],
   },
   backdrop: {
     flex: 1,

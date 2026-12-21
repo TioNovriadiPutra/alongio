@@ -1,32 +1,30 @@
-import {
-  Dimensions,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useEffect } from "react";
 import { BackButton, Button, MascotAnimation } from "../shared";
 import { Image } from "expo-image";
 import { colors } from "@src/styles/colors";
 import { OnboardingSlideType } from "@src/interfaces/componentInterface";
 import Animated, {
+  cancelAnimation,
+  Easing,
+  Extrapolation,
   interpolate,
   SharedValue,
   useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
 } from "react-native-reanimated";
 import { useNavigation } from "@react-navigation/native";
 import { AuthNavigationProp } from "@src/utils/navigation";
-
-const HEIGHT = Dimensions.get("window").height;
-
-const AnimatedImage = Animated.createAnimatedComponent(Image);
 
 type Props = {
   slideData: OnboardingSlideType;
   isLast: boolean;
   index: number;
-  animValues: SharedValue<number[]>;
-  contentAnimValues: SharedValue<number[]>;
+  progress: SharedValue<number>;
   contentLength: number;
   isActive: boolean;
   onBack?: () => void;
@@ -37,65 +35,133 @@ const OnboardingSlide = ({
   slideData,
   isLast,
   index,
-  animValues,
-  contentAnimValues,
+  progress,
   contentLength,
   isActive,
   onBack,
   onNext,
 }: Props) => {
   const nav = useNavigation<AuthNavigationProp>();
+  const reducedMotion = useReducedMotion();
+  const mascotFloat = useSharedValue(0);
+
+  const chromeAnimatedStyle = useAnimatedStyle(() => {
+    const distance = Math.abs(index - progress.value);
+    const opacity = interpolate(
+      distance,
+      [0, 1],
+      [1, 0],
+      Extrapolation.CLAMP,
+    );
+
+    return { opacity };
+  });
 
   const vectorAnimatedStyle = useAnimatedStyle(() => {
+    const offset = index - progress.value;
+    const distance = Math.abs(offset);
+    const opacity = interpolate(
+      distance,
+      [0, 0.75, 1],
+      [1, 0.25, 0],
+      Extrapolation.CLAMP,
+    );
+    const scale = interpolate(
+      distance,
+      [0, 1],
+      [1, 0.9],
+      Extrapolation.CLAMP,
+    );
+
     return {
-      opacity: animValues.value[index],
+      opacity,
+      transform: [
+        { translateX: offset * 48 },
+        { translateY: mascotFloat.value },
+        { scale },
+        { rotate: `${offset * 2.5}deg` },
+      ],
     };
   });
 
   const tagAnimatedStyle = useAnimatedStyle(() => {
-    const translateX = interpolate(
-      contentAnimValues.value[index],
-      [0, 1, 2],
-      [0, 0, 20],
-    );
+    const offset = index - progress.value;
+    const distance = Math.abs(offset);
     const opacity = interpolate(
-      contentAnimValues.value[index],
-      [0, 1, 2],
-      [0, 1, 0],
+      distance,
+      [0, 0.65, 1],
+      [1, 0.15, 0],
+      Extrapolation.CLAMP,
     );
 
     return {
-      transform: [{ translateX: `${translateX}%` }],
       opacity,
+      transform: [{ translateX: offset * 64 }],
     };
   });
 
   const descAnimatedStyle = useAnimatedStyle(() => {
-    const translateY = interpolate(
-      contentAnimValues.value[index],
-      [0, 1, 2],
-      [0, 0, 20],
-    );
+    const offset = index - progress.value;
+    const distance = Math.abs(offset);
     const opacity = interpolate(
-      contentAnimValues.value[index],
-      [0, 1, 2],
-      [0, 1, 0],
-    );
-    const scale = interpolate(
-      contentAnimValues.value[index],
-      [0, 1, 2],
-      [0.5, 1, 1],
+      distance,
+      [0, 0.65, 1],
+      [1, 0.1, 0],
+      Extrapolation.CLAMP,
     );
 
     return {
-      transform: [{ translateY: `${translateY}%` }, { scale }],
       opacity,
+      transform: [{ translateX: offset * 88 }, { translateY: distance * 10 }],
     };
   });
 
+  const footerAnimatedStyle = useAnimatedStyle(() => {
+    const distance = Math.abs(index - progress.value);
+    const opacity = interpolate(
+      distance,
+      [0, 1],
+      [1, 0],
+      Extrapolation.CLAMP,
+    );
+    const scale = interpolate(
+      distance,
+      [0, 1],
+      [1, 0.97],
+      Extrapolation.CLAMP,
+    );
+
+    return {
+      opacity,
+      transform: [{ scale }],
+    };
+  });
+
+  useEffect(() => {
+    if (!isActive || reducedMotion) {
+      cancelAnimation(mascotFloat);
+      mascotFloat.value = 0;
+      return;
+    }
+
+    mascotFloat.value = withRepeat(
+      withSequence(
+        withTiming(-4, { duration: 1450, easing: Easing.inOut(Easing.sin) }),
+        withTiming(0, { duration: 1450, easing: Easing.inOut(Easing.sin) }),
+      ),
+      -1,
+      false,
+    );
+
+    return () => cancelAnimation(mascotFloat);
+  }, [isActive, reducedMotion]);
+
   return (
-    <View style={[styles.slide, { zIndex: index + 1 }]}>
-      <View style={styles.header}>
+    <View
+      pointerEvents={isActive ? "auto" : "none"}
+      style={[styles.slide, { zIndex: isActive ? 2 : 1 }]}
+    >
+      <Animated.View style={[styles.header, chromeAnimatedStyle]}>
         <View style={styles.headerLeft}>
           <BackButton onPress={onBack} />
 
@@ -105,10 +171,13 @@ const OnboardingSlide = ({
           />
         </View>
 
-        <TouchableOpacity onPress={() => nav.navigate("Register")}>
+        <TouchableOpacity
+          hitSlop={12}
+          onPress={() => nav.navigate("Register")}
+        >
           <Text style={styles.skip}>Skip</Text>
         </TouchableOpacity>
-      </View>
+      </Animated.View>
 
       <Animated.View style={[styles.vector, vectorAnimatedStyle]}>
         <MascotAnimation
@@ -122,7 +191,7 @@ const OnboardingSlide = ({
         />
       </Animated.View>
 
-      <Animated.View style={[styles.indicatorContainer, vectorAnimatedStyle]}>
+      <Animated.View style={[styles.indicatorContainer, chromeAnimatedStyle]}>
         <View style={styles.indicatorLeft}>
           {Array.from({ length: contentLength }).map((_, i) => (
             <View key={i.toString()} style={styles.indicator}>
@@ -146,7 +215,7 @@ const OnboardingSlide = ({
         <Text style={styles.desc}>{slideData.description}</Text>
       </Animated.View>
 
-      <Animated.View style={vectorAnimatedStyle}>
+      <Animated.View style={footerAnimatedStyle}>
         <Button
           label={!isLast ? "Continue" : "Create an account"}
           onPress={onNext}
@@ -161,9 +230,10 @@ export default OnboardingSlide;
 const styles = StyleSheet.create({
   slide: {
     position: "absolute",
-    left: 0,
+    top: 0,
     right: 0,
-    height: HEIGHT - 84,
+    bottom: 0,
+    left: 0,
   },
   header: {
     flexDirection: "row",

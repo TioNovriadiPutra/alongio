@@ -1,5 +1,12 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { useState } from "react";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "@src/styles/colors";
 import { AuthHeader, Button } from "@src/components/shared";
 import { Image } from "expo-image";
@@ -7,9 +14,16 @@ import { Lock1 } from "iconsax-react-nativejs";
 import { useNavigation } from "@react-navigation/native";
 import { AuthNavigationProp } from "@src/utils/navigation";
 import useAuthController from "@src/controllers/authController";
+import { UserMode } from "@src/interfaces/stateInterface";
 import { useLoading } from "@src/stores/pageStore";
 
-const SPACE_DATA = [
+const SPACE_DATA: Array<{
+  label: string;
+  desc: string;
+  vector: number;
+  value: UserMode;
+  color: string;
+}> = [
   {
     label: "Personal mode",
     desc: "A private space for your plans, diary, and meals.",
@@ -27,16 +41,26 @@ const SPACE_DATA = [
 ];
 
 const SpaceSetup = () => {
-  const [currSpace, setCurrSpace] = useState<string | null>(null);
+  const [currSpace, setCurrSpace] = useState<UserMode | null>(null);
 
   const loadingState = useLoading((state) => state.show);
 
   const nav = useNavigation<AuthNavigationProp>();
-
+  const insets = useSafeAreaInsets();
   const { setupSpaceService } = useAuthController();
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={[
+        styles.container,
+        {
+          paddingTop: Math.max(insets.top, 47),
+          paddingBottom: Math.max(insets.bottom + 16, 37),
+        },
+      ]}
+      showsVerticalScrollIndicator={false}
+    >
       <AuthHeader onBack={() => nav.replace("Greeting")} />
 
       <View style={styles.header}>
@@ -49,9 +73,10 @@ const SpaceSetup = () => {
       </View>
 
       <View style={styles.formContainer}>
-        {SPACE_DATA.map((item, index) => (
+        {SPACE_DATA.map((item) => (
           <TouchableOpacity
-            key={index.toString()}
+            key={item.value}
+            disabled={loadingState}
             style={[
               styles.selectButton,
               { backgroundColor: item.color },
@@ -99,19 +124,21 @@ const SpaceSetup = () => {
           }}
         />
       </View>
-    </View>
+    </ScrollView>
   );
 };
 
 export default SpaceSetup;
 
 const styles = StyleSheet.create({
-  container: {
+  scroll: {
     flex: 1,
     backgroundColor: colors["cream"],
-    paddingTop: 47,
+  },
+  container: {
+    flexGrow: 1,
+    backgroundColor: colors["cream"],
     paddingHorizontal: 20,
-    paddingBottom: 37,
   },
   header: {
     paddingTop: 39,

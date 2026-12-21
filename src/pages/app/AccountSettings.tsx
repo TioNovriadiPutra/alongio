@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import Svg, { Path } from "react-native-svg";
 import { ArrowRight2, Key, Logout, Trash } from "iconsax-react-nativejs";
-import { BackButton, PressableScale } from "@src/components/shared";
+import { PressableScale, ScreenHeader } from "@src/components/shared";
 import { DiscardChangesSheet, ModeSwitchedSheet } from "@src/components/custom";
 import useProfileController from "@src/controllers/profileController";
 import { useAuthStore } from "@src/stores/authStore";
@@ -29,10 +29,6 @@ const AccountSettings = () => {
 
   const email = user?.email || profile?.email || "mia@example.com";
   const isVerified = user ? user.emailVerified : true;
-
-  const handleBack = useCallback(() => {
-    nav.goBack();
-  }, [nav]);
 
   const handleOpenChangePassword = useCallback(() => {
     nav.navigate("AccountPassword");
@@ -63,10 +59,7 @@ const AccountSettings = () => {
 
   return (
     <View style={[styles.container, { paddingTop: Math.max(insets.top, 48) }]}>
-      <View style={styles.header}>
-        <BackButton onPress={handleBack} />
-        <Text style={styles.headerTitle}>Account</Text>
-      </View>
+      <ScreenHeader title="Account" />
 
       <ScrollView
         style={styles.scroll}
@@ -214,21 +207,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors["cream"],
-  },
-  header: {
-    paddingHorizontal: 20,
-    paddingBottom: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-  },
-  headerTitle: {
-    flex: 1,
-    fontFamily: "SpaceBold",
-    fontSize: 24,
-    lineHeight: 29,
-    letterSpacing: -0.55,
-    color: colors["ink"],
   },
   scroll: {
     flex: 1,

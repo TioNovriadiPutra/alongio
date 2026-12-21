@@ -72,6 +72,7 @@ const Toast = () => {
 
   return (
     <Animated.View
+      pointerEvents={show ? "auto" : "none"}
       style={[
         styles.container,
         {

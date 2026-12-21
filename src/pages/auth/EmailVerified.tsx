@@ -1,14 +1,24 @@
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 import { AuthHeader, Button, MascotAnimation } from "@src/components/shared";
 import { colors } from "@src/styles/colors";
 import { AuthNavigationProp } from "@src/utils/navigation";
 import { StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const EmailVerified = () => {
   const nav = useNavigation<AuthNavigationProp>();
+  const insets = useSafeAreaInsets();
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          paddingTop: Math.max(insets.top, 47),
+          paddingBottom: Math.max(insets.bottom + 16, 37),
+        },
+      ]}
+    >
       <AuthHeader withBack={false} />
 
       <View style={styles.content}>
@@ -42,9 +52,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors["cream"],
-    paddingTop: 47,
     paddingHorizontal: 20,
-    paddingBottom: 37,
   },
   content: {
     flex: 1,

@@ -8,10 +8,9 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useNavigation } from "@react-navigation/native";
 import * as Notifications from "expo-notifications";
 import { InfoCircle, Notification } from "iconsax-react-nativejs";
-import { BackButton, Button, ToggleSwitch } from "@src/components/shared";
+import { Button, ScreenHeader, ToggleSwitch } from "@src/components/shared";
 import { NotificationPermissionSheet } from "@src/components/custom";
 import useProfileController from "@src/controllers/profileController";
 import {
@@ -20,7 +19,6 @@ import {
 } from "@src/interfaces/stateInterface";
 import { useAuthStore } from "@src/stores/authStore";
 import { colors } from "@src/styles/colors";
-import { AppNavigationProp } from "@src/utils/navigation";
 import { ensureNotificationChannel } from "@src/utils/notificationHelper";
 
 const PREFERENCE_ITEMS = [
@@ -45,7 +43,6 @@ const NotificationSettings = () => {
 
   const savedPreferences = useAuthStore((state) => state.profile?.notifications);
 
-  const nav = useNavigation<AppNavigationProp>();
   const insets = useSafeAreaInsets();
   const { updateNotificationsService } = useProfileController();
   const hasPromptedRef = useRef(false);
@@ -78,10 +75,6 @@ const NotificationSettings = () => {
     setPermissionState("denied");
     setShowPermissionSheet(false);
   }, []);
-
-  const handleBack = useCallback(() => {
-    nav.goBack();
-  }, [nav]);
 
   const handleAllowNotifications = useCallback(async () => {
     await ensureNotificationChannel();
@@ -128,10 +121,7 @@ const NotificationSettings = () => {
 
   return (
     <View style={[styles.container, { paddingTop: Math.max(insets.top, 48) }]}>
-      <View style={styles.header}>
-        <BackButton onPress={handleBack} />
-        <Text style={styles.headerTitle}>Notifications</Text>
-      </View>
+      <ScreenHeader title="Notifications" />
 
       <ScrollView
         style={styles.scroll}
@@ -219,21 +209,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors["cream"],
-  },
-  header: {
-    paddingHorizontal: 20,
-    paddingBottom: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-  },
-  headerTitle: {
-    flex: 1,
-    fontFamily: "SpaceBold",
-    fontSize: 24,
-    lineHeight: 29,
-    letterSpacing: -0.55,
-    color: colors["ink"],
   },
   scroll: {
     flex: 1,

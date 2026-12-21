@@ -46,6 +46,7 @@ yarn-error.*
 !.env.example
 google-services.json
 GoogleService-Info.plist
+*firebase-adminsdk*.json
 # social showcase & hidden FigCraft backups
 design/showcase/
 design/.*.figcraft

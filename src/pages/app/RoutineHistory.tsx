@@ -8,7 +8,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useRoute } from "@react-navigation/native";
 import { addMonths, format, startOfMonth, subMonths } from "date-fns";
 import * as Haptics from "expo-haptics";
 import Svg, { Path } from "react-native-svg";
@@ -18,7 +18,7 @@ import {
   Calendar,
   Clock,
 } from "iconsax-react-nativejs";
-import { BackButton, PressableScale } from "@src/components/shared";
+import { PressableScale, ScreenHeader } from "@src/components/shared";
 import { PlannerErrorState, PlannerSkeleton } from "@src/components/custom";
 import useRoutineController, {
   routineCheckInSyncKey,
@@ -29,10 +29,7 @@ import { fromDateKey, toDateKey } from "@src/interfaces/plannerInterface";
 import { getScheduledDatesInMonth } from "@src/interfaces/routineInterface";
 import { useTaskSync } from "@src/stores/pageStore";
 import { colors } from "@src/styles/colors";
-import {
-  AppNavigationProp,
-  RoutineHistoryRouteProp,
-} from "@src/utils/navigation";
+import { RoutineHistoryRouteProp } from "@src/utils/navigation";
 
 const RoutineHistory = () => {
   const [viewMonth, setViewMonth] = useState<Date>(() =>
@@ -45,7 +42,6 @@ const RoutineHistory = () => {
   const syncingIds = useTaskSync((state) => state.syncingIds);
 
   const insets = useSafeAreaInsets();
-  const nav = useNavigation<AppNavigationProp>();
   const route = useRoute<RoutineHistoryRouteProp>();
   const { routines } = usePlannerRoutines();
   const monthKey = format(viewMonth, "yyyy-MM");
@@ -121,10 +117,6 @@ const RoutineHistory = () => {
       viewMonth,
     ]);
 
-  const handleBack = () => {
-    nav.goBack();
-  };
-
   const handleShiftMonth = (direction: -1 | 1) => {
     Haptics.selectionAsync();
     setViewMonth((prev) =>
@@ -156,10 +148,7 @@ const RoutineHistory = () => {
   if (!routine) {
     return (
       <View style={[styles.screen, { paddingTop: Math.max(insets.top, 44) }]}>
-        <View style={styles.missingHeader}>
-          <BackButton onPress={handleBack} />
-          <Text style={styles.headerTitle}>Routine history</Text>
-        </View>
+        <ScreenHeader title="Routine history" />
         <View style={styles.missingBody}>
           <Text style={styles.missingText}>
             This routine is no longer available.
@@ -190,10 +179,7 @@ const RoutineHistory = () => {
           />
         }
       >
-        <View style={styles.header}>
-          <BackButton onPress={handleBack} />
-          <Text style={styles.headerTitle}>Routine history</Text>
-        </View>
+        <ScreenHeader title="Routine history" style={styles.header} />
 
         <Text style={styles.subtitle} numberOfLines={1}>
           {`${routine.title} · ${isPersonal ? "Private routine" : "Shared routine"}`}
@@ -363,12 +349,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 36,
   },
-  missingHeader: {
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-  },
   missingBody: {
     flex: 1,
     alignItems: "center",
@@ -381,16 +361,8 @@ const styles = StyleSheet.create({
     color: colors["muted"],
   },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-  },
-  headerTitle: {
-    fontFamily: "SpaceBold",
-    fontSize: 24,
-    lineHeight: 30,
-    letterSpacing: -0.7,
-    color: colors["ink"],
+    paddingHorizontal: 0,
+    paddingBottom: 0,
   },
   subtitle: {
     marginTop: 18,

@@ -1,4 +1,5 @@
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -7,40 +8,42 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "@src/styles/colors";
-import {
-  AuthHeader,
-  BackButton,
-  Button,
-  UITextInput,
-} from "@src/components/shared";
+import { AuthHeader, Button, UITextInput } from "@src/components/shared";
 import { Image } from "expo-image";
 import { useNavigation } from "@react-navigation/native";
 import { AuthNavigationProp } from "@src/utils/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { Sms } from "iconsax-react-nativejs";
 import useAuthController from "@src/controllers/authController";
+import { RegisterInput } from "@src/interfaces/authInterface";
 import { useLoading } from "@src/stores/pageStore";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const Register = () => {
   const loadingState = useLoading((state) => state.show);
 
   const nav = useNavigation<AuthNavigationProp>();
-
-  const { control, handleSubmit } = useForm({
+  const insets = useSafeAreaInsets();
+  const { control, handleSubmit } = useForm<RegisterInput>({
     defaultValues: {
       email: "",
       password: "",
       confirm_password: "",
     },
   });
-
   const password = useWatch({
     control,
     name: "password",
   });
-
   const { registerService } = useAuthController();
+
+  const onSubmit = (data: RegisterInput) => {
+    Keyboard.dismiss();
+    registerService(data);
+  };
 
   return (
     <KeyboardAvoidingView
@@ -48,7 +51,13 @@ const Register = () => {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <ScrollView
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[
+          styles.container,
+          {
+            paddingTop: Math.max(insets.top, 47),
+            paddingBottom: Math.max(insets.bottom + 16, 37),
+          },
+        ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -76,10 +85,10 @@ const Register = () => {
             control={control}
             name="email"
             rules={{
-              required: "Email must be filled!",
-              pattern: {
-                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                message: "Invalid email format!",
+              validate: (val) => {
+                const trimmed = val.trim();
+                if (!trimmed) return "Email must be filled!";
+                return EMAIL_REGEX.test(trimmed) || "Invalid email format!";
               },
             }}
             render={({ field, fieldState: { error } }) => (
@@ -147,7 +156,7 @@ const Register = () => {
             label="Create account"
             disabled={loadingState}
             isLoading={loadingState}
-            onPress={handleSubmit(registerService)}
+            onPress={handleSubmit(onSubmit)}
           />
 
           <View style={styles.linkContainer}>
@@ -155,6 +164,7 @@ const Register = () => {
 
             <TouchableOpacity
               disabled={loadingState}
+              hitSlop={10}
               onPress={() => nav.replace("Login")}
             >
               <Text style={styles.link}>Log in</Text>
@@ -176,9 +186,7 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     backgroundColor: colors["cream"],
-    paddingTop: 47,
     paddingHorizontal: 20,
-    paddingBottom: 37,
   },
   headingContainer: {
     paddingTop: 37,
@@ -224,6 +232,7 @@ const styles = StyleSheet.create({
     gap: 12.5,
   },
   boxDesc: {
+    flex: 1,
     fontFamily: "DMRegular",
     fontSize: 14,
     color: colors["ink"],

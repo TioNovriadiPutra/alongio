@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { Controller, useForm } from "react-hook-form";
 import { Eye, EyeSlash, Lock, Warning2 } from "iconsax-react-nativejs";
-import { BackButton, Button } from "@src/components/shared";
+import { Button, ScreenHeader } from "@src/components/shared";
 import useProfileController from "@src/controllers/profileController";
 import { ChangeAccountPasswordInput } from "@src/services/profileService";
 import { useLoading } from "@src/stores/pageStore";
@@ -109,10 +109,7 @@ const AccountPassword = () => {
 
   return (
     <View style={[styles.container, { paddingTop: Math.max(insets.top, 48) }]}>
-      <View style={styles.header}>
-        <BackButton onPress={handleBack} />
-        <Text style={styles.headerTitle}>Change password</Text>
-      </View>
+      <ScreenHeader title="Change password" onBack={handleBack} />
 
       <KeyboardAvoidingView
         style={styles.flex}
@@ -252,21 +249,6 @@ const styles = StyleSheet.create({
   },
   flex: {
     flex: 1,
-  },
-  header: {
-    paddingHorizontal: 20,
-    paddingBottom: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-  },
-  headerTitle: {
-    flex: 1,
-    fontFamily: "SpaceBold",
-    fontSize: 24,
-    lineHeight: 29,
-    letterSpacing: -0.55,
-    color: colors["ink"],
   },
   content: {
     paddingHorizontal: 20,

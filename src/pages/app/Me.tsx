@@ -14,6 +14,7 @@ import {
 } from "iconsax-react-nativejs";
 import { PressableScale } from "@src/components/shared";
 import { MeProfileAvatar, ModeSwitchedSheet } from "@src/components/custom";
+import { useCoupleSpace } from "@src/controllers/coupleController";
 import { UserMode } from "@src/interfaces/stateInterface";
 import { useAuthStore } from "@src/stores/authStore";
 import { colors } from "@src/styles/colors";
@@ -63,16 +64,15 @@ const Me = () => {
   const nav = useNavigation<AppNavigationProp>();
   const route = useRoute<MeRouteProp>();
   const insets = useSafeAreaInsets();
+  const { isConnected, partnerFirstName } = useCoupleSpace();
 
-  // shortcut: static preview partner name until Couple Space document is wired
-  const displayName = profile?.username?.trim() || "Mia";
-  const partnerName = "Alex";
+  const displayName = profile?.username?.trim() || "You";
   const isPersonalMode = (profile?.mode ?? "personal") === "personal";
   const modeTitle = isPersonalMode ? "Personal Mode" : "Couple Mode";
   const modeDetail = isPersonalMode
     ? "Your own space"
-    : profile?.coupleId
-      ? `Your space with ${partnerName}`
+    : isConnected
+      ? `Your space with ${partnerFirstName}`
       : "A shared space for two";
 
   const handleOpenEditProfile = useCallback(() => {

@@ -5,11 +5,18 @@ import { colors } from "@src/styles/colors";
 import { AuthNavigationProp } from "@src/utils/navigation";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
+  useReducedMotion,
   useSharedValue,
-  withSequence,
-  withTiming,
+  withSpring,
 } from "react-native-reanimated";
+
+const SLIDE_SPRING = {
+  mass: 1,
+  stiffness: 210,
+  damping: 22,
+};
 
 const PAGE_DATA: OnboardingSlideType[] = [
   {
@@ -40,15 +47,13 @@ const PAGE_DATA: OnboardingSlideType[] = [
 
 const Onboarding = () => {
   const [activeSlide, setActiveSlide] = useState(0);
-  const [prevSlide, setPrevSlide] = useState(0);
 
   const nav = useNavigation<AuthNavigationProp>();
-
-  const slideAnim = useSharedValue([1, 0, 0]);
-  const slideContentAnim = useSharedValue([1, 0, 0]);
+  const insets = useSafeAreaInsets();
+  const reducedMotion = useReducedMotion();
+  const progress = useSharedValue(0);
 
   const onBack = () => {
-    setPrevSlide(activeSlide);
     if (activeSlide === 0) {
       nav.goBack();
     } else {
@@ -57,7 +62,6 @@ const Onboarding = () => {
   };
 
   const onNext = () => {
-    setPrevSlide(activeSlide);
     if (activeSlide === PAGE_DATA.length - 1) {
       nav.navigate("Register");
     } else {
@@ -66,58 +70,35 @@ const Onboarding = () => {
   };
 
   useEffect(() => {
-    slideAnim.value = withTiming(
-      PAGE_DATA.map((_, index) => (index === activeSlide ? 1 : 0)),
-      { duration: 500 },
-    );
-
-    if (activeSlide !== prevSlide) {
-      slideContentAnim.value = withSequence(
-        withTiming(
-          PAGE_DATA.map((_, index) => {
-            if (prevSlide < activeSlide) {
-              return index === activeSlide - 1
-                ? 2
-                : index === activeSlide
-                  ? 1
-                  : 0;
-            }
-
-            return index === activeSlide + 1
-              ? 2
-              : index === activeSlide
-                ? 1
-                : 0;
-          }),
-          { duration: 500 },
-        ),
-        withTiming(
-          PAGE_DATA.map((_, index) => (index === activeSlide ? 1 : 0)),
-          { duration: 0 },
-        ),
-      );
-    }
-  }, [activeSlide]);
+    progress.value = reducedMotion
+      ? activeSlide
+      : withSpring(activeSlide, SLIDE_SPRING);
+  }, [activeSlide, reducedMotion]);
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          paddingTop: Math.max(insets.top, 47),
+          paddingBottom: Math.max(insets.bottom + 16, 37),
+        },
+      ]}
+    >
       <View style={styles.slideContainer}>
-        {PAGE_DATA.map((item, index) => {
-          return (
-            <OnboardingSlide
-              key={index.toString()}
-              slideData={item}
-              isLast={index === PAGE_DATA.length - 1}
-              index={index}
-              animValues={slideAnim}
-              contentAnimValues={slideContentAnim}
-              contentLength={PAGE_DATA.length}
-              isActive={index === activeSlide}
-              onBack={onBack}
-              onNext={onNext}
-            />
-          );
-        })}
+        {PAGE_DATA.map((item, index) => (
+          <OnboardingSlide
+            key={item.tag}
+            slideData={item}
+            isLast={index === PAGE_DATA.length - 1}
+            index={index}
+            progress={progress}
+            contentLength={PAGE_DATA.length}
+            isActive={index === activeSlide}
+            onBack={onBack}
+            onNext={onNext}
+          />
+        ))}
       </View>
     </View>
   );
@@ -130,8 +111,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors["cream"],
     paddingHorizontal: 20,
-    paddingTop: 47,
-    paddingBottom: 37,
   },
   slideContainer: {
     flex: 1,

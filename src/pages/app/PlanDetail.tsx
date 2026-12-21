@@ -23,8 +23,8 @@ import {
   Profile2User,
 } from "iconsax-react-nativejs";
 import {
-  BackButton,
   PressableScale,
+  ScreenHeader,
   SharedPartnerMark,
 } from "@src/components/shared";
 import { TaskDetailHeroArt } from "@src/components/custom";
@@ -87,10 +87,6 @@ const PlanDetail = () => {
     ),
   }));
 
-  const handleBack = () => {
-    nav.goBack();
-  };
-
   const handleEdit = () => {
     if (!task) return;
     nav.navigate("EditPlan", { id: task.id });
@@ -133,10 +129,7 @@ const PlanDetail = () => {
   if (!task) {
     return (
       <View style={[styles.screen, { paddingTop: Math.max(insets.top, 44) }]}>
-        <View style={styles.missingHeader}>
-          <BackButton onPress={handleBack} />
-          <Text style={styles.headerTitle}>Task details</Text>
-        </View>
+        <ScreenHeader title="Task details" />
         <View style={styles.missingBody}>
           <Text style={styles.missingText}>This task is no longer available.</Text>
         </View>
@@ -185,23 +178,22 @@ const PlanDetail = () => {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <View style={styles.headerLeft}>
-            <BackButton onPress={handleBack} />
-            <Text style={styles.headerTitle}>Task details</Text>
-          </View>
-
-          <PressableScale
-            scaleTo={0.94}
-            haptic
-            style={styles.editButton}
-            onPress={handleEdit}
-            accessibilityRole="button"
-            accessibilityLabel="Edit task"
-          >
-            <Text style={styles.editLabel}>Edit</Text>
-          </PressableScale>
-        </View>
+        <ScreenHeader
+          title="Task details"
+          style={styles.header}
+          right={
+            <PressableScale
+              scaleTo={0.94}
+              haptic
+              style={styles.editButton}
+              onPress={handleEdit}
+              accessibilityRole="button"
+              accessibilityLabel="Edit task"
+            >
+              <Text style={styles.editLabel}>Edit</Text>
+            </PressableScale>
+          }
+        />
 
         <Animated.View style={[styles.heroCard, heroCardStyle]}>
           <View style={styles.heroText}>
@@ -327,12 +319,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 24,
   },
-  missingHeader: {
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-  },
   missingBody: {
     flex: 1,
     alignItems: "center",
@@ -345,22 +331,9 @@ const styles = StyleSheet.create({
     color: colors["muted"],
   },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    paddingHorizontal: 0,
+    paddingBottom: 0,
     marginBottom: 30,
-  },
-  headerLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-  },
-  headerTitle: {
-    fontFamily: "SpaceBold",
-    fontSize: 24,
-    lineHeight: 30,
-    letterSpacing: -0.7,
-    color: colors["ink"],
   },
   editButton: {
     height: 48,
