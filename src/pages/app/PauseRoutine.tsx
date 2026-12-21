@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { Calendar, Pause } from "iconsax-react-nativejs";
-import { BackButton, PressableScale } from "@src/components/shared";
+import { PressableScale, ScreenHeader } from "@src/components/shared";
 import useRoutineController, {
   usePlannerRoutines,
 } from "@src/controllers/routineController";
@@ -34,10 +34,7 @@ const PauseRoutine = () => {
   if (!routine) {
     return (
       <View style={[styles.screen, { paddingTop: Math.max(insets.top, 44) }]}>
-        <View style={styles.missingHeader}>
-          <BackButton onPress={handleBack} />
-          <Text style={styles.headerTitle}>Pause routine?</Text>
-        </View>
+        <ScreenHeader title="Pause routine?" onBack={handleBack} />
         <View style={styles.missingBody}>
           <Text style={styles.missingText}>
             This routine is no longer available.
@@ -78,12 +75,11 @@ const PauseRoutine = () => {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <BackButton onPress={handleBack} />
-          <Text style={styles.headerTitle}>
-            {isPaused ? "Routine paused" : "Pause routine?"}
-          </Text>
-        </View>
+        <ScreenHeader
+          title={isPaused ? "Routine paused" : "Pause routine?"}
+          onBack={handleBack}
+          style={styles.header}
+        />
 
         <View style={styles.heroCard}>
           <View style={styles.orbitWrap} pointerEvents="none">
@@ -258,12 +254,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 24,
   },
-  missingHeader: {
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-  },
   missingBody: {
     flex: 1,
     alignItems: "center",
@@ -276,17 +266,9 @@ const styles = StyleSheet.create({
     color: colors["muted"],
   },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
+    paddingHorizontal: 0,
+    paddingBottom: 0,
     marginBottom: 24,
-  },
-  headerTitle: {
-    fontFamily: "SpaceBold",
-    fontSize: 24,
-    lineHeight: 30,
-    letterSpacing: -0.7,
-    color: colors["ink"],
   },
   heroCard: {
     width: "100%",

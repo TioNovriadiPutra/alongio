@@ -47,6 +47,8 @@ const UITextInput = ({
     };
   });
 
+  const isCredentialField = type === "email-address" || mode === "password";
+
   useEffect(() => {
     if (error) {
       errorAnim.value = withTiming(1, { duration: 500 });
@@ -70,13 +72,19 @@ const UITextInput = ({
           placeholder={placeholder}
           placeholderTextColor={colors["muted"]}
           onChangeText={field.onChange}
+          onBlur={field.onBlur}
           keyboardType={type}
+          autoCapitalize={isCredentialField ? "none" : "sentences"}
+          autoCorrect={!isCredentialField}
           secureTextEntry={mode === "password" ? !showPassword : false}
           style={styles.input}
         />
 
         {mode === "password" && (
-          <TouchableOpacity onPress={() => setShowPassword((prev) => !prev)}>
+          <TouchableOpacity
+            onPress={() => setShowPassword((prev) => !prev)}
+            hitSlop={12}
+          >
             {showPassword ? (
               <EyeSlash size={20} color={colors["muted"]} />
             ) : (

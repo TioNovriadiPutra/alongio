@@ -11,6 +11,7 @@ import BottomSheet, {
 } from "@gorhom/bottom-sheet";
 import * as Haptics from "expo-haptics";
 import Svg, { Path } from "react-native-svg";
+import { ArrowLeft } from "iconsax-react-nativejs";
 import { PressableScale } from "@src/components/shared";
 import { useLoading } from "@src/stores/pageStore";
 import { colors } from "@src/styles/colors";
@@ -23,6 +24,7 @@ type DiscardChangesSheetProps = {
   cancelLabel?: string;
   confirmDisabled?: boolean;
   showConfirmIcon?: boolean;
+  cancelVariant?: "outlined" | "lavender";
   closeOnConfirm?: boolean;
   onDiscard?: () => void;
   onClose: () => void;
@@ -35,6 +37,7 @@ const DiscardChangesSheet = ({
   cancelLabel = "Keep editing",
   confirmDisabled = false,
   showConfirmIcon = true,
+  cancelVariant = "outlined",
   closeOnConfirm = true,
   onDiscard,
   onClose,
@@ -139,6 +142,7 @@ const DiscardChangesSheet = ({
             disabled={isDisabled}
             style={[
               styles.discardButton,
+              cancelVariant === "lavender" && styles.coupleActionButton,
               isDisabled && styles.discardButtonDisabled,
             ]}
             onPress={handleDiscard}
@@ -151,7 +155,12 @@ const DiscardChangesSheet = ({
             ) : (
               showConfirmIcon &&
               !confirmDisabled && (
-                <View style={styles.discardIconWell}>
+                <View
+                  style={[
+                    styles.discardIconWell,
+                    cancelVariant === "lavender" && styles.coupleIconWell,
+                  ]}
+                >
                   <Svg width={14} height={14} viewBox="0 0 14 14">
                     <Path
                       d="M2 2 L12 12 M12 2 L2 12"
@@ -176,12 +185,24 @@ const DiscardChangesSheet = ({
           <PressableScale
             scaleTo={0.97}
             disabled={isLoading}
-            style={[styles.keepButton, isLoading && styles.disabledControl]}
+            style={[
+              styles.keepButton,
+              cancelVariant === "lavender" && [
+                styles.keepButtonLavender,
+                styles.coupleActionButton,
+              ],
+              isLoading && styles.disabledControl,
+            ]}
             onPress={handleClose}
             accessibilityRole="button"
             accessibilityState={{ disabled: isLoading }}
             accessibilityLabel={cancelLabel}
           >
+            {cancelVariant === "lavender" && (
+              <View style={[styles.keepIconWell, styles.coupleIconWell]}>
+                <ArrowLeft size={16} color={colors["ink"]} />
+              </View>
+            )}
             <Text style={styles.actionLabel}>{cancelLabel}</Text>
           </PressableScale>
         </View>
@@ -277,8 +298,28 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     borderWidth: 1,
     borderColor: colors["ink"],
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
+    gap: 8,
+  },
+  keepButtonLavender: {
+    borderWidth: 0,
+    backgroundColor: colors["lavender"],
+  },
+  keepIconWell: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors["cream"],
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  coupleActionButton: {
+    borderRadius: 24,
+  },
+  coupleIconWell: {
+    borderRadius: 12,
   },
   actionLabel: {
     fontFamily: "DMBold",

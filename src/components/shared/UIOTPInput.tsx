@@ -1,5 +1,5 @@
 import { colors } from "@src/styles/colors";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ControllerRenderProps, FieldError } from "react-hook-form";
 import {
   StyleSheet,
@@ -20,10 +20,13 @@ type Props = {
   field: ControllerRenderProps<any, any>;
   label: string;
   error?: FieldError;
+  disabled?: boolean;
   onResend?: () => void;
 };
 
-const UIOTPInput = ({ field, label, error, onResend }: Props) => {
+const UIOTPInput = ({ field, label, error, disabled, onResend }: Props) => {
+  const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
+
   const textInputRefs = useRef<Array<TextInputInstance | null>>([]);
 
   const errorAnim = useSharedValue(0);
@@ -38,11 +41,22 @@ const UIOTPInput = ({ field, label, error, onResend }: Props) => {
   });
 
   const onChangeText = (index: number, text: string) => {
-    let digit = text.replace(/\D/g, "");
+    const digits = text.replace(/\D/g, "");
 
-    if (digit.length > 1) {
-      digit = digit[digit.length - 1];
+    if (digits.length > 1 && (!field.value[index] || digits.length >= 6)) {
+      const start = digits.length >= 6 ? 0 : index;
+      const next = [...field.value];
+
+      for (let i = 0; i < digits.length && start + i < 6; i++) {
+        next[start + i] = digits[i];
+      }
+
+      field.onChange(next);
+      textInputRefs.current[Math.min(start + digits.length, 5)]?.focus();
+      return;
     }
+
+    const digit = digits.slice(-1);
 
     const newValue = field.value.map((slot: string, i: number) =>
       i === index ? digit : slot,
@@ -68,42 +82,62 @@ const UIOTPInput = ({ field, label, error, onResend }: Props) => {
       <Text style={styles.label}>{label}</Text>
 
       <View style={styles.otpContainer}>
-        {Array.from({ length: 6 }).map((_, index) => (
-          <View
-            key={index.toString()}
-            style={[
-              styles.inputBox,
-              { borderColor: error ? colors["pink"] : colors["muted"] },
-            ]}
-          >
-            <TextInput
-              ref={(input) => {
-                textInputRefs.current[index] = input;
-              }}
-              value={field.value[index]}
-              onChangeText={(text) => {
-                onChangeText(index, text);
-              }}
-              onKeyPress={({ nativeEvent }) => {
-                if (nativeEvent.key === "Backspace") {
-                  if (index > 0 && !field.value[index]) {
-                    textInputRefs.current[index - 1]?.focus();
-                  }
+        {Array.from({ length: 6 }).map((_, index) => {
+          const isFocused = focusedIndex === index;
+
+          return (
+            <View
+              key={index.toString()}
+              style={[
+                styles.inputBox,
+                {
+                  borderColor: error
+                    ? colors["pink"]
+                    : isFocused
+                      ? colors["ink"]
+                      : colors["muted"],
+                  borderWidth: isFocused ? 1.5 : 1,
+                },
+              ]}
+            >
+              <TextInput
+                ref={(input) => {
+                  textInputRefs.current[index] = input;
+                }}
+                value={field.value[index]}
+                editable={!disabled}
+                onFocus={() => setFocusedIndex(index)}
+                onBlur={() =>
+                  setFocusedIndex((prev) => (prev === index ? null : prev))
                 }
-              }}
-              inputMode="numeric"
-              keyboardType="number-pad"
-              style={styles.input}
-            />
-          </View>
-        ))}
+                onChangeText={(text) => {
+                  onChangeText(index, text);
+                }}
+                onKeyPress={({ nativeEvent }) => {
+                  if (nativeEvent.key === "Backspace") {
+                    if (index > 0 && !field.value[index]) {
+                      textInputRefs.current[index - 1]?.focus();
+                    }
+                  }
+                }}
+                inputMode="numeric"
+                keyboardType="number-pad"
+                style={styles.input}
+              />
+            </View>
+          );
+        })}
 
         <Animated.Text style={[styles.error, errorAnimatedStyle]}>
           {error?.message ?? ""}
         </Animated.Text>
       </View>
 
-      <TouchableOpacity onPress={onResend}>
+      <TouchableOpacity
+        disabled={disabled}
+        hitSlop={10}
+        onPress={onResend}
+      >
         <Text style={styles.resend}>Resend code</Text>
       </TouchableOpacity>
     </View>

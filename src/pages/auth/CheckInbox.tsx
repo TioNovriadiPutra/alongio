@@ -1,93 +1,147 @@
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { AuthHeader, Button, MascotAnimation } from "@src/components/shared";
+import { AuthHeader, Button, UIOTPInput } from "@src/components/shared";
+import useAuthController from "@src/controllers/authController";
+import { VerifyOtpInput } from "@src/interfaces/authInterface";
+import { useLoading } from "@src/stores/pageStore";
 import { colors } from "@src/styles/colors";
 import { AuthNavigationProp, CheckInboxRouteProp } from "@src/utils/navigation";
-import { Refresh, TickCircle } from "iconsax-react-nativejs";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image } from "expo-image";
+import { Controller, useForm } from "react-hook-form";
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const CheckInbox = () => {
+  const loadingState = useLoading((state) => state.show);
+
   const route = useRoute<CheckInboxRouteProp>();
   const nav = useNavigation<AuthNavigationProp>();
+  const insets = useSafeAreaInsets();
+  const { control, handleSubmit } = useForm<VerifyOtpInput>({
+    defaultValues: {
+      otp: ["", "", "", "", "", ""],
+    },
+  });
+  const { resendResetOtpService, verifyResetOtpService } = useAuthController();
+
+  const onResend = () => {
+    resendResetOtpService({ email: route.params.email });
+  };
+
+  const onSubmit = (data: VerifyOtpInput) => {
+    Keyboard.dismiss();
+    verifyResetOtpService({
+      email: route.params.email,
+      otp: data.otp,
+    });
+  };
 
   return (
-    <View style={styles.container}>
-      <AuthHeader withBack={false} />
+    <KeyboardAvoidingView
+      style={styles.keyboardContainer}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <ScrollView
+        contentContainerStyle={[
+          styles.container,
+          {
+            paddingTop: Math.max(insets.top, 47),
+            paddingBottom: Math.max(insets.bottom + 16, 37),
+          },
+        ]}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <AuthHeader onBack={() => nav.goBack()} />
 
-      <View style={styles.content}>
-        <MascotAnimation
-          source={require("@src/assets/animations/auth-reset-inbox.json")}
-          aspectRatio={350 / 232}
-        />
+        <View style={styles.headingContainer}>
+          <View style={styles.heading}>
+            <Text style={styles.title}>Enter reset{"\n"}code.</Text>
 
-        <View style={styles.descContainer}>
-          <Text style={styles.title}>Check your inbox.</Text>
+            <Image
+              source={require("@src/assets/images/registerEmail.webp")}
+              style={styles.registerEmail}
+              contentFit="contain"
+              contentPosition="center"
+            />
+          </View>
 
           <Text style={styles.subTitle}>
-            If there’s an account for mia@example.com, a reset link will arrive
-            shortly.
+            Enter the six-digit code sent to{"\n"}
+            {route.params.email}.
           </Text>
         </View>
 
-        <View style={styles.tagContainer}>
-          <Text style={styles.notify}>
-            Check your spam folder if you don’t see the email.
-          </Text>
-
-          <View style={styles.card}>
-            <View style={styles.box}>
-              <TickCircle size={12} color={colors["ink"]} />
-            </View>
-
-            <View style={styles.cardDesc}>
-              <Text style={styles.cardTitle}>Reset link sent</Text>
-
-              <Text style={styles.cardSubTitle}>
-                Check your inbox for the new link.
-              </Text>
-            </View>
-
-            <TouchableOpacity style={styles.close}>
-              <Refresh size={20} color={colors["ink"]} />
-            </TouchableOpacity>
-          </View>
+        <View style={styles.formContainer}>
+          <Controller
+            control={control}
+            name="otp"
+            rules={{
+              validate: (val) =>
+                !val.some((text) => text === "") || "Code must be filled!",
+            }}
+            render={({ field, fieldState: { error } }) => (
+              <UIOTPInput
+                field={field}
+                label="Reset code"
+                error={error}
+                disabled={loadingState}
+                onResend={onResend}
+              />
+            )}
+          />
         </View>
-      </View>
 
-      <View style={styles.footer}>
-        <Button
-          label="Back to log in"
-          onPress={() =>
-            nav.replace("ChangePassword", {
-              token: "token123",
-            })
-          }
-        />
+        <View style={styles.footer}>
+          <Button
+            disabled={loadingState}
+            isLoading={loadingState}
+            label="Verify code"
+            onPress={handleSubmit(onSubmit)}
+          />
 
-        <TouchableOpacity style={styles.link} onPress={() => nav.goBack()}>
-          <Text style={styles.linkLabel}>Try a different email</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
+          <TouchableOpacity
+            disabled={loadingState}
+            hitSlop={10}
+            style={styles.linkContainer}
+            onPress={() => nav.goBack()}
+          >
+            <Text style={styles.link}>Try a different email</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 };
 
 export default CheckInbox;
 
 const styles = StyleSheet.create({
-  container: {
+  keyboardContainer: {
     flex: 1,
     backgroundColor: colors["cream"],
-    paddingTop: 47,
+  },
+  container: {
+    flexGrow: 1,
+    backgroundColor: colors["cream"],
     paddingHorizontal: 20,
-    paddingBottom: 37,
   },
-  content: {
-    flex: 1,
-    paddingTop: 35,
+  headingContainer: {
+    paddingTop: 37,
+    gap: 8,
   },
-  descContainer: {
-    paddingTop: 47,
-    gap: 24,
+  heading: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   title: {
     fontFamily: "SpaceBold",
@@ -96,72 +150,31 @@ const styles = StyleSheet.create({
     lineHeight: 39,
     letterSpacing: -1.18,
   },
+  registerEmail: {
+    width: 76,
+    height: 76,
+  },
   subTitle: {
     fontFamily: "DMRegular",
     fontSize: 16,
     color: colors["muted"],
     lineHeight: 22,
   },
-  tagContainer: {
-    paddingTop: 32,
-    gap: 13,
-  },
-  notify: {
-    fontFamily: "DMRegular",
-    fontSize: 13,
-    color: colors["muted"],
-    lineHeight: 18,
-  },
-  card: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 13,
-    paddingHorizontal: 12,
-    backgroundColor: colors["green"],
-    borderRadius: 16,
-    gap: 12,
-  },
-  box: {
-    width: 32,
-    height: 32,
-    backgroundColor: colors["cream"],
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  cardDesc: {
+  formContainer: {
+    paddingTop: 65,
     flex: 1,
-    gap: 4,
-  },
-  cardTitle: {
-    fontFamily: "SpaceBold",
-    fontSize: 18,
-    color: colors["ink"],
-    lineHeight: 23,
-  },
-  cardSubTitle: {
-    fontFamily: "DMRegular",
-    fontSize: 14,
-    color: colors["ink"],
-    lineHeight: 19,
-  },
-  close: {
-    width: 48,
-    height: 48,
-    alignItems: "center",
-    justifyContent: "center",
   },
   footer: {
     paddingTop: 24,
     gap: 12,
   },
   link: {
-    alignSelf: "center",
-    marginVertical: 15,
-  },
-  linkLabel: {
     fontFamily: "DMBold",
     fontSize: 14,
     color: colors["ink"],
+  },
+  linkContainer: {
+    alignSelf: "center",
+    marginVertical: 15,
   },
 });

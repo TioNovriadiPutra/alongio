@@ -56,6 +56,8 @@ Design mobile-first for Android and iPhone without fixed single-device coordinat
 - **Responsive Validation:** Test narrow, standard, wide, short, and tall logical viewports: `320×568`, `360×640`, `375×667`, `390×844`, `402×874`, `430×932`, `440×956`. Zero horizontal overflow, clipping, overlapping controls, hidden primary actions, broken wrapping, or constraint-induced empty space.
 
 ## 7. FigCraft Page Organization & Flow Consolidation
+Never use FigCraft MCP (to save tokens); always operate FigCraft directly via `figcraft-cli` (or the `--control` socket when desktop is open).
+
 Never create a new FigCraft page arbitrarily unless explicitly authorized for a brand-new top-level domain. Consolidate all screens, states, variants, toasts, error/loading/empty states, and flow extensions into their owning flow page using clearly named **Sections** in unused canvas areas (without moving, overlapping, or modifying approved frames; preserve prototype links and native locks):
 
 - **00 — Alongio Design System** / **Components** → Shared tokens and reusable component masters

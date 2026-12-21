@@ -23,9 +23,9 @@ import {
   Profile2User,
 } from "iconsax-react-nativejs";
 import {
-  BackButton,
   PressableScale,
   RepeatPickerSheet,
+  ScreenHeader,
   TimePickerSheet,
   VisibilityPickerSheet,
 } from "@src/components/shared";
@@ -165,10 +165,11 @@ const RoutineForm = ({
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <BackButton onPress={handleBack} />
-          <Text style={styles.headerTitle}>{headerTitle}</Text>
-        </View>
+        <ScreenHeader
+          title={headerTitle}
+          onBack={handleBack}
+          style={styles.header}
+        />
 
         <View style={styles.identityCard}>
           <Text style={styles.identityLabel}>Routine name</Text>
@@ -486,17 +487,9 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
+    paddingHorizontal: 0,
+    paddingBottom: 0,
     marginBottom: 16,
-  },
-  headerTitle: {
-    fontFamily: "SpaceBold",
-    fontSize: 24,
-    lineHeight: 30,
-    letterSpacing: -0.7,
-    color: colors["ink"],
   },
   identityCard: {
     borderRadius: 20,

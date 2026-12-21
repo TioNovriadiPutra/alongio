@@ -1,7 +1,5 @@
-import { useCallback } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useNavigation } from "@react-navigation/native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import {
   InfoCircle,
@@ -9,9 +7,8 @@ import {
   Profile2User,
   ShieldTick,
 } from "iconsax-react-nativejs";
-import { BackButton } from "@src/components/shared";
+import { ScreenHeader } from "@src/components/shared";
 import { colors } from "@src/styles/colors";
-import { AppNavigationProp } from "@src/utils/navigation";
 
 const PRIVACY_CARDS = [
   {
@@ -45,19 +42,11 @@ const PRIVACY_CARDS = [
 ] as const;
 
 const PrivacySettings = () => {
-  const nav = useNavigation<AppNavigationProp>();
   const insets = useSafeAreaInsets();
-
-  const handleBack = useCallback(() => {
-    nav.goBack();
-  }, [nav]);
 
   return (
     <View style={[styles.container, { paddingTop: Math.max(insets.top, 48) }]}>
-      <View style={styles.header}>
-        <BackButton onPress={handleBack} />
-        <Text style={styles.headerTitle}>Privacy</Text>
-      </View>
+      <ScreenHeader title="Privacy" />
 
       <ScrollView
         style={styles.scroll}
@@ -144,21 +133,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors["cream"],
-  },
-  header: {
-    paddingHorizontal: 20,
-    paddingBottom: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-  },
-  headerTitle: {
-    flex: 1,
-    fontFamily: "SpaceBold",
-    fontSize: 24,
-    lineHeight: 29,
-    letterSpacing: -0.55,
-    color: colors["ink"],
   },
   scroll: {
     flex: 1,

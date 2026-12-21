@@ -1,0 +1,217 @@
+import { useCallback } from "react";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import Svg, { Path } from "react-native-svg";
+import { PressableScale, ScreenHeader } from "@src/components/shared";
+import { CoupleHeroArt } from "@src/components/custom";
+import { useCoupleSpace } from "@src/controllers/coupleController";
+import { getFirstName } from "@src/interfaces/coupleInterface";
+import { useAuthStore } from "@src/stores/authStore";
+import { colors } from "@src/styles/colors";
+import {
+  AppNavigationProp,
+  PartnerConnectedRouteProp,
+} from "@src/utils/navigation";
+
+const PartnerConnected = () => {
+  const profile = useAuthStore((state) => state.profile);
+
+  const nav = useNavigation<AppNavigationProp>();
+  const route = useRoute<PartnerConnectedRouteProp>();
+  const insets = useSafeAreaInsets();
+  const { partnerFirstName: livePartnerName } = useCoupleSpace();
+
+  const myFirstName = getFirstName(profile?.username, "You");
+  const partnerFirstName = route.params?.partnerName
+    ? getFirstName(route.params.partnerName, livePartnerName)
+    : livePartnerName;
+
+  const handleOpenUs = useCallback(() => {
+    nav.navigate("MainApp", { screen: "Us" });
+  }, [nav]);
+
+  return (
+    <View style={[styles.container, { paddingTop: Math.max(insets.top, 48) }]}>
+      <ScreenHeader title="You’re connected" onBack={handleOpenUs} />
+
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.heroCard}>
+          <CoupleHeroArt variant="connected" />
+
+          <View style={styles.heroCopy}>
+            <Text style={styles.heroEyebrow}>BETTER TOGETHER</Text>
+
+            <Text style={styles.heroHeading} numberOfLines={2}>
+              {`${myFirstName} & ${partnerFirstName}`}
+            </Text>
+
+            <Text style={styles.heroSubtitle}>
+              Your shared space is ready for the little things you’ll do
+              together.
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.connectedBanner}>
+          <View style={styles.statusBadge}>
+            <View pointerEvents="none">
+              <Svg width={18} height={14} viewBox="0 0 18 14">
+                <Path
+                  d="M2 7.2 L6.8 12 L16 2"
+                  stroke={colors["ink"]}
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+              </Svg>
+            </View>
+          </View>
+
+          <Text style={styles.statusText}>
+            {`Connected with ${partnerFirstName}`}
+          </Text>
+        </View>
+      </ScrollView>
+
+      <View
+        style={[
+          styles.footer,
+          { paddingBottom: Math.max(insets.bottom, 20) + 8 },
+        ]}
+      >
+        <PressableScale
+          scaleTo={0.97}
+          haptic
+          style={styles.primaryCta}
+          onPress={handleOpenUs}
+          accessibilityRole="button"
+          accessibilityLabel="Open Us"
+        >
+          <View style={styles.ctaBadge}>
+            <View pointerEvents="none">
+              <Svg width={16} height={12} viewBox="0 0 18 14">
+                <Path
+                  d="M2 7.2 L6.8 12 L16 2"
+                  stroke={colors["ink"]}
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+              </Svg>
+            </View>
+          </View>
+
+          <Text style={styles.ctaLabel}>Open Us</Text>
+        </PressableScale>
+      </View>
+    </View>
+  );
+};
+
+export default PartnerConnected;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors["cream"],
+  },
+  scroll: {
+    flex: 1,
+  },
+  content: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 24,
+    gap: 24,
+  },
+  heroCard: {
+    position: "relative",
+    minHeight: 216,
+    borderRadius: 24,
+    backgroundColor: colors["lavender"],
+    overflow: "hidden",
+  },
+  heroCopy: {
+    paddingTop: 23,
+    paddingRight: 156,
+    paddingBottom: 24,
+    paddingLeft: 16,
+    gap: 8,
+  },
+  heroEyebrow: {
+    fontFamily: "DMBold",
+    fontSize: 11,
+    letterSpacing: 0.7,
+    color: colors["ink"],
+  },
+  heroHeading: {
+    fontFamily: "SpaceBold",
+    fontSize: 30,
+    lineHeight: 35,
+    letterSpacing: -0.55,
+    color: colors["ink"],
+  },
+  heroSubtitle: {
+    fontFamily: "DMRegular",
+    fontSize: 14,
+    lineHeight: 19,
+    color: colors["ink"],
+  },
+  connectedBanner: {
+    minHeight: 64,
+    borderRadius: 16,
+    backgroundColor: colors["green"],
+    padding: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  statusBadge: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: colors["cream"],
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  statusText: {
+    flex: 1,
+    fontFamily: "DMBold",
+    fontSize: 14,
+    color: colors["ink"],
+  },
+  footer: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+  },
+  primaryCta: {
+    height: 56,
+    borderRadius: 24,
+    backgroundColor: colors["green"],
+    paddingHorizontal: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  ctaBadge: {
+    width: 32,
+    height: 32,
+    borderRadius: 12,
+    backgroundColor: colors["cream"],
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  ctaLabel: {
+    fontFamily: "DMBold",
+    fontSize: 14,
+    color: colors["ink"],
+  },
+});

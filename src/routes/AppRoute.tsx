@@ -8,23 +8,34 @@ import {
   AccountSettings,
   AddPlan,
   AddRoutine,
+  ConfirmPartner,
   EditPlan,
   EditProfile,
   EditRoutine,
+  EnterPartnerCode,
   ExperienceMode,
   Home,
+  InvitePartner,
   Me,
   NotificationSettings,
+  PartnerConnected,
+  PartnerConnection,
+  PartnerInvitation,
   PauseRoutine,
   PlanDetail,
   Plans,
   PrivacySettings,
   RoutineDetail,
   RoutineHistory,
+  SharedPlans,
   TogetherGrowth,
   Us,
 } from "@src/pages/app";
 import { CustomBottomTab } from "@src/components/custom";
+import {
+  useActiveCoupleInvite,
+  useCoupleSpace,
+} from "@src/controllers/coupleController";
 import { toDateKey } from "@src/interfaces/plannerInterface";
 import { subscribeUserProfile } from "@src/services/authService";
 import { toggleTaskComplete } from "@src/services/plannerService";
@@ -60,6 +71,8 @@ const AppRoute = () => {
   const setProfile = useAuthStore((state) => state.setProfile);
 
   const nav = useNavigation<AppNavigationProp>();
+  useCoupleSpace({ live: true });
+  useActiveCoupleInvite({ live: true });
 
   useEffect(() => {
     configureLocalNotifications();
@@ -172,6 +185,13 @@ const AppRoute = () => {
         component={NotificationSettings}
       />
       <AppStack.Screen name="AboutAlongio" component={AboutAlongio} />
+      <AppStack.Screen name="SharedPlans" component={SharedPlans} />
+      <AppStack.Screen name="InvitePartner" component={InvitePartner} />
+      <AppStack.Screen name="PartnerInvitation" component={PartnerInvitation} />
+      <AppStack.Screen name="EnterPartnerCode" component={EnterPartnerCode} />
+      <AppStack.Screen name="ConfirmPartner" component={ConfirmPartner} />
+      <AppStack.Screen name="PartnerConnected" component={PartnerConnected} />
+      <AppStack.Screen name="PartnerConnection" component={PartnerConnection} />
     </AppStack.Navigator>
   );
 };

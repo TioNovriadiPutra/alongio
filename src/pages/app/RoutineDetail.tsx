@@ -4,7 +4,7 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { Add, Calendar, Clock } from "iconsax-react-nativejs";
-import { BackButton, PressableScale } from "@src/components/shared";
+import { PressableScale, ScreenHeader } from "@src/components/shared";
 import { RoutinesHeroArt } from "@src/components/custom";
 import useRoutineController, {
   routineCheckInSyncKey,
@@ -51,10 +51,7 @@ const RoutineDetail = () => {
   if (!routine) {
     return (
       <View style={[styles.screen, { paddingTop: Math.max(insets.top, 44) }]}>
-        <View style={styles.missingHeader}>
-          <BackButton onPress={handleBack} />
-          <Text style={styles.headerTitle}>Routine details</Text>
-        </View>
+        <ScreenHeader title="Routine details" />
         <View style={styles.missingBody}>
           <Text style={styles.missingText}>
             This routine is no longer available.
@@ -105,23 +102,22 @@ const RoutineDetail = () => {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <View style={styles.headerLeft}>
-            <BackButton onPress={handleBack} />
-            <Text style={styles.headerTitle}>Routine details</Text>
-          </View>
-
-          <PressableScale
-            scaleTo={0.94}
-            haptic
-            style={styles.editButton}
-            onPress={handleEdit}
-            accessibilityRole="button"
-            accessibilityLabel="Edit routine"
-          >
-            <Text style={styles.editLabel}>Edit</Text>
-          </PressableScale>
-        </View>
+        <ScreenHeader
+          title="Routine details"
+          style={styles.header}
+          right={
+            <PressableScale
+              scaleTo={0.94}
+              haptic
+              style={styles.editButton}
+              onPress={handleEdit}
+              accessibilityRole="button"
+              accessibilityLabel="Edit routine"
+            >
+              <Text style={styles.editLabel}>Edit</Text>
+            </PressableScale>
+          }
+        />
 
         <View style={[styles.heroCard, isPersonal && styles.heroCardPersonal]}>
           {isPersonal ? (
@@ -466,12 +462,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 24,
   },
-  missingHeader: {
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-  },
   missingBody: {
     flex: 1,
     alignItems: "center",
@@ -484,22 +474,9 @@ const styles = StyleSheet.create({
     color: colors["muted"],
   },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    paddingHorizontal: 0,
+    paddingBottom: 0,
     marginBottom: 15,
-  },
-  headerLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-  },
-  headerTitle: {
-    fontFamily: "SpaceBold",
-    fontSize: 24,
-    lineHeight: 30,
-    letterSpacing: -0.7,
-    color: colors["ink"],
   },
   editButton: {
     height: 48,

@@ -10,7 +10,7 @@ Before starting any design task, read `docs/product.md`, `docs/mvp.md`, `design/
 
 - **MVP Scope:** Strictly **Tiny Planner**, **Heart Diary**, and **Little Kitchen** (plus Home, Auth/Onboarding, Couple Space, Profile & Settings, Little Updates). Do not design unrequested modules.
 - **Source of Truth Priority:** (1) Latest explicit owner instructions → (2) Approved visual references & master design → (3) `design/DESIGN.md` → (4) `design/TOKENS.md` → (5) External skills (never override Alongio's brand identity or turn Alongio into generic SaaS).
-- **Tools:** FigCraft is primary (`FigCraft MCP` → `figcraft-cli` fallback). Refine composition, spacing, and visual craft while strictly preserving Alongio's *Romantic Playful Geometric Abstract* identity.
+- **Tools:** FigCraft via `figcraft-cli` (or `--control` socket) only — **never use FigCraft MCP** (token efficiency). Refine composition, spacing, and visual craft while strictly preserving Alongio's *Romantic Playful Geometric Abstract* identity.
 
 ---
 
@@ -43,7 +43,7 @@ Read the Module-Specific Visual Identity section in `design/DESIGN.md`. Inherit 
 
 ## 4. Mandatory Design Precision Gate (A1–A10)
 
-Inspect actual node properties, layout settings, dimensions, and bounding boxes (via FigCraft MCP or `figcraft-cli`), not screenshots alone:
+Inspect actual node properties, layout settings, dimensions, and bounding boxes (via `figcraft-cli`), not screenshots alone:
 
 - **A1 — Spacing consistency:** Follow `design/TOKENS.md`; equivalent components share identical padding/gaps.
 - **A2 — Icon centering:** Icon center matches container center within ≤ 1 logical px.

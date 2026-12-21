@@ -22,6 +22,7 @@ export interface RegisterInput {
 export interface RegisterDTO {
   id: string;
   email: string;
+  otpSent: boolean;
 }
 
 export interface VerifyOtpInput {
@@ -31,4 +32,31 @@ export interface VerifyOtpInput {
 export interface SetupProfileInput {
   profile_pic: string | null;
   username: string;
+}
+
+export interface ForgotPasswordInput {
+  email: string;
+}
+
+export interface ForgotPasswordDTO {
+  email: string;
+}
+
+export interface ChangePasswordInput {
+  password: string;
+  confirm_password: string;
+}
+
+export interface VerifyResetOtpInput {
+  email: string;
+  otp: string[];
+}
+
+export interface VerifyResetOtpDTO {
+  token: string;
+}
+
+export interface ResetPasswordInput {
+  token: string;
+  password: string;
 }

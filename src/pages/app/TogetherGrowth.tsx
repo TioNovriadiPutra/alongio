@@ -13,7 +13,7 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 import { Add } from "iconsax-react-nativejs";
-import { BackButton, PressableScale } from "@src/components/shared";
+import { PressableScale, ScreenHeader } from "@src/components/shared";
 import { RoutinesHeroArt } from "@src/components/custom";
 import { colors } from "@src/styles/colors";
 import { AppNavigationProp } from "@src/utils/navigation";
@@ -116,10 +116,11 @@ const TogetherGrowth = () => {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <BackButton onPress={handleBack} />
-          <Text style={styles.headerTitle}>Together Growth</Text>
-        </View>
+        <ScreenHeader
+          title="Together Growth"
+          onBack={handleBack}
+          style={styles.header}
+        />
 
         <Text style={styles.subtitle}>
           Little steps, shared with each other.
@@ -229,16 +230,8 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-  },
-  headerTitle: {
-    fontFamily: "SpaceBold",
-    fontSize: 24,
-    lineHeight: 30,
-    letterSpacing: -0.7,
-    color: colors["ink"],
+    paddingHorizontal: 0,
+    paddingBottom: 0,
   },
   subtitle: {
     marginTop: 16,

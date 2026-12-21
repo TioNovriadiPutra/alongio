@@ -246,7 +246,7 @@ Every user journey ships with consistent, accessible feedback—**Success**, **E
   <img src="design/screens/feedback/profile-settings-toasts.png" alt="Profile & Settings Toasts" width="100%" />
 - **Little Updates** (`All caught up`, `Offline cache`, `Couldn't refresh · Retry`)
   <img src="design/screens/feedback/little-updates-toasts.png" alt="Little Updates Toasts" width="100%" />
-- **Authentication &amp; Password Recovery** (`Password updated`, `Session ended`, `Email in use`, `Reset link sent`, `OTP states`)
+- **Authentication &amp; Password Recovery** (`Password updated`, `Session ended`, `Email in use`, `6-digit reset code`, `OTP states`)
   <img src="design/screens/feedback/auth-flow-complete.png" alt="Auth Feedback & Toasts" width="100%" />
 
 </details>
@@ -316,7 +316,7 @@ Alongio separates motion into **two clean layers** ([`design/MOTION.md`](design/
 | **Motion & Gestures** | `react-native-reanimated 4.7` · `react-native-gesture-handler 3.3` · `lottie-react-native 7.5` · `@gorhom/bottom-sheet 5` |
 | **Navigation** | `@react-navigation/native 7` · `@react-navigation/native-stack 7` · `@react-navigation/bottom-tabs 7` |
 | **State & Persistence** | `@tanstack/react-query 5` · `zustand 5` · `@react-native-async-storage/async-storage` |
-| **Backend & Services** | `@react-native-firebase/auth` · `@react-native-firebase/firestore` · Express + TypeScript + Resend *(6-digit Email OTP)* · Cloudinary *(profile media)* |
+| **Backend & Services** | `@react-native-firebase/auth` · `@react-native-firebase/firestore` · Express 5 + TypeScript + Resend *(6-digit Email Verification & Password Reset OTP in `services/email-service/`)* · Cloudinary *(profile media)* |
 | **Forms, Media & Device** | `react-hook-form 7` · `expo-notifications` · `expo-image` · `expo-image-picker` · `expo-haptics` · `react-native-svg` · `date-fns 4` |
 | **Design & Prototyping** | FigCraft (`design/Alongio.figcraft`) · Tokenized Design System (`design/system/tokens.json`) |
 
@@ -335,6 +335,8 @@ alongio-v1/
 ├── docs/
 │   ├── product.md           # Product vision & user modes
 │   └── mvp.md               # Complete MVP 1 functional specification
+├── services/
+│   └── email-service/       # Standalone Express 5 + TypeScript + Resend 6-digit OTP email service
 └── src/
     ├── assets/              # Bundled fonts, .webp illustrations, custom notification chime & 15 60fps Lottie JSONs
     ├── components/          # Shared primitives (MascotAnimation, Button, UIOTPInput, UIProfileImageInput) & custom UI (Toast)
@@ -365,7 +367,21 @@ npm install
 # EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME=your_cloud_name
 # EXPO_PUBLIC_CLOUDINARY_UPLOAD_PRESET=your_unsigned_preset
 
-# 4. Run a local Expo Development Build (requires your own Firebase sandbox config)
+# 4. (Optional) Run the standalone 6-digit OTP email service locally
+cd services/email-service
+npm install
+# Create services/email-service/.env with synthetic placeholders replaced by your own sandbox values:
+# PORT=3000
+# RESEND_API_KEY=your_resend_api_key
+# RESEND_FROM=Alongio <noreply@example.com>
+# OTP_SECRET=your_random_hmac_secret
+# FIREBASE_PROJECT_ID=your-firebase-project-id
+# FIREBASE_CLIENT_EMAIL=firebase-adminsdk@your-project.iam.gserviceaccount.com
+# FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+npm run dev
+
+# 5. Run a local Expo Development Build from the repo root (requires your own Firebase sandbox config)
+cd ../..
 npx expo run:android
 # or on macOS: npx expo run:ios
 ```
@@ -416,7 +432,7 @@ main ──▶ feature/new ──▶ feature/new-dev (+ pull origin dev) ──�
 - [x] Complete MVP UI flows across all 8 app domains (responsive `320px → 440px`, Personal & Couple Modes)
 - [x] Cross-flow Feedback, Global Top Toast & Snackbar system across all 8 pages
 - [x] Custom 60fps Lottie mascots & motion specs for **Auth**, **Home (Personal & Couple)**, and **Tiny Planner**
-- [x] Full React Native **Authentication & Onboarding Flow** (Login, Register, 6-digit Email OTP via Resend, Profile Setup with Cloudinary, Space Setup & persistent session gating)
+- [x] Full React Native **Authentication & Onboarding Flow** (staggered/parallax Reanimated Welcome & Onboarding choreography, Login, Register, 6-digit Email Verification & Password Reset OTP via `services/email-service` + Firebase `confirmPasswordReset`, optional Profile photo with Cloudinary, Space Setup & persistent session gating)
 - [x] Full React Native **Profile & Settings (`Me`) Flow** (real-time Firestore profile & Personal/Couple Mode switch, Edit Profile with Cloudinary & camera/gallery picker, Account security & password update, Privacy, `expo-notifications` permission & Firestore preferences, About Alongio)
 - [x] Full React Native **Tiny Planner (Personal Mode)** (real-time Firestore tasks, recurring routines & monthly check-in history, Overview/Agenda/Calendar/Routines tabs with routine markers, debounced optimistic toggles, empty/skeleton/error retry states, and custom-chime `expo-notifications` local reminders with background `Mark complete` / `Check in` actions)
 - [x] Full React Native **Home Launcher (Personal & Couple Mode)** (mode-aware greeting & surface switching, 60fps one-shot Personal & Shared Space Lottie mascots with clean mode-switch reload, live `A little reminder` card backed by upcoming planner tasks with empty/error retry & pull-to-refresh, and quick feature launcher tiles)

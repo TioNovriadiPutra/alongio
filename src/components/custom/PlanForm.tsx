@@ -25,10 +25,10 @@ import {
   Profile2User,
 } from "iconsax-react-nativejs";
 import {
-  BackButton,
   DatePickerSheet,
   PressableScale,
   ReminderPickerSheet,
+  ScreenHeader,
   TimePickerSheet,
   VisibilityPickerSheet,
 } from "@src/components/shared";
@@ -194,10 +194,11 @@ const PlanForm = ({
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <BackButton onPress={handleBack} />
-          <Text style={styles.headerTitle}>{headerTitle}</Text>
-        </View>
+        <ScreenHeader
+          title={headerTitle}
+          onBack={handleBack}
+          style={styles.header}
+        />
 
         <CreateTaskBanner />
 
@@ -416,17 +417,9 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
+    paddingHorizontal: 0,
+    paddingBottom: 0,
     marginBottom: 8,
-  },
-  headerTitle: {
-    fontFamily: "SpaceBold",
-    fontSize: 24,
-    lineHeight: 30,
-    letterSpacing: -0.7,
-    color: colors["ink"],
   },
   fieldGroup: {
     marginTop: 12,

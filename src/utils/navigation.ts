@@ -42,7 +42,11 @@ export type MainAppStackParamList = {
         tab?: PlannerTabKey;
       }
     | undefined;
-  Us: undefined;
+  Us:
+    | {
+        disconnected?: boolean;
+      }
+    | undefined;
   Me:
     | {
         switchedMode?: UserMode;
@@ -85,6 +89,22 @@ export type AppStackParamList = {
   PrivacySettings: undefined;
   NotificationSettings: undefined;
   AboutAlongio: undefined;
+  SharedPlans: undefined;
+  InvitePartner: undefined;
+  PartnerInvitation: undefined;
+  EnterPartnerCode: undefined;
+  ConfirmPartner:
+    | {
+        code?: string;
+        partnerName?: string;
+      }
+    | undefined;
+  PartnerConnected:
+    | {
+        partnerName?: string;
+      }
+    | undefined;
+  PartnerConnection: undefined;
 };
 
 export const AuthStack = createNativeStackNavigator<AuthStackParamList>();
@@ -119,7 +139,16 @@ export type PauseRoutineRouteProp = RouteProp<
   "PauseRoutine"
 >;
 export type MeRouteProp = RouteProp<MainAppStackParamList, "Me">;
+export type UsRouteProp = RouteProp<MainAppStackParamList, "Us">;
 export type PlansRouteProp = RouteProp<MainAppStackParamList, "Plans">;
+export type ConfirmPartnerRouteProp = RouteProp<
+  AppStackParamList,
+  "ConfirmPartner"
+>;
+export type PartnerConnectedRouteProp = RouteProp<
+  AppStackParamList,
+  "PartnerConnected"
+>;
 export type AccountSettingsRouteProp = RouteProp<
   AppStackParamList,
   "AccountSettings"
