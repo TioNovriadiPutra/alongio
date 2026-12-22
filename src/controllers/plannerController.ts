@@ -7,6 +7,8 @@ import {
 } from "react";
 import { useNavigation } from "@react-navigation/native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { VisibilityOptionValue } from "@src/components/shared/VisibilityPickerSheet";
+import { useCoupleSpace } from "@src/controllers/coupleController";
 import {
   CreateTaskInput,
   PlannerTask,
@@ -32,7 +34,8 @@ import {
 } from "@src/utils/notificationHelper";
 
 const TOGGLE_DEBOUNCE_MS = 500;
-const plannerTasksKey = (uid: string | null) => ["plannerTasks", uid] as const;
+const plannerTasksKey = (uid: string | null, coupleId: string | null) =>
+  ["plannerTasks", uid, coupleId] as const;
 
 // Per-task debounce state shared across Plans tabs and PlanDetail to prevent rapid-tap spam writes.
 const toggleTimers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -57,13 +60,15 @@ export function usePlannerTasks(options?: { live?: boolean }) {
   );
 
   const queryClient = useQueryClient();
+  const { coupleId, isConnected } = useCoupleSpace();
+  const activeCoupleId = isConnected ? coupleId : null;
   const isLive = Boolean(options?.live);
   const lastBulkSyncKeyRef = useRef<string | null>(null);
   const liveErrorRef = useRef(false);
 
   const query = useQuery<PlannerTask[]>({
-    queryKey: plannerTasksKey(uid),
-    queryFn: getTasks,
+    queryKey: plannerTasksKey(uid, activeCoupleId),
+    queryFn: () => getTasks(activeCoupleId),
     enabled: Boolean(uid),
     staleTime: Infinity,
     retry: false,
@@ -89,8 +94,12 @@ export function usePlannerTasks(options?: { live?: boolean }) {
     }
     if (!isLive) return;
 
+    liveErrorRef.current = false;
+    setLiveError(false);
+
     const unsubscribe = subscribeTasks(
       uid,
+      activeCoupleId,
       (tasks, fromCache) => {
         if (liveErrorRef.current && fromCache) return;
         liveErrorRef.current = false;
@@ -104,7 +113,7 @@ export function usePlannerTasks(options?: { live?: boolean }) {
                   ? task
                   : { ...task, isCompleted: pending };
               });
-        queryClient.setQueryData(plannerTasksKey(uid), merged);
+        queryClient.setQueryData(plannerTasksKey(uid, activeCoupleId), merged);
       },
       () => {
         liveErrorRef.current = true;
@@ -113,16 +122,16 @@ export function usePlannerTasks(options?: { live?: boolean }) {
     );
 
     return unsubscribe;
-  }, [isLive, queryClient, subEpoch, uid]);
+  }, [activeCoupleId, isLive, queryClient, subEpoch, uid]);
 
   useEffect(() => {
     if (!isLive || !uid || !query.data) return;
-    const syncKey = `${uid}:${taskRemindersEnabled}`;
+    const syncKey = `${uid}:${activeCoupleId ?? "personal"}:${taskRemindersEnabled}`;
     // Only bulk-resync on initial load or preference flip; individual mutations sync their own reminder.
     if (lastBulkSyncKeyRef.current === syncKey) return;
     lastBulkSyncKeyRef.current = syncKey;
     void syncAllTaskReminders(query.data, taskRemindersEnabled);
-  }, [isLive, query.data, taskRemindersEnabled, uid]);
+  }, [activeCoupleId, isLive, query.data, taskRemindersEnabled, uid]);
 
   return {
     tasks: query.data ?? [],
@@ -135,6 +144,12 @@ export function usePlannerTasks(options?: { live?: boolean }) {
 
 type ToggleMutationInput = ToggleTaskInput & {
   previousCompleted: boolean;
+  coupleId: string | null;
+};
+
+type DeleteTaskMutationInput = {
+  id: string;
+  visibility: VisibilityOptionValue;
 };
 
 function usePlannerController() {
@@ -145,13 +160,18 @@ function usePlannerController() {
 
   const nav = useNavigation<AppNavigationProp>();
   const queryClient = useQueryClient();
+  const { coupleId, isConnected } = useCoupleSpace();
+  const activeCoupleId = isConnected ? coupleId : null;
+  const activeCoupleIdRef = useRef<string | null>(activeCoupleId);
+  activeCoupleIdRef.current = activeCoupleId;
 
   const isTaskRemindersEnabled = () =>
     useAuthStore.getState().profile?.notifications.taskReminders ?? true;
 
   const createTaskMutation = useMutation({
     mutationKey: ["createTask"],
-    mutationFn: (body: CreateTaskInput) => createTask(body),
+    mutationFn: (body: CreateTaskInput) =>
+      createTask(body, activeCoupleIdRef.current),
     onMutate: showLoading,
     onSettled: hideLoading,
     onSuccess: (response) => {
@@ -161,7 +181,9 @@ function usePlannerController() {
           requestIfUndetermined: true,
         });
       }
-      queryClient.invalidateQueries({ queryKey: plannerTasksKey(uid) });
+      queryClient.invalidateQueries({
+        queryKey: plannerTasksKey(uid, activeCoupleIdRef.current),
+      });
       showToast("success", response.message);
       nav.goBack();
     },
@@ -170,12 +192,25 @@ function usePlannerController() {
 
   const updateTaskMutation = useMutation({
     mutationKey: ["updateTask"],
-    mutationFn: (body: UpdateTaskInput) => updateTask(body),
+    mutationFn: (body: UpdateTaskInput) => {
+      const current = queryClient.getQueryData<PlannerTask[]>(
+        plannerTasksKey(uid, activeCoupleIdRef.current),
+      );
+      const existing = current?.find((item) => item.id === body.id);
+      return updateTask(
+        {
+          ...body,
+          previousVisibility:
+            body.previousVisibility ?? existing?.visibility ?? body.data.visibility,
+        },
+        activeCoupleIdRef.current,
+      );
+    },
     onMutate: showLoading,
     onSettled: hideLoading,
     onSuccess: (response, { id, data }) => {
       const current = queryClient.getQueryData<PlannerTask[]>(
-        plannerTasksKey(uid),
+        plannerTasksKey(uid, activeCoupleIdRef.current),
       );
       const existing = current?.find((item) => item.id === id);
       void syncTaskReminder(
@@ -193,7 +228,9 @@ function usePlannerController() {
           requestIfUndetermined: true,
         },
       );
-      queryClient.invalidateQueries({ queryKey: plannerTasksKey(uid) });
+      queryClient.invalidateQueries({
+        queryKey: plannerTasksKey(uid, activeCoupleIdRef.current),
+      });
       showToast("success", response.message);
       nav.goBack();
     },
@@ -202,19 +239,19 @@ function usePlannerController() {
 
   const toggleTaskMutation = useMutation({
     mutationKey: ["toggleTaskComplete"],
-    mutationFn: ({ id, isCompleted }: ToggleMutationInput) =>
-      toggleTaskComplete({ id, isCompleted }),
+    mutationFn: ({ id, isCompleted, visibility, coupleId: targetCoupleId }: ToggleMutationInput) =>
+      toggleTaskComplete({ id, isCompleted, visibility }, targetCoupleId),
     onMutate: ({ id }) => {
       setTaskSyncing(id, true);
     },
-    onSuccess: (_response, { id, isCompleted }) => {
+    onSuccess: (_response, { id, isCompleted, coupleId: targetCoupleId }) => {
       if (isCompleted) {
         void cancelTaskReminder(id);
         return;
       }
       const currentUid = useAuthStore.getState().user?.uid ?? null;
       const current = queryClient.getQueryData<PlannerTask[]>(
-        plannerTasksKey(currentUid),
+        plannerTasksKey(currentUid, targetCoupleId),
       );
       const task = current?.find((item) => item.id === id);
       if (task) {
@@ -224,8 +261,9 @@ function usePlannerController() {
         );
       }
     },
-    onError: (error, { id, previousCompleted }) => {
-      const key = plannerTasksKey(uid);
+    onError: (error, { id, previousCompleted, coupleId: targetCoupleId }) => {
+      const currentUid = useAuthStore.getState().user?.uid ?? null;
+      const key = plannerTasksKey(currentUid, targetCoupleId);
       const current = queryClient.getQueryData<PlannerTask[]>(key);
       if (current) {
         queryClient.setQueryData<PlannerTask[]>(
@@ -245,8 +283,9 @@ function usePlannerController() {
 
   const deleteTaskMutation = useMutation({
     mutationKey: ["deleteTask"],
-    mutationFn: (id: string) => deleteTask(id),
-    onMutate: (id) => {
+    mutationFn: ({ id, visibility }: DeleteTaskMutationInput) =>
+      deleteTask(id, visibility, activeCoupleIdRef.current),
+    onMutate: ({ id }) => {
       const pendingTimer = toggleTimers.get(id);
       if (pendingTimer) {
         clearTimeout(pendingTimer);
@@ -257,9 +296,11 @@ function usePlannerController() {
       showLoading();
     },
     onSettled: hideLoading,
-    onSuccess: (response, id) => {
+    onSuccess: (response, { id }) => {
       void cancelTaskReminder(id);
-      queryClient.invalidateQueries({ queryKey: plannerTasksKey(uid) });
+      queryClient.invalidateQueries({
+        queryKey: plannerTasksKey(uid, activeCoupleIdRef.current),
+      });
       showToast("success", response.message);
       nav.navigate("MainApp", { screen: "Plans" });
     },
@@ -269,13 +310,15 @@ function usePlannerController() {
   const mutateToggleTask = toggleTaskMutation.mutate;
 
   const toggleTaskService = useCallback(
-    ({ id, isCompleted }: ToggleTaskInput) => {
+    ({ id, isCompleted, visibility }: ToggleTaskInput) => {
       if (useTaskSync.getState().syncingIds[id]) return;
 
       const currentUid = useAuthStore.getState().user?.uid ?? null;
-      const key = plannerTasksKey(currentUid);
+      const targetCoupleId = activeCoupleIdRef.current;
+      const key = plannerTasksKey(currentUid, targetCoupleId);
       const current = queryClient.getQueryData<PlannerTask[]>(key);
       const existingTask = current?.find((task) => task.id === id);
+      const resolvedVisibility = visibility ?? existingTask?.visibility;
 
       if (!toggleBaselines.has(id)) {
         toggleBaselines.set(id, existingTask?.isCompleted ?? !isCompleted);
@@ -320,7 +363,9 @@ function usePlannerController() {
         mutateToggleTask({
           id,
           isCompleted,
+          visibility: resolvedVisibility,
           previousCompleted: savedBaseline,
+          coupleId: targetCoupleId,
         });
       }, TOGGLE_DEBOUNCE_MS);
 
@@ -329,13 +374,27 @@ function usePlannerController() {
     [mutateToggleTask, queryClient],
   );
 
+  const deleteTaskService = useCallback(
+    (id: string) => {
+      const current = queryClient.getQueryData<PlannerTask[]>(
+        plannerTasksKey(uid, activeCoupleIdRef.current),
+      );
+      const existing = current?.find((task) => task.id === id);
+      deleteTaskMutation.mutate({
+        id,
+        visibility: existing?.visibility ?? "Personal",
+      });
+    },
+    [deleteTaskMutation, queryClient, uid],
+  );
+
   return {
     createTaskService: (body: CreateTaskInput) =>
       createTaskMutation.mutate(body),
     updateTaskService: (body: UpdateTaskInput) =>
       updateTaskMutation.mutate(body),
     toggleTaskService,
-    deleteTaskService: (id: string) => deleteTaskMutation.mutate(id),
+    deleteTaskService,
   };
 }
 

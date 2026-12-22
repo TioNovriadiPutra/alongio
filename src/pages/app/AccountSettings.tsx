@@ -27,7 +27,7 @@ const AccountSettings = () => {
   const insets = useSafeAreaInsets();
   const { logoutService } = useProfileController();
 
-  const email = user?.email || profile?.email || "mia@example.com";
+  const email = user?.email || profile?.email || "No email linked";
   const isVerified = user ? user.emailVerified : true;
 
   const handleOpenChangePassword = useCallback(() => {

@@ -17,6 +17,21 @@ export type CoupleMember = {
   photo: string | null;
 };
 
+export type GrowthAchievement = {
+  monthKey: string;
+  monthName: string;
+  monthYearLabel: string;
+  completedCount: number;
+  totalCount: number;
+  levelBefore: number;
+  levelEarned: number;
+};
+
+export type CoupleGrowth = {
+  level: number;
+  achievements: GrowthAchievement[];
+};
+
 export type CoupleSpaceStatus = "active" | "disconnected";
 
 export type CoupleSpace = {
@@ -24,6 +39,7 @@ export type CoupleSpace = {
   memberUids: string[];
   members: Record<string, CoupleMember>;
   status: CoupleSpaceStatus;
+  growth: CoupleGrowth;
 };
 
 export type CoupleCodeErrorKind = "invalid" | "expired" | "self" | "alreadyConnected";

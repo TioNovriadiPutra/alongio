@@ -33,12 +33,22 @@ export type CreateRoutineInput = {
 export type UpdateRoutineInput = {
   id: string;
   data: CreateRoutineInput;
+  previousVisibility?: VisibilityOptionValue;
 };
 
 export type CheckInRoutineInput = {
   routineId: string;
   dateKey: string;
   completed: boolean;
+  visibility?: VisibilityOptionValue;
+  immediate?: boolean;
+};
+
+export type CheckInRoutineResult = {
+  dateKey: string;
+  monthKey: string;
+  completed: boolean;
+  completedBy: string[];
 };
 
 export type RoutineOccurrence = {
@@ -52,6 +62,7 @@ export type RoutineOccurrence = {
 export type TogglePauseRoutineInput = {
   id: string;
   isPaused: boolean;
+  visibility?: VisibilityOptionValue;
 };
 
 const FULL_DAYS = [
@@ -113,18 +124,49 @@ export const getScheduledDatesInMonth = (
   return dates;
 };
 
-export const getRoutineMonthProgress = (
-  routine: PlannerRoutine,
+export const getEligibleScheduledDatesInMonth = (
+  routine: Pick<PlannerRoutine, "repeats" | "isPaused" | "createdAt">,
   referenceDate: Date = new Date(),
-) => {
+): string[] => {
+  if (routine.isPaused) return [];
+
+  const lastDayOfMonth = toDateKey(
+    new Date(
+      referenceDate.getFullYear(),
+      referenceDate.getMonth(),
+      getDaysInMonth(referenceDate),
+    ),
+  );
+  const createdKey =
+    routine.createdAt > 0 ? toDateKey(new Date(routine.createdAt)) : null;
+
+  // Only count occurrences from the day the routine was created so new mid-month routines stay accurate.
+  if (createdKey && createdKey > lastDayOfMonth) return [];
+
   const scheduledDates = getScheduledDatesInMonth(
     routine.repeats,
     referenceDate,
   );
-  const completedSet = new Set(routine.completedDates);
-  const totalCount = scheduledDates.length;
-  const completedCount = scheduledDates.filter((key) =>
-    completedSet.has(key),
+  return createdKey
+    ? scheduledDates.filter((dateKey) => dateKey >= createdKey)
+    : scheduledDates;
+};
+
+export const getRoutineMonthProgress = (
+  routine: PlannerRoutine,
+  referenceDate: Date = new Date(),
+) => {
+  const monthKey = format(referenceDate, "yyyy-MM");
+  const completedInMonth = routine.completedDates.filter((key) =>
+    key.startsWith(monthKey),
+  );
+  const eligibleDates = new Set<string>([
+    ...getEligibleScheduledDatesInMonth(routine, referenceDate),
+    ...completedInMonth,
+  ]);
+  const totalCount = eligibleDates.size;
+  const completedCount = completedInMonth.filter((key) =>
+    eligibleDates.has(key),
   ).length;
   const percent =
     totalCount > 0
@@ -132,6 +174,45 @@ export const getRoutineMonthProgress = (
       : 0;
 
   return {
+    monthName: format(referenceDate, "MMMM"),
+    monthYearLabel: format(referenceDate, "MMMM yyyy"),
+    completedCount,
+    totalCount,
+    percent,
+  };
+};
+
+export type TogetherGrowthMonthSummary = {
+  monthKey: string;
+  monthName: string;
+  monthYearLabel: string;
+  completedCount: number;
+  totalCount: number;
+  percent: number;
+};
+
+export const computeTogetherGrowthMonth = (
+  routines: PlannerRoutine[],
+  referenceDate: Date = new Date(),
+): TogetherGrowthMonthSummary => {
+  const monthKey = format(referenceDate, "yyyy-MM");
+  let totalCount = 0;
+  let completedCount = 0;
+
+  for (const routine of routines) {
+    if (routine.visibility !== "Shared") continue;
+    const progress = getRoutineMonthProgress(routine, referenceDate);
+    totalCount += progress.totalCount;
+    completedCount += progress.completedCount;
+  }
+
+  const percent =
+    totalCount > 0
+      ? Math.min(100, Math.round((completedCount / totalCount) * 100))
+      : 0;
+
+  return {
+    monthKey,
     monthName: format(referenceDate, "MMMM"),
     monthYearLabel: format(referenceDate, "MMMM yyyy"),
     completedCount,

@@ -28,19 +28,12 @@ import {
 import { PressableScale } from "@src/components/shared";
 import { CoupleHeroArt, UsModuleTileArt } from "@src/components/custom";
 import { useCoupleSpace } from "@src/controllers/coupleController";
+import { useTogetherGrowth } from "@src/controllers/routineController";
 import { getFirstName } from "@src/interfaces/coupleInterface";
 import { useAuthStore } from "@src/stores/authStore";
 import { useToast } from "@src/stores/pageStore";
 import { colors } from "@src/styles/colors";
 import { AppNavigationProp, UsRouteProp } from "@src/utils/navigation";
-
-// shortcut: static preview growth data until shared routine growth is wired
-const PREVIEW_GROWTH = {
-  level: 3,
-  monthLabel: "November",
-  completedCount: 11,
-  totalCount: 18,
-};
 
 const Us = () => {
   const [showDisconnectedNotice, setShowDisconnectedNotice] = useState(false);
@@ -54,6 +47,12 @@ const Us = () => {
   const isFocused = useIsFocused();
   const reducedMotion = useReducedMotion();
   const { isConnected, partnerFirstName } = useCoupleSpace();
+  const {
+    level: growthLevel,
+    monthName: growthMonthLabel,
+    completedCount: growthCompletedCount,
+    totalCount: growthTotalCount,
+  } = useTogetherGrowth({ live: isConnected });
   const trackWidth = useSharedValue(0);
   const progress = useSharedValue(0);
 
@@ -65,9 +64,13 @@ const Us = () => {
   const firstName = getFirstName(profile?.username, "You");
   const partnerName = partnerFirstName;
   const growthRatio =
-    PREVIEW_GROWTH.totalCount > 0
-      ? Math.min(1, PREVIEW_GROWTH.completedCount / PREVIEW_GROWTH.totalCount)
+    growthTotalCount > 0
+      ? Math.min(1, growthCompletedCount / growthTotalCount)
       : 0;
+  const growthMetaLabel =
+    growthTotalCount > 0
+      ? `${growthMonthLabel} · ${growthCompletedCount} of ${growthTotalCount} complete`
+      : `${growthMonthLabel} · No shared routines yet`;
 
   const handleOpenConnection = useCallback(() => {
     nav.navigate("PartnerConnection");
@@ -212,7 +215,7 @@ const Us = () => {
               style={styles.growthCard}
               onPress={handleOpenGrowth}
               accessibilityRole="button"
-              accessibilityLabel={`Together Growth, Level ${PREVIEW_GROWTH.level}, ${PREVIEW_GROWTH.monthLabel}, ${PREVIEW_GROWTH.completedCount} of ${PREVIEW_GROWTH.totalCount} complete`}
+              accessibilityLabel={`Together Growth, Level ${growthLevel}, ${growthMetaLabel}`}
             >
               <View style={styles.growthHeader}>
                 <Text style={styles.growthTitle}>Together Growth</Text>
@@ -221,10 +224,10 @@ const Us = () => {
 
               <View style={styles.growthStats}>
                 <Text style={styles.growthLevel}>
-                  {`Level ${PREVIEW_GROWTH.level}`}
+                  {`Level ${growthLevel}`}
                 </Text>
                 <Text style={styles.growthMeta} numberOfLines={1}>
-                  {`${PREVIEW_GROWTH.monthLabel} · ${PREVIEW_GROWTH.completedCount} of ${PREVIEW_GROWTH.totalCount} complete`}
+                  {growthMetaLabel}
                 </Text>
               </View>
 

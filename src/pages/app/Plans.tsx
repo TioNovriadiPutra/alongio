@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   RefreshControl,
   ScrollView,
@@ -74,6 +74,20 @@ const Plans = () => {
   } = usePlannerRoutines({ live: true });
   const { toggleTaskService } = usePlannerController();
   const isPersonalMode = mode === "personal";
+  const visibleTasks = useMemo(
+    () =>
+      isPersonalMode
+        ? tasks.filter((task) => task.visibility === "Personal")
+        : tasks,
+    [isPersonalMode, tasks],
+  );
+  const visibleRoutines = useMemo(
+    () =>
+      isPersonalMode
+        ? routines.filter((routine) => routine.visibility === "Personal")
+        : routines,
+    [isPersonalMode, routines],
+  );
 
   const { width: pageWidth } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
@@ -226,7 +240,7 @@ const Plans = () => {
             }
           >
             <PlannerOverview
-              tasks={tasks}
+              tasks={visibleTasks}
               isLoading={isLoading}
               isError={isTasksError}
               isRetrying={isTasksRefetching}
@@ -253,8 +267,8 @@ const Plans = () => {
             }
           >
             <PlannerAgenda
-              tasks={tasks}
-              routines={routines}
+              tasks={visibleTasks}
+              routines={visibleRoutines}
               isLoading={isLoading}
               isError={isTasksError}
               isRetrying={isTasksRefetching}
@@ -281,8 +295,8 @@ const Plans = () => {
             }
           >
             <PlannerCalendar
-              tasks={tasks}
-              routines={routines}
+              tasks={visibleTasks}
+              routines={visibleRoutines}
               isLoading={isLoading}
               isError={isTasksError}
               isRetrying={isTasksRefetching}
@@ -309,7 +323,7 @@ const Plans = () => {
             }
           >
             <PlannerRoutines
-              routines={routines}
+              routines={visibleRoutines}
               isLoading={isRoutinesLoading}
               isError={isRoutinesError}
               isRetrying={isRoutinesRefetching}

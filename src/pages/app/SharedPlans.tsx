@@ -21,8 +21,8 @@ const MAX_PREVIEW_TASKS = 3;
 const SharedPlans = () => {
   const nav = useNavigation<AppNavigationProp>();
   const insets = useSafeAreaInsets();
-  const { tasks } = usePlannerTasks();
-  const { routines } = usePlannerRoutines();
+  const { tasks } = usePlannerTasks({ live: true });
+  const { routines } = usePlannerRoutines({ live: true });
 
   const { sharedTasks, sharedRoutinesCount, todayKey } = useMemo(() => {
     const today = toDateKey(new Date());
@@ -54,7 +54,7 @@ const SharedPlans = () => {
   );
 
   const handleAddSharedPlan = useCallback(() => {
-    nav.navigate("AddPlan");
+    nav.navigate("AddPlan", { defaultVisibility: "Shared" });
   }, [nav]);
 
   const handleOpenSharedRoutines = useCallback(() => {

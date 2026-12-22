@@ -34,9 +34,10 @@ import {
 } from "@src/components/shared";
 import type { ReminderOptionValue } from "@src/components/shared/ReminderPickerSheet";
 import type { VisibilityOptionValue } from "@src/components/shared/VisibilityPickerSheet";
+import { useCoupleSpace } from "@src/controllers/coupleController";
 import { colors } from "@src/styles/colors";
 import { useAuthStore } from "@src/stores/authStore";
-import { useLoading } from "@src/stores/pageStore";
+import { useLoading, useToast } from "@src/stores/pageStore";
 import { AppNavigationProp } from "@src/utils/navigation";
 import CreateTaskBanner from "./CreateTaskBanner";
 
@@ -70,19 +71,24 @@ const PlanForm = ({
 
   const mode = useAuthStore((state) => state.profile?.mode ?? "personal");
   const isLoading = useLoading((state) => state.show);
+  const showToast = useToast((state) => state.showToast);
 
   const insets = useSafeAreaInsets();
   const nav = useNavigation<AppNavigationProp>();
+  const { coupleId, isConnected } = useCoupleSpace();
   const isPersonalMode = mode === "personal";
+  const hasPartner = isConnected && Boolean(coupleId);
+  const canShare =
+    hasPartner && (!isPersonalMode || initialValues?.visibility === "Shared");
   const { control, handleSubmit, setValue, watch } = useForm<PlanFormValues>({
     defaultValues: {
       title: initialValues?.title ?? "",
       date: initialValues?.date ?? new Date(),
       time: initialValues?.time ?? null,
       reminder: initialValues?.reminder ?? "None",
-      visibility: isPersonalMode
-        ? "Personal"
-        : (initialValues?.visibility ?? "Personal"),
+      visibility: canShare
+        ? (initialValues?.visibility ?? "Personal")
+        : "Personal",
       notes: initialValues?.notes ?? "",
     },
   });
@@ -94,10 +100,11 @@ const PlanForm = ({
     "reminder",
     "visibility",
   ]);
-  const effectiveVisibility: VisibilityOptionValue = isPersonalMode
-    ? "Personal"
-    : visibility;
+  const effectiveVisibility: VisibilityOptionValue = canShare
+    ? visibility
+    : "Personal";
   const isShared = effectiveVisibility === "Shared";
+  const isVisibilityLocked = !canShare;
   const isReady = title.trim().length > 0;
 
   const isSubmitDisabled = !isReady || isLoading;
@@ -108,8 +115,12 @@ const PlanForm = ({
   };
 
   const handleOpenSheet = (sheet: Exclude<ActiveSheet, null>) => {
-    // shortcut: lock Shared visibility by mode only until Couple Space pairing (`coupleId`) is wired
-    if (sheet === "visibility" && isPersonalMode) return;
+    if (sheet === "visibility" && !canShare) {
+      if (!isPersonalMode && !hasPartner) {
+        showToast("info", "Connect with your partner in Us to share tasks.");
+      }
+      return;
+    }
     Keyboard.dismiss();
     setActiveSheet(sheet);
   };
@@ -137,7 +148,7 @@ const PlanForm = ({
   const handleSubmitForm = (values: PlanFormValues) => {
     onSubmit({
       ...values,
-      visibility: isPersonalMode ? "Personal" : values.visibility,
+      visibility: canShare ? values.visibility : "Personal",
     });
   };
 
@@ -175,7 +186,8 @@ const PlanForm = ({
       value: effectiveVisibility,
       wellColor: isShared ? colors["green"] : colors["lavender"],
       Icon: isShared ? Profile2User : Lock,
-      locked: isPersonalMode,
+      locked: isVisibilityLocked,
+      disabled: isPersonalMode && isVisibilityLocked,
       onPress: () => handleOpenSheet("visibility"),
     },
   ];
@@ -232,14 +244,23 @@ const PlanForm = ({
 
         <View style={styles.settingsList}>
           {settingRows.map(
-            ({ key, label, value, wellColor, Icon, locked, onPress }) => (
+            ({
+              key,
+              label,
+              value,
+              wellColor,
+              Icon,
+              locked,
+              disabled = false,
+              onPress,
+            }) => (
               <PressableScale
                 key={key}
                 scaleTo={0.985}
-                disabled={locked}
+                disabled={disabled}
                 style={[styles.settingRow, locked && styles.settingRowLocked]}
                 onPress={onPress}
-                accessibilityRole={locked ? "text" : "button"}
+                accessibilityRole={disabled ? "text" : "button"}
                 accessibilityLabel={`${label}: ${value}`}
               >
                 <View
@@ -391,7 +412,7 @@ const PlanForm = ({
         />
       )}
 
-      {activeSheet === "visibility" && !isPersonalMode && (
+      {activeSheet === "visibility" && canShare && (
         <VisibilityPickerSheet
           selectedVisibility={effectiveVisibility}
           onConfirm={handleConfirmVisibility}

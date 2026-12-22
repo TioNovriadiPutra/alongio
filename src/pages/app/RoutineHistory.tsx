@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   RefreshControl,
@@ -20,13 +20,18 @@ import {
 } from "iconsax-react-nativejs";
 import { PressableScale, ScreenHeader } from "@src/components/shared";
 import { PlannerErrorState, PlannerSkeleton } from "@src/components/custom";
+import { useCoupleSpace } from "@src/controllers/coupleController";
 import useRoutineController, {
   routineCheckInSyncKey,
   usePlannerRoutines,
   useRoutineOccurrences,
 } from "@src/controllers/routineController";
 import { fromDateKey, toDateKey } from "@src/interfaces/plannerInterface";
-import { getScheduledDatesInMonth } from "@src/interfaces/routineInterface";
+import {
+  getEligibleScheduledDatesInMonth,
+  RoutineOccurrence,
+} from "@src/interfaces/routineInterface";
+import { useAuthStore } from "@src/stores/authStore";
 import { useTaskSync } from "@src/stores/pageStore";
 import { colors } from "@src/styles/colors";
 import { RoutineHistoryRouteProp } from "@src/utils/navigation";
@@ -35,87 +40,75 @@ const RoutineHistory = () => {
   const [viewMonth, setViewMonth] = useState<Date>(() =>
     startOfMonth(new Date()),
   );
-  const [optimisticMap, setOptimisticMap] = useState<Record<string, boolean>>(
-    {},
-  );
 
+  const uid = useAuthStore((state) => state.user?.uid ?? null);
   const syncingIds = useTaskSync((state) => state.syncingIds);
 
   const insets = useSafeAreaInsets();
   const route = useRoute<RoutineHistoryRouteProp>();
   const { routines } = usePlannerRoutines();
+  const { partner, partnerFirstName } = useCoupleSpace();
+  const routine = routines.find((item) => item.id === route.params.id);
   const monthKey = format(viewMonth, "yyyy-MM");
   const { occurrences, isLoading, isRefetching, isError, refetch } =
-    useRoutineOccurrences(route.params.id, monthKey);
+    useRoutineOccurrences(route.params.id, monthKey, routine?.visibility);
   const { checkInRoutineService } = useRoutineController();
 
-  const routine = routines.find((item) => item.id === route.params.id);
   const todayKey = toDateKey(new Date());
   const currentMonthKey = todayKey.slice(0, 7);
 
-  const { completedSet, totalScheduled, completedCount, percent, rows } =
-    useMemo(() => {
-      if (!routine) {
-        return {
-          completedSet: new Set<string>(),
-          totalScheduled: 0,
-          completedCount: 0,
-          percent: 0,
-          rows: [] as string[],
-        };
-      }
-
-      const scheduledDates = getScheduledDatesInMonth(
-        routine.repeats,
-        viewMonth,
-      );
-      const doneSet = new Set<string>();
-
-      for (const dateKey of routine.completedDates) {
-        if (dateKey.startsWith(monthKey)) doneSet.add(dateKey);
-      }
-      for (const occ of occurrences) {
-        if (occ.completed) doneSet.add(occ.dateKey);
-      }
-      for (const [dateKey, val] of Object.entries(optimisticMap)) {
-        if (!dateKey.startsWith(monthKey)) continue;
-        if (val) {
-          doneSet.add(dateKey);
-        } else {
-          doneSet.delete(dateKey);
-        }
-      }
-
-      const mergedSet = new Set<string>([...scheduledDates, ...doneSet]);
-      const sortedDesc = Array.from(mergedSet).sort((a, b) =>
-        b.localeCompare(a),
-      );
-      const visibleRows =
-        monthKey === currentMonthKey
-          ? sortedDesc.filter((key) => key <= todayKey || doneSet.has(key))
-          : sortedDesc;
-
-      const total = scheduledDates.length;
-      const doneCount = doneSet.size;
-      const pct =
-        total > 0 ? Math.min(100, Math.round((doneCount / total) * 100)) : 0;
-
+  const {
+    completedSet,
+    occurrenceByDate,
+    totalScheduled,
+    completedCount,
+    percent,
+    rows,
+  } = useMemo(() => {
+    if (!routine) {
       return {
-        completedSet: doneSet,
-        totalScheduled: total,
-        completedCount: doneCount,
-        percent: pct,
-        rows: visibleRows,
+        completedSet: new Set<string>(),
+        occurrenceByDate: new Map<string, RoutineOccurrence>(),
+        totalScheduled: 0,
+        completedCount: 0,
+        percent: 0,
+        rows: [] as string[],
       };
-    }, [
-      currentMonthKey,
-      monthKey,
-      occurrences,
-      optimisticMap,
-      routine,
-      todayKey,
-      viewMonth,
-    ]);
+    }
+
+    const scheduledDates = getEligibleScheduledDatesInMonth(routine, viewMonth);
+    const occMap = new Map<string, RoutineOccurrence>();
+    const doneSet = new Set<string>();
+
+    for (const dateKey of routine.completedDates) {
+      if (dateKey.startsWith(monthKey)) doneSet.add(dateKey);
+    }
+    for (const occ of occurrences) {
+      occMap.set(occ.dateKey, occ);
+      if (occ.completed) doneSet.add(occ.dateKey);
+    }
+
+    const mergedSet = new Set<string>([...scheduledDates, ...doneSet]);
+    const sortedDesc = Array.from(mergedSet).sort((a, b) => b.localeCompare(a));
+    const visibleRows =
+      monthKey === currentMonthKey
+        ? sortedDesc.filter((key) => key <= todayKey || doneSet.has(key))
+        : sortedDesc;
+
+    const total = mergedSet.size;
+    const doneCount = doneSet.size;
+    const pct =
+      total > 0 ? Math.min(100, Math.round((doneCount / total) * 100)) : 0;
+
+    return {
+      completedSet: doneSet,
+      occurrenceByDate: occMap,
+      totalScheduled: total,
+      completedCount: doneCount,
+      percent: pct,
+      rows: visibleRows,
+    };
+  }, [currentMonthKey, monthKey, occurrences, routine, todayKey, viewMonth]);
 
   const handleShiftMonth = (direction: -1 | 1) => {
     Haptics.selectionAsync();
@@ -128,22 +121,19 @@ const RoutineHistory = () => {
     if (!routine || dateKey > todayKey) return;
     if (syncingIds[routineCheckInSyncKey(routine.id, dateKey)]) return;
     const nextCompleted = !isDone;
-    setOptimisticMap((prev) => ({ ...prev, [dateKey]: nextCompleted }));
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     checkInRoutineService({
       routineId: routine.id,
       dateKey,
       completed: nextCompleted,
+      visibility: routine.visibility,
+      immediate: true,
     });
   };
 
   const handleRefresh = useCallback(() => {
     void refetch();
   }, [refetch]);
-
-  useEffect(() => {
-    setOptimisticMap({});
-  }, [routine?.completedDates, occurrences]);
 
   if (!routine) {
     return (
@@ -250,18 +240,46 @@ const RoutineHistory = () => {
         ) : rows.length > 0 ? (
           <View style={styles.occurrenceList}>
             {rows.map((dateKey) => {
-              const isDone = completedSet.has(dateKey);
+              const occ = occurrenceByDate.get(dateKey);
+              const completedBy = occ?.completedBy ?? [];
+              const isDone = occ ? occ.completed : completedSet.has(dateKey);
+              const myCheckedIn = isPersonal
+                ? isDone
+                : Boolean(uid && completedBy.includes(uid));
+              const partnerCheckedIn =
+                !isPersonal &&
+                Boolean(
+                  partner?.uid
+                    ? completedBy.includes(partner.uid)
+                    : completedBy.some((id) => id !== uid),
+                );
+              const isEitherMode =
+                !isPersonal && routine.completion === "Either partner";
               const isFuture = dateKey > todayKey;
               const isSyncing = Boolean(
                 syncingIds[routineCheckInSyncKey(routine.id, dateKey)],
               );
               const isLocked = isFuture || isSyncing;
               const dateLabel = format(fromDateKey(dateKey), "EEE, MMM d");
-              const statusLabel = isDone
-                ? isPersonal
+              const statusLabel = isPersonal
+                ? isDone
                   ? "Completed"
-                  : "Both checked in"
-                : "Scheduled";
+                  : "Scheduled"
+                : isEitherMode
+                  ? isDone
+                    ? myCheckedIn
+                      ? "You checked in"
+                      : partnerCheckedIn
+                        ? `${partnerFirstName} checked in`
+                        : "Completed"
+                    : "Scheduled"
+                  : isDone
+                    ? "Both checked in"
+                    : myCheckedIn
+                      ? "You checked in · Waiting"
+                      : partnerCheckedIn
+                        ? `${partnerFirstName} checked in`
+                        : "Scheduled";
 
               return (
                 <PressableScale
@@ -269,7 +287,7 @@ const RoutineHistory = () => {
                   scaleTo={0.985}
                   disabled={isLocked}
                   style={styles.occurrenceRow}
-                  onPress={() => handleToggleOccurrence(dateKey, isDone)}
+                  onPress={() => handleToggleOccurrence(dateKey, myCheckedIn)}
                   accessibilityRole={isFuture ? "text" : "button"}
                   accessibilityState={{
                     disabled: isLocked,

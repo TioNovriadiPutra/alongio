@@ -24,3 +24,6 @@ export { default as NotificationPermissionSheet } from "./NotificationPermission
 export { default as CoupleHeroArt } from "./CoupleHeroArt";
 export { default as UsModuleTileArt } from "./UsModuleTileArt";
 export { default as InvitationTicket } from "./InvitationTicket";
+export { default as SharedCompletionModal } from "./SharedCompletionModal";
+export { default as GrowthCelebrationModal } from "./GrowthCelebrationModal";
+export { default as RoutineCheckInModal } from "./RoutineCheckInModal";
