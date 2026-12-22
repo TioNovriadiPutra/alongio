@@ -48,13 +48,18 @@ const Home = () => {
     refetch: refetchTasks,
   } = usePlannerTasks();
 
+  const isPersonalMode = (profile?.mode ?? "personal") === "personal";
+
   const { today, nextReminder, reminderDetail } = useMemo(() => {
     const now = new Date();
     const todayKey = toDateKey(now);
     const nowMinutes = now.getHours() * 60 + now.getMinutes();
 
+    const scopedTasks = isPersonalMode
+      ? tasks.filter((task) => task.visibility === "Personal")
+      : tasks;
     const upcoming = sortPlannerTasks(
-      tasks.filter((task) => !task.isCompleted && task.dateKey >= todayKey),
+      scopedTasks.filter((task) => !task.isCompleted && task.dateKey >= todayKey),
     );
     const todayTasks = upcoming.filter((task) => task.dateKey === todayKey);
     const picked =
@@ -85,9 +90,8 @@ const Home = () => {
       nextReminder: picked,
       reminderDetail: `${picked.title} · ${whenLabel}`,
     };
-  }, [isFocused, isTasksError, isTasksLoading, tasks]);
+  }, [isFocused, isPersonalMode, isTasksError, isTasksLoading, tasks]);
 
-  const isPersonalMode = (profile?.mode ?? "personal") === "personal";
   const firstName = profile?.username?.trim().split(/\s+/)[0];
   const headlineTitle = isPersonalMode
     ? firstName

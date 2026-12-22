@@ -11,6 +11,7 @@ import {
   BottomTabNavigationProp,
   createBottomTabNavigator,
 } from "@react-navigation/bottom-tabs";
+import type { VisibilityOptionValue } from "@src/components/shared/VisibilityPickerSheet";
 import { UserMode } from "@src/interfaces/stateInterface";
 
 export type AuthStackParamList = {
@@ -57,7 +58,11 @@ export type MainAppStackParamList = {
 
 export type AppStackParamList = {
   MainApp: NavigatorScreenParams<MainAppStackParamList> | undefined;
-  AddPlan: undefined;
+  AddPlan:
+    | {
+        defaultVisibility?: VisibilityOptionValue;
+      }
+    | undefined;
   PlanDetail: {
     id: string;
   };
@@ -123,6 +128,7 @@ export type ChangePasswordRouteProp = RouteProp<
   AuthStackParamList,
   "ChangePassword"
 >;
+export type AddPlanRouteProp = RouteProp<AppStackParamList, "AddPlan">;
 export type PlanDetailRouteProp = RouteProp<AppStackParamList, "PlanDetail">;
 export type EditPlanRouteProp = RouteProp<AppStackParamList, "EditPlan">;
 export type RoutineDetailRouteProp = RouteProp<

@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
-import { ArrowRight2, Lock } from "iconsax-react-nativejs";
+import { ArrowRight2, Lock, Profile2User } from "iconsax-react-nativejs";
 import { PressableScale } from "@src/components/shared";
 import { toDateKey } from "@src/interfaces/plannerInterface";
 import {
@@ -72,8 +72,10 @@ const RoutineCard = ({
                 fill="none"
               />
             </Svg>
-          ) : (
+          ) : isPersonalCard ? (
             <Lock size={17} color={colors["ink"]} />
+          ) : (
+            <Profile2User size={17} color={colors["ink"]} />
           )}
         </View>
 

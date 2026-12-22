@@ -28,11 +28,13 @@ export type CreateTaskInput = {
 export type UpdateTaskInput = {
   id: string;
   data: CreateTaskInput;
+  previousVisibility?: VisibilityOptionValue;
 };
 
 export type ToggleTaskInput = {
   id: string;
   isCompleted: boolean;
+  visibility?: VisibilityOptionValue;
 };
 
 export const toDateKey = (date: Date): string => format(date, "yyyy-MM-dd");

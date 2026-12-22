@@ -10,13 +10,16 @@ import {
 } from "@react-native-firebase/firestore";
 import {
   CoupleCodeErrorKind,
+  CoupleGrowth,
   CoupleInvite,
   CoupleInviteStatus,
   CoupleMember,
   CoupleSpace,
   CoupleSpaceStatus,
+  GrowthAchievement,
   isInviteExpired,
 } from "@src/interfaces/coupleInterface";
+import type { TogetherGrowthMonthSummary } from "@src/interfaces/routineInterface";
 import { ResType } from "@src/interfaces/responseInterface";
 import { firebaseAuth, firebaseDb } from "@src/utils/firebase";
 import { mapError, successResponse } from "@src/utils/serviceHelper";
@@ -70,6 +73,55 @@ const mapInviteDoc = (
   };
 };
 
+const parseGrowth = (raw: unknown): CoupleGrowth => {
+  const obj =
+    raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const level =
+    typeof obj.level === "number" && Number.isFinite(obj.level) && obj.level >= 1
+      ? Math.floor(obj.level)
+      : 1;
+
+  const rawAchievements = Array.isArray(obj.achievements)
+    ? obj.achievements
+    : [];
+  const achievements: GrowthAchievement[] = [];
+
+  for (const item of rawAchievements) {
+    if (!item || typeof item !== "object") continue;
+    const entry = item as Record<string, unknown>;
+    if (typeof entry.monthKey !== "string" || !entry.monthKey) continue;
+    const levelEarned =
+      typeof entry.levelEarned === "number" && entry.levelEarned >= 2
+        ? Math.floor(entry.levelEarned)
+        : 2;
+    const levelBefore =
+      typeof entry.levelBefore === "number" && entry.levelBefore >= 1
+        ? Math.floor(entry.levelBefore)
+        : Math.max(1, levelEarned - 1);
+
+    achievements.push({
+      monthKey: entry.monthKey,
+      monthName:
+        typeof entry.monthName === "string" && entry.monthName
+          ? entry.monthName
+          : entry.monthKey,
+      monthYearLabel:
+        typeof entry.monthYearLabel === "string" && entry.monthYearLabel
+          ? entry.monthYearLabel
+          : entry.monthKey,
+      completedCount:
+        typeof entry.completedCount === "number" ? entry.completedCount : 0,
+      totalCount: typeof entry.totalCount === "number" ? entry.totalCount : 0,
+      levelBefore,
+      levelEarned,
+    });
+  }
+
+  achievements.sort((a, b) => b.monthKey.localeCompare(a.monthKey));
+
+  return { level, achievements };
+};
+
 const mapCoupleDoc = (
   id: string,
   data: Record<string, unknown>,
@@ -104,6 +156,7 @@ const mapCoupleDoc = (
     memberUids,
     members,
     status,
+    growth: parseGrowth(data.growth),
   };
 };
 
@@ -416,6 +469,10 @@ export async function acceptCoupleInvite(
           },
         },
         status: "active",
+        growth: {
+          level: 1,
+          achievements: [],
+        },
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -546,6 +603,79 @@ export async function disconnectCoupleSpace(
       error,
       "Couldn't disconnect right now. Please try again.",
     );
+  }
+}
+
+export async function awardPerfectMonth(
+  coupleId: string,
+  summary: TogetherGrowthMonthSummary,
+): Promise<GrowthAchievement | null> {
+  try {
+    const user = firebaseAuth.currentUser;
+    if (!user || !coupleId) return null;
+    if (
+      summary.totalCount <= 0 ||
+      summary.completedCount < summary.totalCount
+    ) {
+      return null;
+    }
+
+    const coupleRef = doc(firebaseDb, "couples", coupleId);
+
+    const earned = await runTransaction(firebaseDb, async (tx) => {
+      const snap = await tx.get(coupleRef);
+      if (!snap.exists()) return null;
+
+      const data = (snap.data() ?? {}) as Record<string, unknown>;
+      if (data.status === "disconnected") return null;
+
+      const currentGrowth = parseGrowth(data.growth);
+      if (
+        currentGrowth.achievements.some(
+          (item) => item.monthKey === summary.monthKey,
+        )
+      ) {
+        return null;
+      }
+
+      const levelBefore = currentGrowth.level;
+      const levelEarned = levelBefore + 1;
+      const nextAchievement: GrowthAchievement = {
+        monthKey: summary.monthKey,
+        monthName: summary.monthName,
+        monthYearLabel: summary.monthYearLabel,
+        completedCount: summary.completedCount,
+        totalCount: summary.totalCount,
+        levelBefore,
+        levelEarned,
+      };
+
+      tx.update(coupleRef, {
+        growth: {
+          level: levelEarned,
+          achievements: [nextAchievement, ...currentGrowth.achievements],
+        },
+        updatedAt: serverTimestamp(),
+      });
+
+      return nextAchievement;
+    });
+
+    if (__DEV__ && earned) {
+      console.log(
+        "[coupleService] awardPerfectMonth ok:",
+        coupleId,
+        earned.monthKey,
+        `Level ${earned.levelBefore} -> ${earned.levelEarned}`,
+      );
+    }
+
+    return earned;
+  } catch (error) {
+    if (__DEV__) {
+      console.error("[coupleService] awardPerfectMonth error:", error);
+    }
+    return null;
   }
 }
 

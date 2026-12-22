@@ -1,14 +1,24 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
+import { format } from "date-fns";
 import * as Haptics from "expo-haptics";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { Add, Calendar, Clock } from "iconsax-react-nativejs";
 import { PressableScale, ScreenHeader } from "@src/components/shared";
-import { RoutinesHeroArt } from "@src/components/custom";
+import { RoutineCheckInModal, RoutinesHeroArt } from "@src/components/custom";
+import { useCoupleSpace } from "@src/controllers/coupleController";
 import useRoutineController, {
   routineCheckInSyncKey,
   usePlannerRoutines,
+  useRoutineOccurrence,
 } from "@src/controllers/routineController";
 import { toDateKey } from "@src/interfaces/plannerInterface";
 import {
@@ -16,6 +26,7 @@ import {
   getRoutineMonthProgress,
   isRoutineScheduledOnDate,
 } from "@src/interfaces/routineInterface";
+import { useAuthStore } from "@src/stores/authStore";
 import { useTaskSync } from "@src/stores/pageStore";
 import { colors } from "@src/styles/colors";
 import {
@@ -24,15 +35,27 @@ import {
 } from "@src/utils/navigation";
 
 const RoutineDetail = () => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showCheckInModal, setShowCheckInModal] = useState(false);
+
+  const uid = useAuthStore((state) => state.user?.uid ?? null);
   const syncingIds = useTaskSync((state) => state.syncingIds);
 
   const insets = useSafeAreaInsets();
   const nav = useNavigation<AppNavigationProp>();
   const route = useRoute<RoutineDetailRouteProp>();
   const { routines } = usePlannerRoutines();
-  const { checkInRoutineService } = useRoutineController();
+  const { partner, partnerFirstName } = useCoupleSpace();
+  const { checkInRoutineAsync, isCheckingIn } = useRoutineController();
 
   const routine = routines.find((item) => item.id === route.params.id);
+  const today = new Date();
+  const todayKey = toDateKey(today);
+  const { occurrence: todayOccurrence } = useRoutineOccurrence(
+    routine?.id,
+    todayKey,
+    routine?.visibility,
+  );
 
   const handleBack = () => {
     nav.goBack();
@@ -61,35 +84,96 @@ const RoutineDetail = () => {
     );
   }
 
-  const today = new Date();
-  const todayKey = toDateKey(today);
   const isPersonal = routine.visibility === "Personal";
+  const isEitherMode = !isPersonal && routine.completion === "Either partner";
   const isPaused = routine.isPaused;
   const isScheduledToday =
     !isPaused && isRoutineScheduledOnDate(routine.repeats, today);
-  const isCheckedIn = routine.completedDates.includes(todayKey);
-  const isCheckInSyncing = Boolean(
-    syncingIds[routineCheckInSyncKey(routine.id, todayKey)],
-  );
+  const isCheckInSyncing =
+    isSubmitting ||
+    isCheckingIn ||
+    Boolean(syncingIds[routineCheckInSyncKey(routine.id, todayKey)]);
+  const completedBy = todayOccurrence?.completedBy ?? [];
+  const partnerUid = partner?.uid ?? null;
+  const myCheckedIn = isPersonal
+    ? routine.completedDates.includes(todayKey)
+    : Boolean(uid && completedBy.includes(uid));
+  const partnerCheckedIn =
+    !isPersonal &&
+    Boolean(
+      partnerUid
+        ? completedBy.includes(partnerUid)
+        : completedBy.some((id) => id !== uid),
+    );
+  const isOccurrenceComplete = isPersonal
+    ? myCheckedIn
+    : todayOccurrence
+      ? todayOccurrence.completed
+      : routine.completedDates.includes(todayKey);
+  const isCheckedIn = !isCheckInSyncing && myCheckedIn;
+  const isSharedComplete = !isCheckInSyncing && !isPersonal && isOccurrenceComplete;
+  const isEitherComplete = isSharedComplete && isEitherMode;
+  const eitherCompletedByMe =
+    isEitherComplete && (myCheckedIn || !partnerCheckedIn);
   const baseSchedule = formatRoutineSchedule(routine);
   const scheduleLabel = isPaused ? `Paused · ${baseSchedule}` : baseSchedule;
   const { monthYearLabel, completedCount, totalCount, percent } =
     getRoutineMonthProgress(routine, today);
-  // shortcut: static partner label until Couple Space pairing (`couples/{coupleId}`) is wired
-  const partnerName = "Alex";
-  const completionModeLabel =
-    routine.completion === "Either partner"
-      ? "Either partner can check in"
-      : "Both partners check in";
+  const partnerName = partnerFirstName;
+  const completionModeLabel = isEitherMode
+    ? "Either partner can check in"
+    : "Both partners check in";
+  const sharedHelperCopy = isEitherComplete
+    ? eitherCompletedByMe
+      ? "Either partner can finish an occurrence. You checked in for this one."
+      : `Either partner can finish an occurrence. ${partnerName} checked in for this one.`
+    : isSharedComplete
+      ? "You both checked in. This occurrence is complete."
+      : isCheckedIn
+        ? `You’re checked in. ${partnerName} can check in when ready.`
+        : isEitherMode
+          ? "Either of you can check in to finish today’s routine."
+          : partnerCheckedIn
+            ? `${partnerName} already checked in. Check in when you’re ready.`
+            : `Your check-in is separate from ${partnerName}’s.`;
 
-  const handleCheckIn = () => {
+  const handleOpenSharedCheckIn = () => {
     if (isCheckInSyncing) return;
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    checkInRoutineService({
-      routineId: routine.id,
-      dateKey: todayKey,
-      completed: true,
-    });
+    setShowCheckInModal(true);
+  };
+
+  const handleCloseSharedCheckIn = () => {
+    if (isCheckInSyncing) return;
+    setShowCheckInModal(false);
+  };
+
+  const handleCheckIn = async () => {
+    if (isCheckInSyncing) return;
+    const startedAt = __DEV__ ? Date.now() : 0;
+    if (__DEV__) {
+      console.log("[RoutineDetail] check-in tapped:", routine.id, routine.visibility);
+    }
+    setIsSubmitting(true);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    try {
+      const ok = await checkInRoutineAsync({
+        routineId: routine.id,
+        dateKey: todayKey,
+        completed: true,
+        visibility: routine.visibility,
+        immediate: true,
+      });
+      if (ok) {
+        setShowCheckInModal(false);
+      }
+    } finally {
+      setIsSubmitting(false);
+      if (__DEV__) {
+        console.log(
+          `[RoutineDetail] check-in finished in ${Date.now() - startedAt}ms`,
+        );
+      }
+    }
   };
 
   return (
@@ -238,6 +322,94 @@ const RoutineDetail = () => {
               )}
             </View>
           </View>
+        ) : isEitherComplete ? (
+          <>
+            <View style={styles.partnerList}>
+              <View style={[styles.partnerCard, styles.partnerCardChecked]}>
+                <View style={styles.avatarWrap}>
+                  {eitherCompletedByMe ? (
+                    <View pointerEvents="none">
+                      <Svg width={44} height={44} viewBox="0 0 44 44">
+                        <Circle cx={22} cy={22} r={21} fill={colors["pink"]} />
+                        <Circle cx={15} cy={17} r={1.9} fill={colors["ink"]} />
+                        <Circle cx={29} cy={17} r={1.9} fill={colors["ink"]} />
+                        <Path
+                          d="M16 24 Q22 30 28 24"
+                          stroke={colors["ink"]}
+                          strokeWidth={2}
+                          strokeLinecap="round"
+                          fill="none"
+                        />
+                      </Svg>
+                    </View>
+                  ) : (
+                    <View pointerEvents="none">
+                      <Svg width={42} height={42} viewBox="0 0 42 42">
+                        <Rect
+                          x={1}
+                          y={1}
+                          width={40}
+                          height={40}
+                          rx={11}
+                          fill={colors["indigo"]}
+                        />
+                        <Circle cx={14.5} cy={16.5} r={1.9} fill={colors["ink"]} />
+                        <Circle cx={27.5} cy={16.5} r={1.9} fill={colors["ink"]} />
+                        <Path
+                          d="M15.5 23.5 Q21 28.5 26.5 23.5"
+                          stroke={colors["ink"]}
+                          strokeWidth={2}
+                          strokeLinecap="round"
+                          fill="none"
+                        />
+                      </Svg>
+                    </View>
+                  )}
+
+                  <View style={styles.avatarCheckBadge}>
+                    <View pointerEvents="none">
+                      <Svg width={10} height={8} viewBox="0 0 12 9">
+                        <Path
+                          d="M1.5 4.5 L4.5 7.5 L10.5 1.5"
+                          stroke={colors["ink"]}
+                          strokeWidth={1.8}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          fill="none"
+                        />
+                      </Svg>
+                    </View>
+                  </View>
+                </View>
+
+                <View style={styles.partnerText}>
+                  <Text style={styles.partnerName}>
+                    {eitherCompletedByMe ? "You" : partnerName}
+                  </Text>
+                  <Text style={styles.partnerStatus}>
+                    Checked in · occurrence complete
+                  </Text>
+                </View>
+
+                <View style={styles.statusToken}>
+                  <View pointerEvents="none">
+                    <Svg width={18} height={13} viewBox="0 0 18 13">
+                      <Path
+                        d="M1.5 6.5 L6.5 11.5 L16.5 1.5"
+                        stroke={colors["ink"]}
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        fill="none"
+                      />
+                    </Svg>
+                  </View>
+                </View>
+              </View>
+            </View>
+
+            <Text style={styles.helperCopy}>{sharedHelperCopy}</Text>
+          </>
         ) : (
           <>
             <Text style={styles.modeLabel}>{completionModeLabel}</Text>
@@ -252,31 +424,35 @@ const RoutineDetail = () => {
                 ]}
               >
                 <View style={styles.avatarWrap}>
-                  <Svg width={44} height={44} viewBox="0 0 44 44">
-                    <Circle cx={22} cy={22} r={21} fill={colors["pink"]} />
-                    <Circle cx={15} cy={17} r={1.9} fill={colors["ink"]} />
-                    <Circle cx={29} cy={17} r={1.9} fill={colors["ink"]} />
-                    <Path
-                      d="M16 24 Q22 30 28 24"
-                      stroke={colors["ink"]}
-                      strokeWidth={2}
-                      strokeLinecap="round"
-                      fill="none"
-                    />
-                  </Svg>
+                  <View pointerEvents="none">
+                    <Svg width={44} height={44} viewBox="0 0 44 44">
+                      <Circle cx={22} cy={22} r={21} fill={colors["pink"]} />
+                      <Circle cx={15} cy={17} r={1.9} fill={colors["ink"]} />
+                      <Circle cx={29} cy={17} r={1.9} fill={colors["ink"]} />
+                      <Path
+                        d="M16 24 Q22 30 28 24"
+                        stroke={colors["ink"]}
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                    </Svg>
+                  </View>
 
                   {isCheckedIn && (
                     <View style={styles.avatarCheckBadge}>
-                      <Svg width={10} height={8} viewBox="0 0 12 9">
-                        <Path
-                          d="M1.5 4.5 L4.5 7.5 L10.5 1.5"
-                          stroke={colors["ink"]}
-                          strokeWidth={1.8}
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          fill="none"
-                        />
-                      </Svg>
+                      <View pointerEvents="none">
+                        <Svg width={10} height={8} viewBox="0 0 12 9">
+                          <Path
+                            d="M1.5 4.5 L4.5 7.5 L10.5 1.5"
+                            stroke={colors["ink"]}
+                            strokeWidth={1.8}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            fill="none"
+                          />
+                        </Svg>
+                      </View>
                     </View>
                   )}
                 </View>
@@ -294,61 +470,102 @@ const RoutineDetail = () => {
 
                 <View style={styles.statusToken}>
                   {isCheckedIn ? (
-                    <Svg width={18} height={13} viewBox="0 0 18 13">
-                      <Path
-                        d="M1.5 6.5 L6.5 11.5 L16.5 1.5"
-                        stroke={colors["ink"]}
-                        strokeWidth={2}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        fill="none"
-                      />
-                    </Svg>
+                    <View pointerEvents="none">
+                      <Svg width={18} height={13} viewBox="0 0 18 13">
+                        <Path
+                          d="M1.5 6.5 L6.5 11.5 L16.5 1.5"
+                          stroke={colors["ink"]}
+                          strokeWidth={2}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          fill="none"
+                        />
+                      </Svg>
+                    </View>
                   ) : (
                     <Clock size={20} color={colors["ink"]} />
                   )}
                 </View>
               </View>
 
-              <View style={[styles.partnerCard, styles.partnerCardIdle]}>
+              <View
+                style={[
+                  styles.partnerCard,
+                  partnerCheckedIn
+                    ? styles.partnerCardChecked
+                    : styles.partnerCardIdle,
+                ]}
+              >
                 <View style={styles.avatarWrap}>
-                  <Svg width={42} height={42} viewBox="0 0 42 42">
-                    <Rect
-                      x={1}
-                      y={1}
-                      width={40}
-                      height={40}
-                      rx={11}
-                      fill={colors["indigo"]}
-                    />
-                    <Circle cx={14.5} cy={16.5} r={1.9} fill={colors["ink"]} />
-                    <Circle cx={27.5} cy={16.5} r={1.9} fill={colors["ink"]} />
-                    <Path
-                      d="M15.5 23.5 Q21 28.5 26.5 23.5"
-                      stroke={colors["ink"]}
-                      strokeWidth={2}
-                      strokeLinecap="round"
-                      fill="none"
-                    />
-                  </Svg>
+                  <View pointerEvents="none">
+                    <Svg width={42} height={42} viewBox="0 0 42 42">
+                      <Rect
+                        x={1}
+                        y={1}
+                        width={40}
+                        height={40}
+                        rx={11}
+                        fill={colors["indigo"]}
+                      />
+                      <Circle cx={14.5} cy={16.5} r={1.9} fill={colors["ink"]} />
+                      <Circle cx={27.5} cy={16.5} r={1.9} fill={colors["ink"]} />
+                      <Path
+                        d="M15.5 23.5 Q21 28.5 26.5 23.5"
+                        stroke={colors["ink"]}
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                    </Svg>
+                  </View>
+
+                  {partnerCheckedIn && (
+                    <View style={styles.avatarCheckBadge}>
+                      <View pointerEvents="none">
+                        <Svg width={10} height={8} viewBox="0 0 12 9">
+                          <Path
+                            d="M1.5 4.5 L4.5 7.5 L10.5 1.5"
+                            stroke={colors["ink"]}
+                            strokeWidth={1.8}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            fill="none"
+                          />
+                        </Svg>
+                      </View>
+                    </View>
+                  )}
                 </View>
 
                 <View style={styles.partnerText}>
                   <Text style={styles.partnerName}>{partnerName}</Text>
-                  <Text style={styles.partnerStatus}>Check-in pending</Text>
+                  <Text style={styles.partnerStatus}>
+                    {partnerCheckedIn ? "Checked in" : "Check-in pending"}
+                  </Text>
                 </View>
 
                 <View style={styles.statusToken}>
-                  <Clock size={20} color={colors["ink"]} />
+                  {partnerCheckedIn ? (
+                    <View pointerEvents="none">
+                      <Svg width={18} height={13} viewBox="0 0 18 13">
+                        <Path
+                          d="M1.5 6.5 L6.5 11.5 L16.5 1.5"
+                          stroke={colors["ink"]}
+                          strokeWidth={2}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          fill="none"
+                        />
+                      </Svg>
+                    </View>
+                  ) : (
+                    <Clock size={20} color={colors["ink"]} />
+                  )}
                 </View>
               </View>
             </View>
 
-            <Text style={styles.helperCopy}>
-              {isCheckedIn
-                ? `You’re checked in. ${partnerName} can check in when ready.`
-                : `Your check-in is separate from ${partnerName}’s.`}
-            </Text>
+            <Text style={styles.helperCopy}>{sharedHelperCopy}</Text>
           </>
         )}
       </ScrollView>
@@ -362,6 +579,7 @@ const RoutineDetail = () => {
         {isPersonal ? (
           isCheckedIn || !isScheduledToday ? (
             <PressableScale
+              key="personal-back"
               scaleTo={0.97}
               haptic
               style={styles.checkInCta}
@@ -384,30 +602,80 @@ const RoutineDetail = () => {
             </PressableScale>
           ) : (
             <PressableScale
+              key="personal-complete"
               scaleTo={0.97}
-              haptic
-              style={styles.personalCompleteCta}
+              haptic={!isCheckInSyncing}
+              disabled={isCheckInSyncing}
+              style={[
+                styles.ctaBase,
+                isCheckInSyncing
+                  ? styles.ctaSaving
+                  : styles.personalCompleteCta,
+              ]}
               onPress={handleCheckIn}
               accessibilityRole="button"
-              accessibilityLabel="Mark complete"
+              accessibilityState={{
+                disabled: isCheckInSyncing,
+                busy: isCheckInSyncing,
+              }}
+              accessibilityLabel={
+                isCheckInSyncing ? "Saving" : "Mark complete"
+              }
             >
-              <View style={styles.checkInIconWell}>
-                <Svg width={16} height={12} viewBox="0 0 18 13">
+              {isCheckInSyncing ? (
+                <ActivityIndicator size={18} color={colors["muted"]} />
+              ) : (
+                <View style={styles.checkInIconWell}>
+                  <Svg width={16} height={12} viewBox="0 0 18 13">
+                    <Path
+                      d="M1.5 6.5 L6.5 11.5 L16.5 1.5"
+                      stroke={colors["ink"]}
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      fill="none"
+                    />
+                  </Svg>
+                </View>
+              )}
+              <Text
+                style={[
+                  styles.checkInLabel,
+                  isCheckInSyncing ? styles.ctaLabelSaving : styles.ctaLabelReady,
+                ]}
+              >
+                {isCheckInSyncing ? "Saving..." : "Mark complete"}
+              </Text>
+            </PressableScale>
+          )
+        ) : isSharedComplete ? (
+          <PressableScale
+            key="shared-complete-back"
+            scaleTo={0.97}
+            haptic
+            style={styles.checkInCta}
+            onPress={handleBack}
+            accessibilityRole="button"
+            accessibilityLabel="Back to routines"
+          >
+            <View style={styles.checkInIconWell}>
+              <View pointerEvents="none">
+                <Svg width={20} height={20} viewBox="0 0 22 22">
                   <Path
-                    d="M1.5 6.5 L6.5 11.5 L16.5 1.5"
+                    d="M11 1 C11 7 7 11 1 11 C7 11 11 15 11 21 C11 15 15 11 21 11 C15 11 11 7 11 1 Z"
                     stroke={colors["ink"]}
-                    strokeWidth={2}
-                    strokeLinecap="round"
+                    strokeWidth={1.8}
                     strokeLinejoin="round"
                     fill="none"
                   />
                 </Svg>
               </View>
-              <Text style={styles.checkInLabel}>Mark complete</Text>
-            </PressableScale>
-          )
+            </View>
+            <Text style={styles.checkInLabel}>Back to routines</Text>
+          </PressableScale>
         ) : isCheckedIn || !isScheduledToday ? (
           <PressableScale
+            key="shared-back"
             scaleTo={0.97}
             haptic
             style={styles.backCta}
@@ -422,28 +690,60 @@ const RoutineDetail = () => {
           </PressableScale>
         ) : (
           <PressableScale
+            key="shared-checkin"
             scaleTo={0.97}
-            haptic
-            style={styles.checkInCta}
-            onPress={handleCheckIn}
+            haptic={!isCheckInSyncing}
+            disabled={isCheckInSyncing}
+            style={[
+              styles.ctaBase,
+              isCheckInSyncing ? styles.ctaSaving : styles.checkInCta,
+            ]}
+            onPress={handleOpenSharedCheckIn}
             accessibilityRole="button"
-            accessibilityLabel="Check in"
+            accessibilityState={{
+              disabled: isCheckInSyncing,
+              busy: isCheckInSyncing,
+            }}
+            accessibilityLabel={isCheckInSyncing ? "Saving" : "Check in"}
           >
-            <View style={styles.checkInIconWell}>
-              <Svg width={20} height={20} viewBox="0 0 22 22">
-                <Path
-                  d="M11 1 C11 7 7 11 1 11 C7 11 11 15 11 21 C11 15 15 11 21 11 C15 11 11 7 11 1 Z"
-                  stroke={colors["ink"]}
-                  strokeWidth={1.8}
-                  strokeLinejoin="round"
-                  fill="none"
-                />
-              </Svg>
-            </View>
-            <Text style={styles.checkInLabel}>Check in</Text>
+            {isCheckInSyncing ? (
+              <ActivityIndicator size={18} color={colors["muted"]} />
+            ) : (
+              <View style={styles.checkInIconWell}>
+                <Svg width={20} height={20} viewBox="0 0 22 22">
+                  <Path
+                    d="M11 1 C11 7 7 11 1 11 C7 11 11 15 11 21 C11 15 15 11 21 11 C15 11 11 7 11 1 Z"
+                    stroke={colors["ink"]}
+                    strokeWidth={1.8}
+                    strokeLinejoin="round"
+                    fill="none"
+                  />
+                </Svg>
+              </View>
+            )}
+            <Text
+              style={[
+                styles.checkInLabel,
+                isCheckInSyncing ? styles.ctaLabelSaving : styles.ctaLabelReady,
+              ]}
+            >
+              {isCheckInSyncing ? "Saving..." : "Check in"}
+            </Text>
           </PressableScale>
         )}
       </View>
+
+      {showCheckInModal && !isPersonal && (
+        <RoutineCheckInModal
+          routineTitle={routine.title}
+          dateLabel={format(today, "EEE, MMM d")}
+          completionMode={routine.completion ?? "Both partners"}
+          partnerName={partnerName}
+          isSaving={isCheckInSyncing}
+          onConfirm={handleCheckIn}
+          onClose={handleCloseSharedCheckIn}
+        />
+      )}
     </View>
   );
 };
@@ -729,15 +1029,17 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     color: colors["ink"],
   },
-  personalCompleteCta: {
+  ctaBase: {
     width: "100%",
     height: 56,
     borderRadius: 24,
-    backgroundColor: colors["green"],
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
+  },
+  personalCompleteCta: {
+    backgroundColor: colors["green"],
   },
   footer: {
     paddingHorizontal: 20,
@@ -766,6 +1068,15 @@ const styles = StyleSheet.create({
     fontFamily: "DMBold",
     fontSize: 15,
     color: colors["ink"],
+  },
+  ctaLabelReady: {
+    color: colors["ink"],
+  },
+  ctaSaving: {
+    backgroundColor: colors["lavender"],
+  },
+  ctaLabelSaving: {
+    color: colors["muted"],
   },
   backCta: {
     width: "100%",

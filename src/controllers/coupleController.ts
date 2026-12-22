@@ -56,10 +56,24 @@ export function useCoupleSpace(options?: { live?: boolean }) {
         syncedDisconnectRef.current !== coupleId
       ) {
         syncedDisconnectRef.current = coupleId;
+        if (uid) {
+          queryClient.removeQueries({
+            queryKey: ["plannerTasks", uid, coupleId],
+          });
+          queryClient.removeQueries({
+            queryKey: ["plannerRoutines", uid, coupleId],
+          });
+          queryClient.removeQueries({
+            queryKey: ["routineOccurrences", uid, coupleId],
+          });
+          queryClient.removeQueries({
+            queryKey: ["routineOccurrence", uid, coupleId],
+          });
+        }
         void syncDisconnectedCouple().catch(() => null);
       }
     });
-  }, [coupleId, isLive, queryClient]);
+  }, [coupleId, isLive, queryClient, uid]);
 
   const couple = query.data ?? null;
   const isConnected = Boolean(coupleId) && couple?.status !== "disconnected";
@@ -208,7 +222,22 @@ function useCoupleController() {
     onMutate: showLoading,
     onSettled: hideLoading,
     onSuccess: (_response, coupleId) => {
+      const uid = useAuthStore.getState().user?.uid ?? null;
       queryClient.removeQueries({ queryKey: coupleSpaceKey(coupleId) });
+      if (uid) {
+        queryClient.removeQueries({
+          queryKey: ["plannerTasks", uid, coupleId],
+        });
+        queryClient.removeQueries({
+          queryKey: ["plannerRoutines", uid, coupleId],
+        });
+        queryClient.removeQueries({
+          queryKey: ["routineOccurrences", uid, coupleId],
+        });
+        queryClient.removeQueries({
+          queryKey: ["routineOccurrence", uid, coupleId],
+        });
+      }
       nav.navigate("MainApp", {
         screen: "Us",
         params: { disconnected: true },

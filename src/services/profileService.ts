@@ -4,7 +4,12 @@ import {
   signOut,
   updatePassword,
 } from "@react-native-firebase/auth";
-import { doc, serverTimestamp, setDoc } from "@react-native-firebase/firestore";
+import {
+  doc,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+} from "@react-native-firebase/firestore";
 import { ResType } from "@src/interfaces/responseInterface";
 import {
   NotificationPreferences,
@@ -58,6 +63,7 @@ export async function updateExperienceMode(
 
 export async function updateProfile(
   body: UpdateProfileInput,
+  coupleId: string | null = null,
 ): Promise<ResType> {
   try {
     const user = firebaseAuth.currentUser;
@@ -105,8 +111,38 @@ export async function updateProfile(
       { merge: true },
     );
 
+    if (coupleId) {
+      try {
+        await updateDoc(doc(firebaseDb, "couples", coupleId), {
+          [`members.${user.uid}.name`]: trimmedName,
+          ...(nextPhotoUrl !== undefined
+            ? { [`members.${user.uid}.photo`]: nextPhotoUrl }
+            : {}),
+          updatedAt: serverTimestamp(),
+        });
+        if (__DEV__) {
+          console.log("[profileService] synced profile to couple:", coupleId);
+        }
+      } catch (syncError) {
+        // Non-blocking: couple may have just been disconnected while saving profile.
+        if (__DEV__) {
+          console.error(
+            "[profileService] couple member sync skipped:",
+            syncError,
+          );
+        }
+      }
+    }
+
+    if (__DEV__) {
+      console.log("[profileService] updateProfile ok");
+    }
+
     return successResponse("Your profile changes are saved.");
   } catch (error) {
+    if (__DEV__) {
+      console.error("[profileService] updateProfile error:", error);
+    }
     throw mapError(error, "Couldn't save your profile. Please try again.");
   }
 }

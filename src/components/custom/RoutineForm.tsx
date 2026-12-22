@@ -34,11 +34,16 @@ import {
   type RepeatSchedule,
 } from "@src/components/shared/RepeatPickerSheet";
 import type { VisibilityOptionValue } from "@src/components/shared/VisibilityPickerSheet";
-import type { CreateRoutineInput } from "@src/interfaces/routineInterface";
+import type {
+  CreateRoutineInput,
+  RoutineCompletionMode,
+} from "@src/interfaces/routineInterface";
+import { useCoupleSpace } from "@src/controllers/coupleController";
 import { colors } from "@src/styles/colors";
 import { useAuthStore } from "@src/stores/authStore";
-import { useLoading } from "@src/stores/pageStore";
+import { useLoading, useToast } from "@src/stores/pageStore";
 import { AppNavigationProp } from "@src/utils/navigation";
+import SharedCompletionModal from "./SharedCompletionModal";
 
 export type RoutineFormValues = CreateRoutineInput;
 
@@ -53,7 +58,7 @@ type RoutineFormProps = {
   onDelete?: () => void;
 };
 
-type ActiveSheet = "repeat" | "time" | "visibility" | null;
+type ActiveSheet = "repeat" | "time" | "visibility" | "completion" | null;
 
 const RoutineForm = ({
   headerTitle,
@@ -69,10 +74,15 @@ const RoutineForm = ({
 
   const mode = useAuthStore((state) => state.profile?.mode ?? "personal");
   const isLoading = useLoading((state) => state.show);
+  const showToast = useToast((state) => state.showToast);
 
   const insets = useSafeAreaInsets();
   const nav = useNavigation<AppNavigationProp>();
+  const { coupleId, isConnected } = useCoupleSpace();
   const isPersonalMode = mode === "personal";
+  const hasPartner = isConnected && Boolean(coupleId);
+  const canShare =
+    hasPartner && (!isPersonalMode || initialValues?.visibility === "Shared");
   const { control, handleSubmit, setValue, watch } =
     useForm<RoutineFormValues>({
       defaultValues: {
@@ -80,12 +90,12 @@ const RoutineForm = ({
         repeats: initialValues?.repeats ?? { mode: "daily", days: [] },
         time:
           initialValues?.time !== undefined ? initialValues.time : "8:00 AM",
-        visibility: isPersonalMode
-          ? "Personal"
-          : (initialValues?.visibility ?? "Personal"),
-        completion: isPersonalMode
-          ? null
-          : (initialValues?.completion ?? null),
+        visibility: canShare
+          ? (initialValues?.visibility ?? "Personal")
+          : "Personal",
+        completion: canShare
+          ? (initialValues?.completion ?? null)
+          : null,
       },
     });
 
@@ -96,12 +106,14 @@ const RoutineForm = ({
     "visibility",
     "completion",
   ]);
-  const effectiveVisibility: VisibilityOptionValue = isPersonalMode
-    ? "Personal"
-    : visibility;
+  const effectiveVisibility: VisibilityOptionValue = canShare
+    ? visibility
+    : "Personal";
   const isReady = title.trim().length > 0;
   const isSubmitDisabled = !isReady || isLoading;
   const isShared = effectiveVisibility === "Shared";
+  const isVisibilityLocked = !canShare;
+  const isVisibilityDisabled = isPersonalMode && isVisibilityLocked;
   const repeatLabel = formatRepeatShort(repeats);
   const helperText = isEdit
     ? isShared
@@ -117,8 +129,12 @@ const RoutineForm = ({
   };
 
   const handleOpenSheet = (sheet: Exclude<ActiveSheet, null>) => {
-    // shortcut: lock Shared visibility by mode only until Couple Space pairing (`coupleId`) is wired
-    if (sheet === "visibility" && isPersonalMode) return;
+    if (sheet === "visibility" && !canShare) {
+      if (!isPersonalMode && !hasPartner) {
+        showToast("info", "Connect with your partner in Us to share routines.");
+      }
+      return;
+    }
     Keyboard.dismiss();
     setActiveSheet(sheet);
   };
@@ -139,8 +155,12 @@ const RoutineForm = ({
     setValue("visibility", nextVisibility, { shouldDirty: true });
   };
 
+  const handleConfirmCompletion = (nextMode: RoutineCompletionMode) => {
+    setValue("completion", nextMode, { shouldDirty: true });
+  };
+
   const handleSubmitForm = (values: RoutineFormValues) => {
-    const nextVisibility = isPersonalMode ? "Personal" : values.visibility;
+    const nextVisibility = canShare ? values.visibility : "Personal";
     onSubmit({
       ...values,
       visibility: nextVisibility,
@@ -203,7 +223,6 @@ const RoutineForm = ({
           />
         </View>
 
-        {/* shortcut: Completion and Pause rows stay no-op until their flows are sliced */}
         <View style={styles.settingsList}>
           <PressableScale
             scaleTo={0.985}
@@ -259,13 +278,13 @@ const RoutineForm = ({
 
           <PressableScale
             scaleTo={0.985}
-            disabled={isPersonalMode}
+            disabled={isVisibilityDisabled}
             style={[
               styles.settingRow,
-              isPersonalMode && styles.settingRowLocked,
+              isVisibilityLocked && styles.settingRowLocked,
             ]}
             onPress={() => handleOpenSheet("visibility")}
-            accessibilityRole={isPersonalMode ? "text" : "button"}
+            accessibilityRole={isVisibilityDisabled ? "text" : "button"}
             accessibilityLabel={`Visibility: ${effectiveVisibility}`}
           >
             <View
@@ -290,7 +309,7 @@ const RoutineForm = ({
               <Text style={styles.settingValue}>{effectiveVisibility}</Text>
             </View>
 
-            {!isPersonalMode && (
+            {!isVisibilityLocked && (
               <View style={styles.chevronWell}>
                 <ArrowRight2 size={15} color={colors["ink"]} />
               </View>
@@ -301,7 +320,7 @@ const RoutineForm = ({
             <PressableScale
               scaleTo={0.985}
               style={styles.settingRow}
-              onPress={() => {}}
+              onPress={() => handleOpenSheet("completion")}
               accessibilityRole="button"
               accessibilityLabel={`Completion: ${completion ?? "Both partners"}`}
             >
@@ -458,13 +477,21 @@ const RoutineForm = ({
         />
       )}
 
-      {activeSheet === "visibility" && !isPersonalMode && (
+      {activeSheet === "visibility" && canShare && (
         <VisibilityPickerSheet
           selectedVisibility={effectiveVisibility}
           title="Routine visibility"
           subtitle="Choose who can see this routine."
           personalDescription="Only you can see this routine."
           onConfirm={handleConfirmVisibility}
+          onClose={handleCloseSheet}
+        />
+      )}
+
+      {activeSheet === "completion" && isShared && (
+        <SharedCompletionModal
+          selectedMode={completion ?? "Both partners"}
+          onConfirm={handleConfirmCompletion}
           onClose={handleCloseSheet}
         />
       )}

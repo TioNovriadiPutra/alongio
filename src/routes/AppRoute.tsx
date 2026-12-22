@@ -88,8 +88,11 @@ const AppRoute = () => {
         if (data?.type === "task" && typeof data.taskId === "string") {
           if (response.actionIdentifier === MARK_COMPLETE_ACTION_ID) {
             const taskId = data.taskId;
-            const uid = useAuthStore.getState().user?.uid ?? null;
-            void toggleTaskComplete({ id: taskId, isCompleted: true })
+            const { user: currentUser, profile: currentProfile } =
+              useAuthStore.getState();
+            const uid = currentUser?.uid ?? null;
+            const coupleId = currentProfile?.coupleId ?? null;
+            void toggleTaskComplete({ id: taskId, isCompleted: true }, coupleId)
               .then(() => {
                 void cancelTaskReminder(taskId);
                 void Notifications.dismissNotificationAsync(
@@ -113,12 +116,18 @@ const AppRoute = () => {
           if (response.actionIdentifier === ROUTINE_CHECK_IN_ACTION_ID) {
             const routineId = data.routineId;
             const todayKey = toDateKey(new Date());
-            const uid = useAuthStore.getState().user?.uid ?? null;
-            void checkInRoutine({
-              routineId,
-              dateKey: todayKey,
-              completed: true,
-            })
+            const { user: currentUser, profile: currentProfile } =
+              useAuthStore.getState();
+            const uid = currentUser?.uid ?? null;
+            const coupleId = currentProfile?.coupleId ?? null;
+            void checkInRoutine(
+              {
+                routineId,
+                dateKey: todayKey,
+                completed: true,
+              },
+              coupleId,
+            )
               .then(() => {
                 void Notifications.dismissNotificationAsync(
                   response.notification.request.identifier,
@@ -128,12 +137,7 @@ const AppRoute = () => {
                     queryKey: ["plannerRoutines", uid],
                   });
                   void queryClient.invalidateQueries({
-                    queryKey: [
-                      "routineOccurrences",
-                      uid,
-                      routineId,
-                      todayKey.slice(0, 7),
-                    ],
+                    queryKey: ["routineOccurrences", uid],
                   });
                 }
               })
