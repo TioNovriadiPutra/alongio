@@ -17,7 +17,9 @@ const CustomBottomTab = ({ state, navigation }: BottomTabBarProps) => {
             canPreventDefault: true,
           });
 
-          if (!isFocused && !event.defaultPrevented) {
+          if (event.defaultPrevented) return;
+
+          if (!isFocused) {
             Haptics.selectionAsync();
             navigation.navigate(item.name, item.params);
           }

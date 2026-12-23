@@ -69,6 +69,9 @@ export function useCoupleSpace(options?: { live?: boolean }) {
           queryClient.removeQueries({
             queryKey: ["routineOccurrence", uid, coupleId],
           });
+          queryClient.removeQueries({
+            queryKey: ["diaryEntries", uid, coupleId],
+          });
         }
         void syncDisconnectedCouple().catch(() => null);
       }
@@ -236,6 +239,9 @@ function useCoupleController() {
         });
         queryClient.removeQueries({
           queryKey: ["routineOccurrence", uid, coupleId],
+        });
+        queryClient.removeQueries({
+          queryKey: ["diaryEntries", uid, coupleId],
         });
       }
       nav.navigate("MainApp", {

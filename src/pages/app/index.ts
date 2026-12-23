@@ -1,4 +1,10 @@
 export { default as Home } from "./Home";
+export { default as HeartDiary } from "./HeartDiary";
+export { default as AddDiaryEntry } from "./AddDiaryEntry";
+export { default as DiaryEntryDetail } from "./DiaryEntryDetail";
+export { default as EditDiaryEntry } from "./EditDiaryEntry";
+export { default as DiaryEntryPhoto } from "./DiaryEntryPhoto";
+export { default as DiaryHistory } from "./DiaryHistory";
 export { default as Plans } from "./Plans";
 export { default as Us } from "./Us";
 export { default as Me } from "./Me";

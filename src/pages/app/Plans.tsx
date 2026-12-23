@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  RefreshControl,
-  ScrollView,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -21,7 +19,11 @@ import {
   Category,
   TextalignLeft,
 } from "iconsax-react-nativejs";
-import { PressableScale, SlidingTabs } from "@src/components/shared";
+import {
+  PressableScale,
+  PullToRefreshScrollView,
+  SlidingTabs,
+} from "@src/components/shared";
 import {
   PlannerAgenda,
   PlannerCalendar,
@@ -226,18 +228,13 @@ const Plans = () => {
             pagerStyle,
           ]}
         >
-          <ScrollView
+          <PullToRefreshScrollView
             style={[styles.tabPage, { width: pageWidth }]}
             contentContainerStyle={styles.tabContent}
             showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl
-                refreshing={isTasksRefetching}
-                onRefresh={handleRefreshTasks}
-                tintColor={colors["ink"]}
-                colors={[colors["ink"]]}
-              />
-            }
+            refreshing={isTasksRefetching}
+            onRefresh={handleRefreshTasks}
+            enabled={isOverview}
           >
             <PlannerOverview
               tasks={visibleTasks}
@@ -251,20 +248,15 @@ const Plans = () => {
               onSelectTask={handleSelectTask}
               onToggleTask={handleToggleTask}
             />
-          </ScrollView>
+          </PullToRefreshScrollView>
 
-          <ScrollView
+          <PullToRefreshScrollView
             style={[styles.tabPage, { width: pageWidth }]}
             contentContainerStyle={styles.tabContent}
             showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl
-                refreshing={isTasksRefetching}
-                onRefresh={handleRefreshTasks}
-                tintColor={colors["ink"]}
-                colors={[colors["ink"]]}
-              />
-            }
+            refreshing={isTasksRefetching}
+            onRefresh={handleRefreshTasks}
+            enabled={activeTab === "agenda"}
           >
             <PlannerAgenda
               tasks={visibleTasks}
@@ -279,20 +271,15 @@ const Plans = () => {
               onSelectRoutine={handleSelectRoutine}
               onToggleTask={handleToggleTask}
             />
-          </ScrollView>
+          </PullToRefreshScrollView>
 
-          <ScrollView
+          <PullToRefreshScrollView
             style={[styles.tabPage, { width: pageWidth }]}
             contentContainerStyle={styles.tabContent}
             showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl
-                refreshing={isTasksRefetching}
-                onRefresh={handleRefreshTasks}
-                tintColor={colors["ink"]}
-                colors={[colors["ink"]]}
-              />
-            }
+            refreshing={isTasksRefetching}
+            onRefresh={handleRefreshTasks}
+            enabled={activeTab === "calendar"}
           >
             <PlannerCalendar
               tasks={visibleTasks}
@@ -307,20 +294,15 @@ const Plans = () => {
               onSelectRoutine={handleSelectRoutine}
               onToggleTask={handleToggleTask}
             />
-          </ScrollView>
+          </PullToRefreshScrollView>
 
-          <ScrollView
+          <PullToRefreshScrollView
             style={[styles.tabPage, { width: pageWidth }]}
             contentContainerStyle={styles.tabContent}
             showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl
-                refreshing={isRoutinesRefetching}
-                onRefresh={handleRefreshRoutines}
-                tintColor={colors["ink"]}
-                colors={[colors["ink"]]}
-              />
-            }
+            refreshing={isRoutinesRefetching}
+            onRefresh={handleRefreshRoutines}
+            enabled={isRoutines}
           >
             <PlannerRoutines
               routines={visibleRoutines}
@@ -334,7 +316,7 @@ const Plans = () => {
               onSelectRoutine={handleSelectRoutine}
               onNewRoutine={handleAddRoutine}
             />
-          </ScrollView>
+          </PullToRefreshScrollView>
         </Animated.View>
       </View>
     </View>

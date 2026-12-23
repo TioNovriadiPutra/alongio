@@ -1,6 +1,10 @@
 import { useCallback, useMemo } from "react";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
-import { MascotAnimation, PressableScale } from "@src/components/shared";
+import {
+  MascotAnimation,
+  PressableScale,
+  PullToRefreshScrollView,
+} from "@src/components/shared";
 import { usePlannerTasks } from "@src/controllers/plannerController";
 import {
   fromDateKey,
@@ -21,8 +25,6 @@ import {
   Notification,
 } from "iconsax-react-nativejs";
 import {
-  RefreshControl,
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -122,6 +124,10 @@ const Home = () => {
     nav.navigate("Plans");
   }, [nav]);
 
+  const handleOpenHeartDiary = useCallback(() => {
+    nav.navigate("HeartDiary");
+  }, [nav]);
+
   const handleOpenReminder = useCallback(() => {
     if (nextReminder) {
       nav.navigate("PlanDetail", { id: nextReminder.id });
@@ -138,7 +144,7 @@ const Home = () => {
     void refetchTasks();
   }, [refetchTasks]);
 
-  // shortcut: shows info toast until Heart Diary and Little Kitchen screens are implemented
+  // shortcut: shows info toast until Little Kitchen is implemented
   const handleComingSoon = useCallback(
     (feature: string) => {
       showToast("info", `${feature} is coming soon.`);
@@ -147,21 +153,16 @@ const Home = () => {
   );
 
   return (
-    <ScrollView
+    <PullToRefreshScrollView
       style={styles.container}
       contentContainerStyle={{
         paddingTop: Math.max(insets.top + 8, 44),
         paddingBottom: 112 + insets.bottom,
       }}
       showsVerticalScrollIndicator={false}
-      refreshControl={
-        <RefreshControl
-          refreshing={isTasksRefetching}
-          onRefresh={handleRefresh}
-          tintColor={colors["ink"]}
-          colors={[colors["ink"]]}
-        />
-      }
+      refreshing={isTasksRefetching}
+      onRefresh={handleRefresh}
+      progressViewOffset={Math.max(insets.top + 8, 44)}
     >
       <View style={styles.header}>
         <Image
@@ -279,7 +280,7 @@ const Home = () => {
             haptic
             containerStyle={{ flex: 1 }}
             style={[styles.gridButton, { backgroundColor: colors["pink"] }]}
-            onPress={() => handleComingSoon("Heart Diary")}
+            onPress={handleOpenHeartDiary}
             accessibilityRole="button"
             accessibilityLabel="Heart Diary, Dear little heart."
           >
@@ -354,7 +355,7 @@ const Home = () => {
           <ArrowRight2 size={16} color={colors["ink"]} />
         </PressableScale>
       </View>
-    </ScrollView>
+    </PullToRefreshScrollView>
   );
 };
 

@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/Expo-SDK_58-29272B?style=for-the-badge&logo=expo&logoColor=F8F1E5" alt="Expo SDK 58" />
   <img src="https://img.shields.io/badge/TypeScript-6.0-29272B?style=for-the-badge&logo=typescript&logoColor=A6A3E3" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Reanimated-4.7-29272B?style=for-the-badge&logoColor=E88C9F" alt="Reanimated 4" />
-  <img src="https://img.shields.io/badge/Lottie-15_Custom_60fps-29272B?style=for-the-badge&logoColor=A1C5A1" alt="Custom Lottie Mascots" />
+  <img src="https://img.shields.io/badge/Lottie-20_Custom_60fps-29272B?style=for-the-badge&logoColor=A1C5A1" alt="Custom Lottie Mascots" />
   <img src="https://img.shields.io/badge/Firebase-Auth_%26_Firestore-29272B?style=for-the-badge&logo=firebase&logoColor=F3D36B" alt="Firebase" />
 </p>
 
@@ -69,7 +69,7 @@ Most productivity apps feel like cold corporate spreadsheets. **Alongio** reimag
 
 - **Two Seamless Modes**: Switch effortlessly between **Personal Mode** (private plans, private diary entries, solo meals) and **Couple Mode** (shared routines, collaborative memories, meal plans for two)—with privacy respected by default.
 - **Crafted End-to-End**: Every token, component, illustration, Lottie animation, toast state, and responsive breakpoint (`320px → 440px`) is authored in one cohesive system ([`design/Alongio.figcraft`](design/Alongio.figcraft) — **11 pages**, **412 reusable components**) before translating cleanly into React Native.
-- **Built for Tactile Delight**: Combines **UI-thread Reanimated 4 physics** with **15 custom 60fps one-shot Lottie cartoon assets**, all backed by `useReducedMotion()` accessibility fallbacks.
+- **Built for Tactile Delight**: Combines **UI-thread Reanimated 4 physics** with **20 custom 60fps one-shot Lottie cartoon assets**, all backed by `useReducedMotion()` accessibility fallbacks.
 
 ---
 
@@ -258,7 +258,7 @@ Every user journey ships with consistent, accessible feedback—**Success**, **E
 Alongio separates motion into **two clean layers** ([`design/MOTION.md`](design/MOTION.md)) so storytelling feels rich while core interactions stay razor-fast:
 
 1. **Functional UI Motion (React Native Reanimated 4)**: UI-thread worklets for button press (`90ms`), state changes (`180ms`), smooth sliding yellow tab pills (`mass: 1, stiffness: 260, damping: 30`), Gorhom bottom sheets (`240ms`), and keyboard-aware layouts.
-2. **2D Cartoon Storytelling (15 Custom Lottie Assets)**: Flat top-level vector layers (`0` precomp alpha mattes, 3D transforms, explicit keyframe end-values, `60 fps`, **one-shot with tap-to-replay**) engineered specifically for native `lottie-android` and `lottie-ios` under React Native Fabric, with automatic static fallbacks when Reduce Motion is enabled.
+2. **2D Cartoon Storytelling (20 Custom Lottie Assets)**: Flat top-level vector layers (`0` precomp alpha mattes, 3D transforms, explicit keyframe end-values, `60 fps`, **one-shot with tap-to-replay**) engineered specifically for native `lottie-android` and `lottie-ios` under React Native Fabric, with automatic static fallbacks when Reduce Motion is enabled.
 
 <table>
   <tr>
@@ -284,7 +284,7 @@ Alongio separates motion into **two clean layers** ([`design/MOTION.md`](design/
 </table>
 
 <details>
-<summary><strong>🎞️ Full Lottie Asset Inventory (15 Native-Ready Files in <code>src/assets/animations/</code>)</strong></summary>
+<summary><strong>🎞️ Full Lottie Asset Inventory (20 Native-Ready Files in <code>src/assets/animations/</code>)</strong></summary>
 
 | Asset | Module | Canvas | Motion Story |
 | :--- | :--- | :---: | :--- |
@@ -303,6 +303,11 @@ Alongio separates motion into **two clean layers** ([`design/MOTION.md`](design/
 | [`planner-empty-mascots.json`](src/assets/animations/planner-empty-mascots.json) | Tiny Planner | `350×286` | Friendly empty-state mascot wave & gentle bob |
 | [`routine-couple-mascots.json`](src/assets/animations/routine-couple-mascots.json) | Tiny Planner · Routines | `140×150` | Paired routine mascots sway, cheer & checkmark pop |
 | [`planner-levelup-celebration.json`](src/assets/animations/planner-levelup-celebration.json) | Together Growth | `350×304` | Paired couple high-five jump & milestone burst |
+| [`diary-hero-personal.json`](src/assets/animations/diary-hero-personal.json) | Heart Diary · Personal | `167×168` | Tilted journal card float, heart pulse & sparkle twinkle |
+| [`diary-hero-shared.json`](src/assets/animations/diary-hero-shared.json) | Heart Diary · Shared | `167×168` | Paired couple mascots lean-in, cream halo & sparkle settle |
+| [`diary-state-empty.json`](src/assets/animations/diary-state-empty.json) | Heart Diary · Empty | `350×132` | Love-letter envelope float, heart seal beat & star glints |
+| [`diary-state-connect.json`](src/assets/animations/diary-state-connect.json) | Heart Diary · Connect | `350×132` | Paired mascots gentle hop inviting partner connection |
+| [`diary-state-pending.json`](src/assets/animations/diary-state-pending.json) | Heart Diary · Pending | `350×132` | Waiting envelope bob & hovering heart seal |
 
 </details>
 
@@ -316,7 +321,7 @@ Alongio separates motion into **two clean layers** ([`design/MOTION.md`](design/
 | **Motion & Gestures** | `react-native-reanimated 4.7` · `react-native-gesture-handler 3.3` · `lottie-react-native 7.5` · `@gorhom/bottom-sheet 5` |
 | **Navigation** | `@react-navigation/native 7` · `@react-navigation/native-stack 7` · `@react-navigation/bottom-tabs 7` |
 | **State & Persistence** | `@tanstack/react-query 5` · `zustand 5` · `@react-native-async-storage/async-storage` |
-| **Backend & Services** | `@react-native-firebase/auth` · `@react-native-firebase/firestore` · Express 5 + TypeScript + Resend *(6-digit Email Verification & Password Reset OTP in `services/email-service/`)* · Cloudinary *(profile media)* |
+| **Backend & Services** | `@react-native-firebase/auth` · `@react-native-firebase/firestore` · Express 5 + TypeScript + Resend *(6-digit Email Verification & Password Reset OTP in `services/email-service/`)* · Express 5 + TypeScript Utility Service *(signed Cloudinary media cleanup in `services/util-service/`)* · Cloudinary *(profile & diary media)* |
 | **Forms, Media & Device** | `react-hook-form 7` · `expo-notifications` · `expo-image` · `expo-image-picker` · `expo-haptics` · `react-native-svg` · `date-fns 4` |
 | **Design & Prototyping** | FigCraft (`design/Alongio.figcraft`) · Tokenized Design System (`design/system/tokens.json`) |
 
@@ -336,9 +341,10 @@ alongio-v1/
 │   ├── product.md           # Product vision & user modes
 │   └── mvp.md               # Complete MVP 1 functional specification
 ├── services/
-│   └── email-service/       # Standalone Express 5 + TypeScript + Resend 6-digit OTP email service
+│   ├── email-service/       # Standalone Express 5 + TypeScript + Resend 6-digit OTP email service (port 3000)
+│   └── util-service/        # Standalone Express 5 + TypeScript utility service for signed Cloudinary cleanup (port 3001)
 └── src/
-    ├── assets/              # Bundled fonts, .webp illustrations, custom notification chime & 15 60fps Lottie JSONs
+    ├── assets/              # Bundled fonts, .webp illustrations, custom notification chime & 20 60fps Lottie JSONs
     ├── components/          # Shared primitives (MascotAnimation, Button, UIOTPInput, UIProfileImageInput) & custom UI (Toast)
     ├── controllers/         # TanStack Query mutation hooks coordinating UI loading, toasts & routing
     ├── interfaces/          # Shared TypeScript contracts & response DTOs
@@ -364,8 +370,10 @@ npm install
 
 # 3. Create a local .env file (never commit this file)
 # EXPO_PUBLIC_API_URL=https://your-otp-service-url.example.com/api
+# EXPO_PUBLIC_UTIL_SERVICE_URL=https://your-util-service-url.example.com/api
 # EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME=your_cloud_name
-# EXPO_PUBLIC_CLOUDINARY_UPLOAD_PRESET=your_unsigned_preset
+# EXPO_PUBLIC_CLOUDINARY_UPLOAD_PRESET=your_profiles_unsigned_preset
+# EXPO_PUBLIC_CLOUDINARY_DIARY_UPLOAD_PRESET=your_diaries_unsigned_preset
 
 # 4. (Optional) Run the standalone 6-digit OTP email service locally
 cd services/email-service
@@ -380,7 +388,21 @@ npm install
 # FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
 npm run dev
 
-# 5. Run a local Expo Development Build from the repo root (requires your own Firebase sandbox config)
+# 5. (Optional) Run the standalone utility service locally (for background Cloudinary photo deletion)
+cd ../util-service
+npm install
+# Create services/util-service/.env with synthetic placeholders replaced by your own sandbox values:
+# PORT=3001
+# FIREBASE_PROJECT_ID=your-firebase-project-id
+# FIREBASE_CLIENT_EMAIL=firebase-adminsdk@your-project.iam.gserviceaccount.com
+# FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+# CLOUDINARY_CLOUD_NAME=your_cloud_name
+# CLOUDINARY_API_KEY=your_cloudinary_api_key
+# CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+# CLOUDINARY_ALLOWED_PREFIX=
+npm run dev
+
+# 6. Run a local Expo Development Build from the repo root (requires your own Firebase sandbox config)
 cd ../..
 npx expo run:android
 # or on macOS: npx expo run:ios
@@ -431,14 +453,15 @@ main ──▶ feature/new ──▶ feature/new-dev (+ pull origin dev) ──�
 - [x] Brand identity, token registry & 412-component FigCraft Design System
 - [x] Complete MVP UI flows across all 8 app domains (responsive `320px → 440px`, Personal & Couple Modes)
 - [x] Cross-flow Feedback, Global Top Toast & Snackbar system across all 8 pages
-- [x] Custom 60fps Lottie mascots & motion specs for **Auth**, **Home (Personal & Couple)**, and **Tiny Planner**
+- [x] Custom 60fps Lottie mascots & motion specs for **Auth**, **Home (Personal & Couple)**, **Tiny Planner**, and **Heart Diary**
 - [x] Full React Native **Authentication & Onboarding Flow** (staggered/parallax Reanimated Welcome & Onboarding choreography, Login, Register, 6-digit Email Verification & Password Reset OTP via `services/email-service` + Firebase `confirmPasswordReset`, optional Profile photo with Cloudinary, Space Setup & persistent session gating)
 - [x] Full React Native **Profile & Settings (`Me`) Flow** (real-time Firestore profile & Personal/Couple Mode switch, Edit Profile with Cloudinary & camera/gallery picker, Account security & password update, Privacy, `expo-notifications` permission & Firestore preferences, About Alongio)
 - [x] Full React Native **Tiny Planner (Personal & Couple Mode)** (real-time Firestore tasks & shared `couples/{coupleId}` sync with atomic Personal ↔ Shared migration, recurring routines with `Either partner` / `Both partners` transactional per-partner check-ins, compact check-in bottom sheet & monthly check-in history, Overview/Agenda/Calendar/Routines tabs, empty/skeleton/error retry states, and custom-chime `expo-notifications` local reminders with background `Mark complete` / `Check in` actions)
 - [x] Full React Native **Couple Space (`Us`) & Together Growth** (6-character invite codes with 24h expiry, live invitation status & cancellation, partner review & transactional pairing, connection management & disconnect cleanup, live `Shared plans` hub, profile-to-couple member sync, real-time **Together Growth** monthly progress, empty state, and transactional perfect-month / 60fps Lottie level-up celebrations)
 - [x] Full React Native **Home Launcher (Personal & Couple Mode)** (mode-aware greeting & surface switching, 60fps one-shot Personal & Shared Space Lottie mascots with clean mode-switch reload, live `A little reminder` card backed by upcoming planner tasks with empty/error retry & pull-to-refresh, and quick feature launcher tiles)
-- [ ] **In Progress**: **Heart Diary**, **Little Kitchen**, and **Little Updates**
-- [ ] Motion & Lottie storytelling packs for **Heart Diary** and **Little Kitchen**
+- [x] Full React Native **Heart Diary (Personal & Couple Mode)** (real-time Firestore Personal & Shared memories with atomic Personal ↔ Shared migration, monthly `DiaryHistory`, editorial Add/Edit composer with mood stamps & Cloudinary photo attachments, hard delete + non-blocking background Cloudinary cleanup via `services/util-service`, persistent Daily Mood check-ins in `profiles/{uid}/dailyMoods/{dateKey}`, 5 custom 60fps Lottie assets, and custom pull-to-refresh)
+- [ ] **In Progress**: **Little Kitchen** and **Little Updates**
+- [ ] Motion & Lottie storytelling packs for **Little Kitchen**
 
 ---
 

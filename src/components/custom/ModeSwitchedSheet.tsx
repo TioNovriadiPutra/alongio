@@ -1,26 +1,43 @@
-import { useCallback, useRef } from "react";
-import { Modal, StyleSheet, Text, View } from "react-native";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { useCallback, useEffect, useRef } from "react";
+import {
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import {
+  GestureDetector,
+  GestureHandlerRootView,
+  usePanGesture,
+} from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ReduceMotion, useReducedMotion } from "react-native-reanimated";
-import BottomSheet, {
-  BottomSheetBackdrop,
-  BottomSheetBackdropProps,
-  BottomSheetView,
-  TouchableOpacity as SheetTouchable,
-  useBottomSheetTimingConfigs,
-} from "@gorhom/bottom-sheet";
+import Animated, {
+  Extrapolation,
+  interpolate,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 import Svg, { Path } from "react-native-svg";
 import { PressableScale } from "@src/components/shared";
 import { UserMode } from "@src/interfaces/stateInterface";
 import { colors } from "@src/styles/colors";
 import { motion } from "@src/styles/motion";
 
+const SHEET_HIDDEN_OFFSET = 320;
+const DISMISS_DRAG_THRESHOLD = 72;
+const DISMISS_VELOCITY_THRESHOLD = 850;
+
 type ModeSwitchedSheetProps = {
   mode?: UserMode;
   title?: string;
   notice?: string;
   buttonLabel?: string;
+  buttonTone?: "ink" | "pink";
   onClose: () => void;
 };
 
@@ -29,16 +46,14 @@ const ModeSwitchedSheet = ({
   title: customTitle,
   notice: customNotice,
   buttonLabel = "Back to Me",
+  buttonTone = "ink",
   onClose,
 }: ModeSwitchedSheetProps) => {
-  const sheetRef = useRef<BottomSheet>(null);
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
-  const animationConfigs = useBottomSheetTimingConfigs({
-    duration: 360,
-    easing: motion.easing.enter,
-    reduceMotion: ReduceMotion.System,
-  });
+  const closingRef = useRef(false);
+  const progress = useSharedValue(reducedMotion ? 1 : 0);
+  const dragY = useSharedValue(0);
 
   const isPersonal = mode === "personal";
   const title = customTitle ?? (isPersonal ? "Personal Mode" : "Couple Mode");
@@ -48,53 +63,90 @@ const ModeSwitchedSheet = ({
       ? "You’re viewing your personal space."
       : "You’re viewing your shared space.");
 
+  useEffect(() => {
+    if (reducedMotion) {
+      progress.value = 1;
+      return;
+    }
+    progress.value = withTiming(1, {
+      duration: motion.duration.sheetEnter,
+      easing: motion.easing.enter,
+    });
+  }, [progress, reducedMotion]);
+
+  const finishClose = useCallback(() => {
+    onClose();
+  }, [onClose]);
+
   const handleClose = useCallback(() => {
-    sheetRef.current?.close();
-  }, []);
+    if (closingRef.current) return;
+    closingRef.current = true;
 
-  const renderBackdrop = useCallback(
-    (props: BottomSheetBackdropProps) => (
-      <BottomSheetBackdrop
-        {...props}
-        disappearsOnIndex={-1}
-        appearsOnIndex={0}
-        opacity={0.38}
-        pressBehavior="close"
-        style={[props.style, styles.backdrop]}
-      />
-    ),
-    [],
-  );
+    if (reducedMotion) {
+      finishClose();
+      return;
+    }
 
-  const renderHandle = useCallback(
-    () => (
-      <View style={styles.header}>
-        <View style={styles.handlePill} />
+    progress.value = withTiming(
+      0,
+      {
+        duration: motion.duration.sheetExit,
+        easing: motion.easing.exit,
+      },
+      (finished) => {
+        if (finished) {
+          scheduleOnRN(finishClose);
+        }
+      },
+    );
+  }, [finishClose, progress, reducedMotion]);
 
-        <View style={styles.headerRow}>
-          <Text style={styles.headerTitle}>{title}</Text>
+  const panGesture = usePanGesture({
+    maxPointers: 1,
+    activeOffsetY: 8,
+    failOffsetY: -10,
+    onUpdate: (event) => {
+      dragY.value = Math.max(0, event.translationY);
+    },
+    onDeactivate: (event) => {
+      if (
+        !event.canceled &&
+        (event.translationY > DISMISS_DRAG_THRESHOLD ||
+          event.velocityY > DISMISS_VELOCITY_THRESHOLD)
+      ) {
+        scheduleOnRN(handleClose);
+        return;
+      }
 
-          <SheetTouchable
-            style={styles.closeButton}
-            onPress={handleClose}
-            activeOpacity={0.75}
-            accessibilityRole="button"
-            accessibilityLabel="Close mode switched confirmation"
-          >
-            <Svg width={14} height={14} viewBox="0 0 14 14">
-              <Path
-                d="M1.5 1.5 L12.5 12.5 M12.5 1.5 L1.5 12.5"
-                stroke={colors["ink"]}
-                strokeWidth={2}
-                strokeLinecap="round"
-              />
-            </Svg>
-          </SheetTouchable>
-        </View>
-      </View>
-    ),
-    [handleClose, title],
-  );
+      dragY.value = withTiming(0, {
+        duration: motion.duration.sheetExit,
+        easing: motion.easing.enter,
+      });
+    },
+  });
+
+  const backdropAnimatedStyle = useAnimatedStyle(() => {
+    const dragFade = interpolate(
+      dragY.value,
+      [0, 220],
+      [1, 0],
+      Extrapolation.CLAMP,
+    );
+    return {
+      opacity: progress.value * 0.38 * dragFade,
+    };
+  });
+
+  const sheetAnimatedStyle = useAnimatedStyle(() => {
+    const enterY = interpolate(
+      progress.value,
+      [0, 1],
+      [SHEET_HIDDEN_OFFSET, 0],
+    );
+    return {
+      transform: [{ translateY: enterY + dragY.value }],
+    };
+  });
 
   return (
     <Modal
@@ -105,53 +157,110 @@ const ModeSwitchedSheet = ({
       onRequestClose={handleClose}
     >
       <GestureHandlerRootView style={styles.modalRoot}>
-        <BottomSheet
-          ref={sheetRef}
-          index={0}
-          enableDynamicSizing
-          enablePanDownToClose
-          animateOnMount={!reducedMotion}
-          animationConfigs={animationConfigs}
-          backdropComponent={renderBackdrop}
-          handleComponent={renderHandle}
-          backgroundStyle={styles.sheetBackground}
-          onClose={onClose}
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={handleClose}
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss confirmation sheet"
         >
-          <BottomSheetView
+          <Animated.View
             style={[
-              styles.body,
-              { paddingBottom: Math.max(insets.bottom, 20) + 12 },
+              StyleSheet.absoluteFill,
+              styles.backdrop,
+              backdropAnimatedStyle,
             ]}
-          >
-            <View style={styles.noticeCard}>
-              <View style={styles.noticeBadge}>
-                <Svg width={18} height={14} viewBox="0 0 18 14">
-                  <Path
-                    d="M2 7.5 L6.8 12 L16 2"
-                    fill="none"
-                    stroke={colors["ink"]}
-                    strokeWidth={2}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </Svg>
-              </View>
+          />
+        </Pressable>
 
-              <Text style={styles.noticeText}>{notice}</Text>
+        <GestureDetector gesture={panGesture}>
+          <Animated.View
+            style={[styles.sheetBackground, sheetAnimatedStyle]}
+          >
+            <View style={styles.header}>
+              <View style={styles.handlePill} />
+
+              <View style={styles.headerRow}>
+                <Text style={styles.headerTitle}>{title}</Text>
+
+                <TouchableOpacity
+                  style={styles.closeButton}
+                  onPress={handleClose}
+                  activeOpacity={0.75}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close mode switched confirmation"
+                >
+                  <Svg width={14} height={14} viewBox="0 0 14 14">
+                    <Path
+                      d="M1.5 1.5 L12.5 12.5 M12.5 1.5 L1.5 12.5"
+                      stroke={colors["ink"]}
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                    />
+                  </Svg>
+                </TouchableOpacity>
+              </View>
             </View>
 
-            <PressableScale
-              scaleTo={0.97}
-              haptic
-              style={styles.primaryButton}
-              onPress={handleClose}
-              accessibilityRole="button"
-              accessibilityLabel={buttonLabel}
+            <View
+              style={[
+                styles.body,
+                { paddingBottom: Math.max(insets.bottom, 20) + 12 },
+              ]}
             >
-              <Text style={styles.primaryLabel}>{buttonLabel}</Text>
-            </PressableScale>
-          </BottomSheetView>
-        </BottomSheet>
+              <View style={styles.noticeCard}>
+                <View style={styles.noticeBadge}>
+                  <Svg width={18} height={14} viewBox="0 0 18 14">
+                    <Path
+                      d="M2 7.5 L6.8 12 L16 2"
+                      fill="none"
+                      stroke={colors["ink"]}
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </Svg>
+                </View>
+
+                <Text style={styles.noticeText}>{notice}</Text>
+              </View>
+
+              <PressableScale
+                scaleTo={0.97}
+                haptic
+                style={[
+                  styles.primaryButton,
+                  buttonTone === "pink" && styles.primaryButtonPink,
+                ]}
+                onPress={handleClose}
+                accessibilityRole="button"
+                accessibilityLabel={buttonLabel}
+              >
+                {buttonTone === "pink" && (
+                  <View style={styles.pinkButtonBadge} pointerEvents="none">
+                    <Svg width={16} height={12} viewBox="0 0 18 13">
+                      <Path
+                        d="M1.5 6.5 L6.5 11.5 L16.5 1.5"
+                        fill="none"
+                        stroke={colors["ink"]}
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </Svg>
+                  </View>
+                )}
+                <Text
+                  style={[
+                    styles.primaryLabel,
+                    buttonTone === "pink" && styles.primaryLabelPink,
+                  ]}
+                >
+                  {buttonLabel}
+                </Text>
+              </PressableScale>
+            </View>
+          </Animated.View>
+        </GestureDetector>
       </GestureHandlerRootView>
     </Modal>
   );
@@ -162,6 +271,7 @@ export default ModeSwitchedSheet;
 const styles = StyleSheet.create({
   modalRoot: {
     flex: 1,
+    justifyContent: "flex-end",
   },
   backdrop: {
     backgroundColor: colors["ink"],
@@ -239,6 +349,19 @@ const styles = StyleSheet.create({
     height: 56,
     borderRadius: 28,
     backgroundColor: colors["ink"],
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+  },
+  primaryButtonPink: {
+    backgroundColor: colors["pink"],
+  },
+  pinkButtonBadge: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors["cream"],
     alignItems: "center",
     justifyContent: "center",
   },
@@ -246,5 +369,8 @@ const styles = StyleSheet.create({
     fontFamily: "DMBold",
     fontSize: 15,
     color: colors["cream"],
+  },
+  primaryLabelPink: {
+    color: colors["ink"],
   },
 });

@@ -12,6 +12,7 @@ import {
   createBottomTabNavigator,
 } from "@react-navigation/bottom-tabs";
 import type { VisibilityOptionValue } from "@src/components/shared/VisibilityPickerSheet";
+import type { DiaryMoodValue } from "@src/components/custom/DiaryMoodGlyph";
 import { UserMode } from "@src/interfaces/stateInterface";
 
 export type AuthStackParamList = {
@@ -36,6 +37,26 @@ export type AuthStackParamList = {
 
 export type PlannerTabKey = "overview" | "agenda" | "calendar" | "routines";
 
+export type DiarySpaceTab = "personal" | "shared";
+
+export type DiaryEntryDetailParam = {
+  id: string;
+  dateLabel: string;
+  shortDate: string;
+  title: string;
+  author: string;
+  mood: DiaryMoodValue | null;
+  story: string;
+  visibility: VisibilityOptionValue;
+  isOwnEntry: boolean;
+  photoUri?: string | null;
+};
+
+export type DiaryFeedbackParam = {
+  kind: "created" | "updated" | "deleted";
+  visibility: VisibilityOptionValue;
+};
+
 export type MainAppStackParamList = {
   Home: undefined;
   Plans:
@@ -58,6 +79,31 @@ export type MainAppStackParamList = {
 
 export type AppStackParamList = {
   MainApp: NavigatorScreenParams<MainAppStackParamList> | undefined;
+  HeartDiary:
+    | {
+        tab?: DiarySpaceTab;
+        feedback?: DiaryFeedbackParam;
+      }
+    | undefined;
+  AddDiaryEntry: undefined;
+  DiaryEntryDetail: {
+    entry: DiaryEntryDetailParam;
+  };
+  EditDiaryEntry: {
+    entry: DiaryEntryDetailParam;
+  };
+  DiaryEntryPhoto: {
+    title: string;
+    shortDate: string;
+    author: string;
+    visibility: VisibilityOptionValue;
+    photoUri?: string | null;
+  };
+  DiaryHistory:
+    | {
+        tab?: DiarySpaceTab;
+      }
+    | undefined;
   AddPlan:
     | {
         defaultVisibility?: VisibilityOptionValue;
@@ -147,6 +193,27 @@ export type PauseRoutineRouteProp = RouteProp<
 export type MeRouteProp = RouteProp<MainAppStackParamList, "Me">;
 export type UsRouteProp = RouteProp<MainAppStackParamList, "Us">;
 export type PlansRouteProp = RouteProp<MainAppStackParamList, "Plans">;
+export type HeartDiaryRouteProp = RouteProp<AppStackParamList, "HeartDiary">;
+export type HeartDiaryNavigationProp = NativeStackNavigationProp<
+  AppStackParamList,
+  "HeartDiary"
+>;
+export type DiaryEntryDetailRouteProp = RouteProp<
+  AppStackParamList,
+  "DiaryEntryDetail"
+>;
+export type EditDiaryEntryRouteProp = RouteProp<
+  AppStackParamList,
+  "EditDiaryEntry"
+>;
+export type DiaryEntryPhotoRouteProp = RouteProp<
+  AppStackParamList,
+  "DiaryEntryPhoto"
+>;
+export type DiaryHistoryRouteProp = RouteProp<
+  AppStackParamList,
+  "DiaryHistory"
+>;
 export type ConfirmPartnerRouteProp = RouteProp<
   AppStackParamList,
   "ConfirmPartner"
