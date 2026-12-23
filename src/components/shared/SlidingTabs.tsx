@@ -21,6 +21,8 @@ type Props<T extends string> = {
   tabs: readonly SlidingTabItem<T>[];
   activeTab: T;
   onChange: (key: T) => void;
+  indicatorColor?: string;
+  size?: "compact" | "regular";
 };
 
 const TAB_BAR_PADDING = 4;
@@ -29,6 +31,8 @@ const SlidingTabs = <T extends string>({
   tabs,
   activeTab,
   onChange,
+  indicatorColor = colors["yellow"],
+  size = "compact",
 }: Props<T>) => {
   const [tabWidth, setTabWidth] = useState(0);
 
@@ -37,6 +41,8 @@ const SlidingTabs = <T extends string>({
   const indicatorStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: indicatorX.value }],
   }));
+
+  const isRegular = size === "regular";
 
   const handleLayout = (e: LayoutChangeEvent) => {
     const innerWidth = e.nativeEvent.layout.width - TAB_BAR_PADDING * 2;
@@ -66,11 +72,19 @@ const SlidingTabs = <T extends string>({
   }, [activeTab, tabs, tabWidth, reducedMotion, indicatorX]);
 
   return (
-    <View style={styles.tabBar} onLayout={handleLayout}>
+    <View
+      style={[styles.tabBar, isRegular && styles.tabBarRegular]}
+      onLayout={handleLayout}
+    >
       {tabWidth > 0 && (
         <Animated.View
           pointerEvents="none"
-          style={[styles.tabIndicator, { width: tabWidth }, indicatorStyle]}
+          style={[
+            styles.tabIndicator,
+            isRegular && styles.tabIndicatorRegular,
+            { width: tabWidth, backgroundColor: indicatorColor },
+            indicatorStyle,
+          ]}
         />
       )}
 
@@ -83,10 +97,15 @@ const SlidingTabs = <T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
             onPress={() => handleSelect(key)}
-            style={styles.tabButton}
+            style={[styles.tabButton, isRegular && styles.tabButtonRegular]}
           >
-            {TabIcon && <TabIcon size={15} color={colors["ink"]} />}
-            <Text numberOfLines={1} style={styles.tabLabel}>
+            {TabIcon && (
+              <TabIcon size={isRegular ? 20 : 15} color={colors["ink"]} />
+            )}
+            <Text
+              numberOfLines={1}
+              style={[styles.tabLabel, isRegular && styles.tabLabelRegular]}
+            >
               {label}
             </Text>
           </Pressable>
@@ -108,6 +127,9 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     backgroundColor: colors["lavender"],
   },
+  tabBarRegular: {
+    borderRadius: 20,
+  },
   tabIndicator: {
     position: "absolute",
     top: TAB_BAR_PADDING,
@@ -115,6 +137,9 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 14,
     backgroundColor: colors["yellow"],
+  },
+  tabIndicatorRegular: {
+    borderRadius: 16,
   },
   tabButton: {
     flex: 1,
@@ -124,9 +149,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 4,
   },
+  tabButtonRegular: {
+    gap: 8,
+  },
   tabLabel: {
     fontFamily: "DMBold",
     fontSize: 11,
     color: colors["ink"],
+  },
+  tabLabelRegular: {
+    fontSize: 14,
   },
 });

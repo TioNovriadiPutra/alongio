@@ -1,8 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
-  RefreshControl,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -18,7 +16,11 @@ import {
   Calendar,
   Clock,
 } from "iconsax-react-nativejs";
-import { PressableScale, ScreenHeader } from "@src/components/shared";
+import {
+  PressableScale,
+  PullToRefreshScrollView,
+  ScreenHeader,
+} from "@src/components/shared";
 import { PlannerErrorState, PlannerSkeleton } from "@src/components/custom";
 import { useCoupleSpace } from "@src/controllers/coupleController";
 import useRoutineController, {
@@ -153,21 +155,16 @@ const RoutineHistory = () => {
 
   return (
     <View style={styles.screen}>
-      <ScrollView
+      <PullToRefreshScrollView
         style={styles.scroll}
         contentContainerStyle={[
           styles.content,
           { paddingTop: Math.max(insets.top, 44) },
         ]}
         showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefetching}
-            onRefresh={handleRefresh}
-            tintColor={colors["ink"]}
-            colors={[colors["ink"]]}
-          />
-        }
+        refreshing={isRefetching}
+        onRefresh={handleRefresh}
+        progressViewOffset={Math.max(insets.top, 44)}
       >
         <ScreenHeader title="Routine history" style={styles.header} />
 
@@ -348,7 +345,7 @@ const RoutineHistory = () => {
             </Text>
           </View>
         )}
-      </ScrollView>
+      </PullToRefreshScrollView>
     </View>
   );
 };

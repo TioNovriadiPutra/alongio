@@ -1,19 +1,29 @@
 import { useEffect } from "react";
 import { useNavigation } from "@react-navigation/native";
 import * as Notifications from "expo-notifications";
-import { AppNavigationProp, AppStack, AppTab } from "@src/utils/navigation";
+import {
+  AppNavigationProp,
+  AppStack,
+  AppTab,
+} from "@src/utils/navigation";
 import {
   AboutAlongio,
   AccountPassword,
   AccountSettings,
+  AddDiaryEntry,
   AddPlan,
   AddRoutine,
   ConfirmPartner,
+  DiaryEntryDetail,
+  DiaryEntryPhoto,
+  DiaryHistory,
+  EditDiaryEntry,
   EditPlan,
   EditProfile,
   EditRoutine,
   EnterPartnerCode,
   ExperienceMode,
+  HeartDiary,
   Home,
   InvitePartner,
   Me,
@@ -170,6 +180,12 @@ const AppRoute = () => {
       }}
     >
       <AppStack.Screen name="MainApp" component={MainAppRoute} />
+      <AppStack.Screen name="HeartDiary" component={HeartDiary} />
+      <AppStack.Screen name="AddDiaryEntry" component={AddDiaryEntry} />
+      <AppStack.Screen name="DiaryEntryDetail" component={DiaryEntryDetail} />
+      <AppStack.Screen name="EditDiaryEntry" component={EditDiaryEntry} />
+      <AppStack.Screen name="DiaryEntryPhoto" component={DiaryEntryPhoto} />
+      <AppStack.Screen name="DiaryHistory" component={DiaryHistory} />
       <AppStack.Screen name="AddPlan" component={AddPlan} />
       <AppStack.Screen name="PlanDetail" component={PlanDetail} />
       <AppStack.Screen name="EditPlan" component={EditPlan} />

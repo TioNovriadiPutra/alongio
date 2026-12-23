@@ -84,7 +84,11 @@ const Us = () => {
     nav.navigate("SharedPlans");
   }, [nav]);
 
-  // shortcut: shows info toast until Heart Diary and Little Kitchen screens are implemented
+  const handleOpenSharedDiary = useCallback(() => {
+    nav.navigate("HeartDiary", { tab: "shared" });
+  }, [nav]);
+
+  // shortcut: shows info toast until Little Kitchen is implemented
   const handleComingSoon = useCallback(
     (feature: string) => {
       showToast("info", `${feature} is coming soon.`);
@@ -267,7 +271,7 @@ const Us = () => {
                   haptic
                   containerStyle={styles.miniCardWrap}
                   style={[styles.miniCard, { backgroundColor: colors["pink"] }]}
-                  onPress={() => handleComingSoon("Heart Diary")}
+                  onPress={handleOpenSharedDiary}
                   accessibilityRole="button"
                   accessibilityLabel="Heart Diary, Shared memories"
                 >
