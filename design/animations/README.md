@@ -38,7 +38,6 @@ These are historical source records and filename mappings, all marked **blocked,
 | `task-success.json` | 11.3 KB | [Success · Rafly Nurfallah](https://lottiefiles.com/free-animation/success-animation-tkSmff4Qcn) |
 | `celebration-confetti.json` | 63.1 KB | [Party Pastel Confetti · Kawaiicolors](https://lottiefiles.com/free-animation/party-pastel-confetti-FPl4hTEDBO) |
 | `save-success.json` | 3.8 KB | [Heart burst animation · Nick Hart](https://lottiefiles.com/free-animation/heart-burst-animation-elVuZR5fvz) |
-| `kitchen-loading.json` | 15.6 KB | [Boiling Pot · Joshua Trimmer](https://lottiefiles.com/free-animation/boiling-pot-tLTsKQiX1e) |
 
 ## Validation after download
 

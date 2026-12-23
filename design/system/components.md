@@ -88,20 +88,18 @@ Enter a single-line value. Label, field boundary, value or placeholder, optional
 
 ## Multiline Input
 
-Compose diary or Kitchen Magic text. Label, wrapping text body and field boundary.
+Compose diary, Daily Spark answer, or Spark Magic prompt text. Label, wrapping text body and field boundary.
 
 | Approved variant or content | State/condition | Baseline size | Source | Radius / spacing evidence |
 | --- | --- | --- | --- | --- |
 | Diary | Filled | 350 × 140 | FC-11181 | r 16.0 / 8.0 |
-| Kitchen | Empty | 350 × 88 | FC-20088 | r 16.0 / 4.0 |
-| Kitchen | Focused | 350 × 88 | FC-20090 | r 16.0 / 4.0 |
-| Kitchen | Filled | 350 × 88 | FC-20092 | r 16.0 / 4.0 |
+| Spark Magic | Filled | 350 × 172 | FC-73596 | r 22.0 / 15.0 |
 
 **Approved colors.** `cream`, `ink`. **Typography.** typography.button.md, typography.body.md, typography.metadata.
 
 **Spacing and shape.** Use the specimen’s inspected values above. Use `layout.component-gap`, `layout.card-padding` or `layout.sheet-inset` where the corresponding anatomy applies.
 
-**Adaptation and accessibility.** Diary editor is 140 px at baseline, Kitchen request is 88 px. Support multiline wrapping, caret visibility and input focus scrolling.
+**Adaptation and accessibility.** Diary editor is 140 px at baseline, Spark Magic prompt box is 172 px. Support multiline wrapping, caret visibility and input focus scrolling.
 
 **Suggested props.** `label, value, placeholder, minLines, error, onChangeText, onBlur`.
 
@@ -109,11 +107,11 @@ Compose diary or Kitchen Magic text. Label, wrapping text body and field boundar
 
 ## Search Input
 
-Find a recipe by query. Field boundary, leading search icon, query text.
+Search archive or filter entries by query. Field boundary, leading search icon, query text.
 
 | Approved variant or content | State/condition | Baseline size | Source | Radius / spacing evidence |
 | --- | --- | --- | --- | --- |
-| Recipe search | Default | 350 × 60 | FC-13938 | r 16.0 / 12.0 |
+| Search | Default | 350 × 60 | FC-73881 | r 16.0 / 12.0 |
 
 **Approved colors.** `cream`, `ink`, `muted`. **Typography.** typography.button.md, typography.body.md, typography.metadata.
 
@@ -123,7 +121,7 @@ Find a recipe by query. Field boundary, leading search icon, query text.
 
 **Suggested props.** `value, placeholder, onChangeText, onSubmit, accessibilityLabel`.
 
-**Usage example.** Recipe search · Default follows the approved specimen at FC-13938. Board 09 contains the editable reference.
+**Usage example.** Search · Default follows the approved specimen in `05 — Little Sparks`.
 
 ## Checkbox
 
@@ -192,7 +190,7 @@ Open a bounded choice. Value, purpose label or icon, direction affordance.
 | Approved variant or content | State/condition | Baseline size | Source | Radius / spacing evidence |
 | --- | --- | --- | --- | --- |
 | Date | Default | 350 × 60 | FC-13923 | r 16.0 / 12.0 |
-| Meal type | Default | 350 × 60 | FC-13928 | r 16.0 / 12.0 |
+| Spark category | Default | 350 × 40 | FC-73164 | r 999 / 8.0 |
 | Access | Default | 350 × 60 | FC-13933 | r 16.0 / 12.0 |
 
 **Approved colors.** `cream`, `ink`. **Typography.** typography.button.md, typography.body.md, typography.metadata.
@@ -234,7 +232,7 @@ Group content or open a feature. Rounded surface, content slot, optional artwork
 | --- | --- | --- | --- | --- |
 | Home | Planner launcher | 354 × 116 | FC-53 | r inherited / by anatomy |
 | Home | Diary launcher | 173 × 149 | FC-71 | r inherited / by anatomy |
-| Home | Kitchen launcher | 173 × 149 | FC-84 | r inherited / by anatomy |
+| Home | Sparks launcher | 173 × 149 | FC-84 | r inherited / by anatomy |
 | Profile | Identity | 350 × 180 | FC-29231 | r 24.0 / 0.0 |
 
 **Approved colors.** `cream`, the approved module accent, `ink`. **Typography.** typography.button.md, typography.body.md, typography.metadata.
@@ -313,7 +311,7 @@ Switch root destinations. Ink dock, equal tabs, vector icons, labels and selecte
 | Us active | Default | 370 × 68 | FC-37242 | r inherited / 0.0 |
 | Me active | Default | 370 × 68 | FC-37523 | r inherited / 0.0 |
 | Diary destination | Shared dock | 370 × 68 | FC-34850 | r inherited / 0.5 |
-| Kitchen destination | Shared dock | 370 × 68 | FC-35516 | r inherited / 0.5 |
+| Sparks destination | Shared dock | 370 × 68 | FC-72081 | r inherited / 0.5 |
 
 **Approved colors.** `ink`, `yellow`, `cream`. **Typography.** typography.button.md, typography.body.md, typography.metadata.
 
@@ -332,7 +330,7 @@ Orient the current route. Back or leading icon, screen title, optional action.
 | Approved variant or content | State/condition | Baseline size | Source | Radius / spacing evidence |
 | --- | --- | --- | --- | --- |
 | Little Updates | Default | 350 × 48 | FC-31905 | r 16.0 / 16.0 |
-| Kitchen | Default | 350 × 48 | FC-20199 | r 16.0 / 16.0 |
+| Sparks | Default | 350 × 48 | FC-72081 | r 16.0 / 16.0 |
 
 **Approved colors.** `cream`, `ink`. **Typography.** typography.heading.lg, typography.body.md.
 
@@ -391,8 +389,8 @@ Switch ownership or scope. Container, segment buttons and selected surface.
 | --- | --- | --- | --- | --- |
 | Diary | Personal | 350 × 56 | FC-7716 | r 20.0 / 4.0 |
 | Diary | Shared | 350 × 56 | FC-7725 | r 20.0 / 4.0 |
-| Kitchen | Personal | 350 × 56 | FC-13805 | r 20.0 / 4.0 |
-| Kitchen | Shared | 350 × 56 | FC-13814 | r 20.0 / 4.0 |
+| Sparks | Personal | 350 × 52 | FC-72081 | r 24.0 / 4.0 |
+| Sparks | Shared | 350 × 52 | FC-72176 | r 24.0 / 4.0 |
 
 **Approved colors.** `pink`, `green`, `ink`. **Typography.** typography.button.md, typography.body.md, typography.metadata.
 
@@ -450,7 +448,7 @@ Communicate pending work. Activity indicator, loading action or skeleton card.
 | --- | --- | --- | --- | --- |
 | Button | Loading | 350 × 56 | FC-271 | r 28.0 / 8.0 |
 | Notification | Skeleton | 350 × 92 | FC-38287 | r 16.0 / 12.0 |
-| Kitchen | Loading | 350 × 60 | FC-35622 | r 16.0 / 12.0 |
+| Sparks | Loading | 350 × 60 | FC-74058 | r 16.0 / 12.0 |
 
 **Approved colors.** `lavender`, `ink`, `cream`, `indigo`. **Typography.** typography.button.md, typography.body.md, typography.metadata.
 
@@ -488,7 +486,7 @@ Explain a problem and expose recovery. Tone, icon, message and optional retry.
 | Approved variant or content | State/condition | Baseline size | Source | Radius / spacing evidence |
 | --- | --- | --- | --- | --- |
 | Diary | Error | 350 × 60 | FC-34901 | r 16.0 / 12.0 |
-| Kitchen | Error | 350 × 60 | FC-35627 | r 16.0 / 12.0 |
+| Sparks | Error | 350 × 60 | FC-74112 | r 16.0 / 12.0 |
 | Little Updates | Retry state art and copy | 350 × 256 | FC-32842 | r 16.0 / 16.0 |
 
 **Approved colors.** `pink`, `ink`. **Typography.** typography.heading.lg, typography.body.md.
@@ -508,7 +506,7 @@ Confirm progress or an action. Status surface, short copy and optional continuat
 | Approved variant or content | State/condition | Baseline size | Source | Radius / spacing evidence |
 | --- | --- | --- | --- | --- |
 | Diary | Success | 350 × 60 | FC-34906 | r 16.0 / 12.0 |
-| Kitchen | Success | 350 × 60 | FC-35632 | r 16.0 / 12.0 |
+| Sparks | Success | 350 × 60 | FC-74206 | r 16.0 / 12.0 |
 | Profile | Success | 350 × 64 | FC-25394 | r 16.0 / 12.0 |
 
 **Approved colors.** `green`, `ink`. **Typography.** typography.heading.lg, typography.body.md.
@@ -607,46 +605,40 @@ Choose a diary mood. Illustrated glyph, visible state and label.
 
 **Usage example.** Soft · Unselected follows the approved specimen at FC-7858. Board 13 contains the editable reference.
 
-## Recipe Card
+## Daily Spark Card
 
-Preview and open a recipe. Vector plate, title and recipe metadata.
-
-| Approved variant or content | State/condition | Baseline size | Source | Radius / spacing evidence |
-| --- | --- | --- | --- | --- |
-| Orzo | Default | 169 × 184 | FC-35537 | r 20.0 / 4.0 |
-| Toast | Default | 169 × 184 | FC-35555 | r 20.0 / 4.0 |
-| Peach | Default | 169 × 184 | FC-35568 | r 20.0 / 4.0 |
-
-**Approved colors.** `green`, `ink`, `yellow`. **Typography.** typography.button.md, typography.body.md, typography.metadata.
-
-**Spacing and shape.** Use the specimen’s inspected values above. Use `layout.component-gap`, `layout.card-padding` or `layout.sheet-inset` where the corresponding anatomy applies.
-
-**Adaptation and accessibility.** 169 × 184 baseline tile. Flex within the grid, preserve artwork proportions and allow natural title wrap.
-
-**Suggested props.** `title, illustration, time, metadata, saved, onPress`.
-
-**Usage example.** Orzo follows the approved specimen at FC-35537. Board 13 contains the editable reference.
-
-## Kitchen Magic Composer
-
-Capture a recipe request. Multiline prompt, attachment actions and optional prompt starters.
+Tactile stacked prompt card for Personal & Couple Modes with locked-reveal status, mascot artwork, and deck peek edges.
 
 | Approved variant or content | State/condition | Baseline size | Source | Radius / spacing evidence |
 | --- | --- | --- | --- | --- |
-| Composer | Empty | 350 × 268 | FC-20219 | r 16.0 / 12.0 |
-| Request | Filled | 350 × 88 | FC-20092 | r 16.0 / 4.0 |
-| Attachment | Preview | 108 × 104 | FC-20095 | r 12.0 / 0.0 |
-| Attachment | Retry | 169 × 48 | FC-20083 | r 16.0 / 8.0 |
+| Personal | Unanswered | 350 × 216 | FC-72081 | r 24.0 / 18.0 |
+| Couple | Partner Waiting | 350 × 252 | FC-72176 | r 24.0 / 18.0 |
+| Couple | Revealed | 350 × 126 | FC-72430 | r 22.0 / 16.0 |
 
-**Approved colors.** `green`, `ink`, `yellow`, `cream`. **Typography.** typography.button.md, typography.body.md, typography.metadata.
+**Approved colors.** `green`, `ink`, `yellow`, `indigo`, `cream`. **Typography.** typography.heading.md, typography.button.md, typography.body.sm.
 
-**Spacing and shape.** Use the specimen’s inspected values above. Use `layout.component-gap`, `layout.card-padding` or `layout.sheet-inset` where the corresponding anatomy applies.
+**Spacing and shape.** Matcha Green main card (`24px` radius) with subtle Butter Yellow and Soft Indigo stacked deck peek strips underneath.
 
-**Adaptation and accessibility.** Form scrolls with long text or attachments. Keep the final action reachable and preserve request and attachment identity across routes.
+**Adaptation and accessibility.** Flex width with content-driven question wrap and `≥ 48px` primary CTA and Decks button targets.
 
-**Suggested props.** `value, attachments, promptOptions, status, onChangeText, onAttach, onRemove, onSubmit`.
+**Suggested props.** `question, deckLabel, streakCount, partnerStatus, onAnswer, onOpenDecks`.
 
-**Usage example.** Composer · Empty follows the approved specimen at FC-20219. Board 13 contains the editable reference.
+## Spark Magic Composer
+
+Flexible Prompt-First + Optional Chips AI companion for Activity Ideas and Custom Spark Questions.
+
+| Approved variant or content | State/condition | Baseline size | Source | Radius / spacing evidence |
+| --- | --- | --- | --- | --- |
+| Intent switcher | Activity / Question | 350 × 50 | FC-73596 | r 22.0 / 4.0 |
+| Free-text prompt | Filled + Pace toggle | 350 × 172 | FC-73596 | r 22.0 / 16.0 |
+| Optional filter chips | Mix & Match | 350 × 84 | FC-73596 | r 999 / 8.0 |
+| Results card | 3 Ideas + Pick Together | 350 × 148 | FC-73670 | r 18.0 / 14.0 |
+
+**Approved colors.** `cream`, `ink`, `yellow`, `green`, `lavender`. **Typography.** typography.button.md, typography.body.md, typography.metadata.
+
+**Spacing and shape.** Users can submit free text alone, optional chips alone, or both combined. Keep CTA reachable above keyboard/safe area.
+
+**Suggested props.** `intent, prompt, useWeekPace, selectedChips, quotaRemaining, onChangePrompt, onToggleChip, onSubmit`.
 
 ## Notification Card
 
@@ -658,8 +650,8 @@ Open or manage an update. Category badge, copy column, timestamp and state rail.
 | Planner | Read | 350 × 92 | FC-38146 | r 16.0 / 4.0 |
 | Diary | Unread | 350 × 92 | FC-38197 | r 16.0 / 4.0 |
 | Diary | Read | 350 × 92 | FC-38209 | r 16.0 / 4.0 |
-| Kitchen | Unread | 350 × 92 | FC-38222 | r 16.0 / 4.0 |
-| Kitchen | Read | 350 × 92 | FC-38234 | r 16.0 / 4.0 |
+| Sparks | Unread | 350 × 92 | FC-38222 | r 16.0 / 4.0 |
+| Sparks | Read | 350 × 92 | FC-38234 | r 16.0 / 4.0 |
 | Couple | Unread | 350 × 92 | FC-38247 | r 16.0 / 4.0 |
 | Couple | Read | 350 × 92 | FC-38260 | r 16.0 / 4.0 |
 | Routine | Unread | 350 × 92 | FC-38159 | r 16.0 / 4.0 |

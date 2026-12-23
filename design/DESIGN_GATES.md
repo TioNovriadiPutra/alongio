@@ -6,8 +6,8 @@
 
 ## 1. Required Reading, Scope & Style Identity
 
-- **Targeted Reading (Token-Efficient):** Always read `design/TOKENS.md` and inspect relevant files in `design/references/`. Read **only the relevant sections** of `design/DESIGN.md` (brand/module visual identity) and `docs/mvp.md` (target module scope); read `docs/product.md` only when product context is needed.
-- **MVP Scope:** Strictly **Tiny Planner**, **Heart Diary**, and **Little Kitchen** (plus Home, Auth/Onboarding, Couple Space, Profile & Settings, Little Updates). Never design unrequested modules.
+- **Targeted Reading (Token-Efficient):** Always read `design/TOKENS.md` and inspect relevant files in `design/references/`. Read **only the relevant sections** of `design/DESIGN.md` (brand/module visual identity), `docs/mvp.md`, and the target module spec (`docs/tiny-planner.md`, `docs/heart-diary.md`, or `docs/little-sparks.md`); read `docs/product.md` only when product context is needed.
+- **MVP Scope:** Strictly **Tiny Planner**, **Heart Diary**, and **Little Sparks** (plus Home, Auth/Onboarding, Couple Space, Profile & Settings, Little Updates). *Little Kitchen* is deferred to Post-MVP. Never design unrequested modules.
 - **Source of Truth Priority:** (1) Latest explicit owner instructions → (2) Approved visual references & master design → (3) `design/DESIGN.md` → (4) `design/TOKENS.md` → (5) External skills (never override Alongio's brand identity or turn Alongio into generic SaaS).
 - **Tools & Theme:** Use FigCraft via `figcraft-cli` (or `--control` socket) only—**never use FigCraft MCP**. Strictly preserve Alongio's *Romantic Playful Geometric Abstract* identity while refining composition, spacing, and visual craft.
 
@@ -22,7 +22,7 @@
 5. Present preview for owner approval before moving to the next group or modifying code.
 
 ### Workspace & Protection Rules
-- **Groups:** `00 — Design System`, `01 — Authentication & Onboarding`, `Home`, `03 — Tiny Planner`, `04 — Heart Diary`, `05 — Little Kitchen`, `06 — Couple Space`, `07 — Profile & Settings`, `08 — Little Updates`.
+- **Groups:** `00 — Design System`, `01 — Authentication & Onboarding`, `Home`, `03 — Tiny Planner`, `04 — Heart Diary`, `05 — Little Sparks`, `06 — Couple Space`, `07 — Profile & Settings`, `08 — Little Updates`.
 - **Protection:** Never modify approved screens, master components, or tokens without explicit permission; never reposition existing frames or create duplicate design systems (observe the FigCraft lock rule in `AGENTS.md` §4).
 - **Zero Minor Drift:** Enforce `AGENTS.md` §3—sync even minor diffs (arrows, Top Toast vs inline banner, copy, spacing, radii, micro-controls) between `design/Alongio.figcraft` (+ re-exported `design/screens/` PNGs) and `src/**`.
 - **Layer Locking:** Report a layer as locked only after verifying native lock state. Do not create progress tracking documents.

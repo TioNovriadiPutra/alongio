@@ -8,12 +8,9 @@ All source assets below are native Alongio artwork. Exported vectors are provide
 | welcome-artwork | Illustration | FC-390 | Welcome | 350:336 | Fixed palette | [`welcome-artwork.svg`](assets/welcome-artwork.svg) |
 | planner-onboarding | Illustration | FC-433 | Planner onboarding | 350:322 | Fixed palette | [`planner-onboarding.svg`](assets/planner-onboarding.svg) |
 | diary-onboarding | Illustration | FC-479 | Diary onboarding | 350:322 | Fixed palette | [`diary-onboarding.svg`](assets/diary-onboarding.svg) |
-| kitchen-onboarding | Illustration | FC-512 | Kitchen onboarding | 350:322 | Fixed palette | [`kitchen-onboarding.svg`](assets/kitchen-onboarding.svg) |
+| sparks-onboarding | Illustration | FC-512 | Sparks onboarding | 350:322 | Fixed palette | [`sparks-onboarding.svg`](assets/sparks-onboarding.svg) |
 | couple-pair | Mascots | FC-24289 | Connected Couple Space | 152:132 | Fixed palette | [`couple-pair.svg`](assets/couple-pair.svg) |
 | diary-scrapbook | Illustration | FC-10777 | Heart Diary overview | 167:168 | Fixed palette | [`diary-scrapbook.svg`](assets/diary-scrapbook.svg) |
-| recipe-orzo | Illustration | FC-13869 | Little Kitchen recipe | 192:144 | Fixed palette | [`recipe-orzo.svg`](assets/recipe-orzo.svg) |
-| recipe-toast | Illustration | FC-13884 | Little Kitchen recipe | 192:144 | Fixed palette | [`recipe-toast.svg`](assets/recipe-toast.svg) |
-| recipe-peach | Illustration | FC-13894 | Little Kitchen recipe | 192:144 | Fixed palette | [`recipe-peach.svg`](assets/recipe-peach.svg) |
 | profile-avatar | Mascot | FC-25457 | Profile identity | 136:136 | Fixed palette | [`profile-avatar.svg`](assets/profile-avatar.svg) |
 | updates-envelope | Illustration | FC-31800 | Little Updates empty | 180:136 | Fixed palette | [`updates-envelope.svg`](assets/updates-envelope.svg) |
 | updates-alert | Illustration | FC-31809 | Little Updates error | 180:136 | Fixed palette | [`updates-alert.svg`](assets/updates-alert.svg) |
@@ -40,7 +37,7 @@ All source assets below are native Alongio artwork. Exported vectors are provide
 | icon-pair | Glyph | FC-10774 | Approved control icon | 20:17.81 | Tint with the relevant icon role | [`icon-pair.svg`](assets/icon-pair.svg) |
 | icon-edit | Glyph | FC-22196 | Approved control icon | 16:16 | Tint with the relevant icon role | [`icon-edit.svg`](assets/icon-edit.svg) |
 | icon-trash | Glyph | FC-11568 | Approved control icon | 14:18 | Tint with the relevant icon role | [`icon-trash.svg`](assets/icon-trash.svg) |
-| icon-bowl | Glyph | FC-14449 | Approved control icon | 18:16 | Tint with the relevant icon role | [`icon-bowl.svg`](assets/icon-bowl.svg) |
+| icon-spark | Glyph | FC-71528 | Approved control icon | 18:18 | Tint with the relevant icon role | [`icon-spark.svg`](assets/icon-spark.svg) |
 | icon-repeat | Glyph | FC-3856 | Approved control icon | 13.13:15 | Tint with the relevant icon role | [`icon-repeat.svg`](assets/icon-repeat.svg) |
 | icon-save | Glyph | FC-14350 | Approved control icon | 12:18 | Tint with the relevant icon role | [`icon-save.svg`](assets/icon-save.svg) |
 | icon-alert | Glyph | FC-11488 | Approved control icon | 20:18 | Tint with the relevant icon role | [`icon-alert.svg`](assets/icon-alert.svg) |

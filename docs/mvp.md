@@ -6,19 +6,19 @@ Create a playful personal and couple lifestyle companion that makes everyday lif
 
 ## Current Phase
 
-DESIGN_ONLY
+ACTIVE_MVP_1 (Design-First for New Modules)
 
-All MVP screens must be designed and approved before application implementation begins.
+**Tiny Planner**, **Heart Diary**, **Auth & Onboarding**, **Home**, **Couple Space**, and **Profile & Settings** are designed and implemented. **Little Sparks** (replacing *Little Kitchen* for MVP 1) must be fully designed and approved in FigCraft before application implementation begins.
 
 ## User Modes
 
 ### Personal Mode
 
-A private space where users can organize their daily activities, write personal diaries, and plan meals independently.
+A private space where users can organize their daily activities, write personal diaries, answer solo daily reflection sparks, and build a personal bucket list independently.
 
 ### Couple Mode
 
-A shared space where two connected users can plan activities, share selected memories, and organize meals together.
+A shared space where two connected users can plan activities, share selected memories, unlock daily couple sparks together, and plan shared date or bucket-list ideas.
 
 Personal content must remain private unless explicitly shared.
 
@@ -27,6 +27,8 @@ Personal content must remain private unless explicitly shared.
 ### 1. Tiny Planner
 
 A playful daily planning and task management module.
+
+> Full module specification: [`docs/tiny-planner.md`](tiny-planner.md)
 
 **Tagline:** Little plans, big days.
 
@@ -123,6 +125,8 @@ Do not introduce a separate gamification module outside Tiny Planner.
 
 A personal and shared journaling space for feelings, memories, and everyday stories.
 
+> Full module specification: [`docs/heart-diary.md`](heart-diary.md)
+
 **Tagline:** Dear little heart.
 
 **Primary color:** Romantic Pink (#E88C9F)
@@ -143,220 +147,45 @@ A personal and shared journaling space for feelings, memories, and everyday stor
 - Diary entry details and edit
 - Empty state
 
-### 3. Little Kitchen
+### 3. Little Sparks
 
-An AI-powered cooking companion that helps individuals and couples discover recipes, turn available ingredients into meal ideas, and plan everyday meals together.
+A daily connection ritual, personal/shared bucket list, and context-aware AI spark companion that bridges **Tiny Planner** and **Heart Diary**.
 
-**Tagline:** Made with love.
+> Full module specification: [`docs/little-sparks.md`](little-sparks.md)
 
-**Primary color:** Matcha Green (#A1C5A1)
+**Tagline:** Little sparks, deeper bonds.
+
+**Primary color:** Matcha Green (`#A1C5A1`)
 
 #### Capabilities
 
-- Discover meal ideas and recipes.
-- Generate personalized recipe suggestions using natural language and images.
-- View recipe ingredients and cooking instructions.
-- Save favorite recipes.
-- Plan personal or shared meals.
-- Browse and manage upcoming meal plans.
-
-#### Recipe Discovery
-
-- Browse available recipe suggestions.
-- Search for recipes.
-- View recipe details.
-- Save recipes to a personal collection.
-- Add recipes to a meal plan.
-
-#### Kitchen Magic — Multimodal AI Recipe Assistant
-
-Kitchen Magic allows users to generate personalized recipe suggestions by describing or photographing available ingredients.
-
-The feature must reduce manual input and make discovering what to cook feel effortless.
-
-##### Supported Input Methods
-
-- Free-form natural language text.
-- Photos captured using the device camera.
-- Images selected from the device gallery.
-- Multiple image attachments.
-- Combined text and image inputs.
-
-Users can describe their needs naturally, including:
-
-- Available ingredients.
-- Cooking preferences.
-- Desired preparation time.
-- Serving sizes.
-- Dietary restrictions.
-- Available cooking equipment.
-- Desired meals or cuisines.
-
-Users can also photograph refrigerators, kitchen cabinets, food packages, or available ingredients.
-
-##### AI Recipe Generation
-
-The AI must interpret user-provided text and images to understand available ingredients and cooking preferences.
-
-The system must:
-
-- Understand unstructured natural language.
-- Identify likely ingredients from images.
-- Combine text and image context.
-- Generate relevant recipe suggestions.
-- Identify missing or optional ingredients.
-- Respect explicitly stated dietary restrictions and preferences.
-- Ask for clarification only when meaningful uncertainty exists.
-- Allow users to refine or regenerate suggestions.
-
-Ingredient recognition must not be presented as perfectly accurate.
-
-The system must not determine food freshness, food safety, or the absence of allergens solely from images.
-
-##### Input Experience
-
-Use a unified multimodal input composer.
-
-The composer must support:
-
-- Multiline natural language input.
-- Camera access.
-- Gallery access.
-- Image attachment previews.
-- Adding, removing, and replacing attachments.
-- Text-only requests.
-- Image-only requests.
-- Combined text and image requests.
-- Optional contextual prompt suggestions.
-
-Example requests:
-
-- "I have eggs, sliced beef, and soy sauce. What can I cook?"
-- "Make something easy for dinner for two."
-- "Suggest something using these ingredients that takes less than 30 minutes."
-
-Do not require users to:
-
-- Enter ingredients individually.
-- Select ingredients from a predefined database.
-- Maintain ingredient inventories.
-- Manually categorize ingredients.
-- Confirm every recognized ingredient before generating recipes.
-
-Kitchen Magic is a focused recipe generation experience, not a general-purpose AI chatbot.
-
-#### Recipe Details
-
-Each recipe should provide:
-
-- Recipe name.
-- Food illustration or representative visual.
-- Estimated preparation and cooking time.
-- Serving size.
-- Required ingredients and quantities.
-- Optional or missing ingredients where applicable.
-- Step-by-step cooking instructions.
-- Save recipe action.
-- Add to meal plan action.
-
-#### Saved Recipes
-
-- Save recipes to a personal collection.
-- Browse previously saved recipes.
-- View saved recipe details.
-- Remove saved recipes.
-- Add saved recipes to a meal plan.
-
-#### Meal Planning
-
-- Create personal or shared meal plans.
-- Select a planned meal date.
-- Select a meal type.
-- Add recipes to a meal plan.
-- View upcoming meals.
-- Edit or remove planned meals.
-
-Shared meal plans must be accessible to both connected partners.
-
-Personal meal plans must remain private unless explicitly shared.
-
-#### Couple Experience
-
-Little Kitchen must encourage enjoyable everyday experiences through food and cooking together.
-
-The experience should support:
-
-- Planning meals together.
-- Discovering recipes for two.
-- Generating meal ideas based on shared preferences.
-- Viewing shared upcoming meals.
-- Warm, couple-centric illustrations and microcopy.
-
-Personal Mode must remain fully usable without a connected partner.
+- Answer a context-aware **Daily Spark** prompt matched to recent moods, planner load, routines, and timing using a curated zero-cost prompt bank (Layer 1).
+- Unlock partner answers together in Couple Mode through a **Locked Reveal** mechanic (partner answer stays hidden until both respond).
+- Switch card vibes (`Cozy`, `Playful`, `Deep`, `Surprise Me`) and browse themed card decks.
+- Create, organize, and complete personal or shared bucket-list items in **Spark List**.
+- Send any Spark idea directly to **Tiny Planner** in one tap, and turn completed Sparks or Daily Spark answers into pre-filled **Heart Diary** drafts in one tap.
+- Generate tailored date, me-time, and custom prompt ideas using **Spark Magic**—a focused, text-only context-aware AI assistant (Layer 2) that respects strict Personal ↔ Couple privacy boundaries.
+- Browse past Daily Spark answers in **Spark Archive** and view a cached **AI Monthly Spark Wrapped** (Alongio Plus).
 
 #### Required Screens and States
 
-##### Kitchen Overview
-
-- Personal kitchen overview
-- Couple kitchen overview
-- Relevant empty and loading states
-
-##### Recipe Discovery
-
-- Recipe discovery
-- Search results
-- No-results state
-- Loading and error states
-
-##### Kitchen Magic
-
-- Empty multimodal input composer
-- Text input state
-- Camera permission state
-- Photo capture and preview
-- Gallery attachment state
-- Multiple image attachment state
-- Combined text and image input
-- Image attachment error
-- Recipe generation loading
-- Ingredient clarification when necessary
-- Generated recipe suggestions
-- No suitable recipe state
-- Generation failure and retry
-- Refine or regenerate request
-
-##### Recipe Details and Saved Recipes
-
-- Recipe details
-- Saved recipe collection
-- Saved and unsaved states
-- Empty saved recipe collection
-
-##### Meal Planning
-
-- Meal planner overview
-- Add recipe to meal plan
-- Date and meal type selection
-- Personal or shared visibility
-- Meal plan details
-- Edit meal plan
-- Remove meal plan confirmation
-- Relevant empty, loading, and error states
+- Sparks overview (Personal & Couple Mode) with Today's Daily Spark card, vibe chips, Spark Magic entry, and Spark List preview
+- Daily Spark answer composer, locked waiting state, and unlocked reveal state (with reactions, optional AI micro-reflection, and "Keep in Heart Diary")
+- Spark List (bucket list) with category filters, create/edit bottom sheet, and detail view with 1-tap Planner & Diary bridges
+- Spark Magic focused chip composer, loading, generated 3-idea suggestions, retry error, and quota/upgrade states
+- Card Decks selector and Spark Archive
+- Monthly Spark Wrapped story cards
+- Relevant empty, loading, error, partner-not-connected, and toast states
 
 Use reusable components, variants, bottom sheets, and dialogs where appropriate.
 
-Do not create unnecessary full-screen duplicates for minor interaction states.
-
 #### Design Direction
 
-Follow Little Kitchen's Playful Illustrated Cookbook identity within the shared Romantic Playful Geometric Abstract design system.
+Follow Little Sparks' joyful card-deck and shared wish-jar identity within the shared **Romantic Playful Geometric Abstract** design system.
 
-The experience must feel cozy, cheerful, creative, and comforting.
+The experience must feel warm, playful, curious, and emotionally resonant—never a generic AI chatbot or noisy dating app.
 
-Preserve the approved Alongio component construction and structural precision standards.
-
-Actual AI integration, API requests, image processing, and backend implementation are outside the current DESIGN_ONLY phase.
+All Little Sparks screens must be authored and approved in FigCraft before React Native or backend AI implementation begins.
 
 ## Supporting Features
 
@@ -367,42 +196,35 @@ Actual AI integration, API requests, image processing, and backend implementatio
 - Partner connection
 - Personal and couple mode switching
 - Home feature launcher
-- Notifications
-- Basic settings
+- Notifications (`Little Updates`)
+- Basic settings (including opt-in Spark personalization toggle)
+- Subscription readiness (**Alongio Plus** — *"One Plan for Two"* freemium architecture)
 
 ## Home Screen
 
 The home screen must function as a lightweight feature launcher.
 
-It must provide direct access to Tiny Planner, Heart Diary, and Little Kitchen.
+It must provide direct access to **Tiny Planner**, **Heart Diary**, and **Little Sparks**.
 
 Avoid displaying excessive charts, statistics, and productivity metrics.
 
 Follow the approved Romantic Playful Geometric Abstract visual identity.
 
-## Out of Scope
+## Out of Scope (Deferred / Post-MVP)
 
-- Financial management
-- Expense splitting
-- Household inventory
-- Kitchen inventory and pantry management
-- Master ingredient database and manual ingredient catalog management
-- Grocery shopping management
-- Food delivery and ordering
+- **Little Kitchen** (recipe discovery, multimodal fridge AI, and meal planning — deferred to Post-MVP)
+- Financial management and expense splitting
+- Household, kitchen, or pantry inventory management
+- Grocery shopping and food delivery ordering
 - Advanced nutrition and calorie tracking
-- General-purpose AI chatbot
-- Social networking
-- In-app messaging
-- Advanced gamification beyond Together Growth
-- Subscription and monetization
-- Additional lifestyle modules
+- General-purpose open-ended AI chatbot
+- Social networking and public feeds
+- Full real-time in-app chat messaging
+- Advanced gamification beyond Together Growth & Daily Spark streaks
+- Physical print-on-demand fulfillment (photobook printing deferred to Post-MVP)
 
 ## Design Requirements
 
-All screens must follow design/DESIGN.md and design/TOKENS.md.
+All new screens (including **Little Sparks**) must follow `design/DESIGN.md` and `design/TOKENS.md`.
 
-Create editable designs using FigCraft.
-
-Include relevant empty, loading, error, and completed states.
-
-Do not implement React Native features, backend services, or business logic during the design phase.
+Create editable designs using FigCraft (`design/Alongio.figcraft`) and export PNG previews for owner approval before implementing React Native features or backend AI endpoints.

@@ -55,11 +55,11 @@ One-pixel solid UI borders are the default. Illustration linework may use a heav
 | --- | --- | --- |
 | Safe-area screen | System-owned insets surround a content viewport. Keep the approved top rhythm as a logical starting point. | Welcome FC-595 |
 | Fixed bottom dock | Put dock outside long content scroll. Four equal interactive cells remain reachable. | Home FC-2 and Me FC-29199 |
-| Scrollable form | Let fields and helper copy size to content. Keep caret and validation reachable. | Login FC-808 and Kitchen Magic FC-15204 |
+| Scrollable form | Let fields and helper copy size to content. Keep caret and validation reachable. | Login FC-808 and Spark Magic FC-73596 |
 | Bottom-anchored CTA | Anchor the action region and scroll the explanatory body when space is short. | Little Updates FC-33005 |
 | Responsive hero | Keep proportion, adapt the surrounding panel and place decorative elements using constraints. | Welcome FC-595 |
 | Adaptive cards | Flex width with content wrapping. Keep chronological order, metadata and split targets. | Little Updates FC-31896 |
-| Keyboard-aware input | Reserve a tested runtime path for viewport resizing and focused-field scrolling. | Auth FC-1206 and Kitchen Magic FC-15204 fixtures |
+| Keyboard-aware input | Reserve a tested runtime path for viewport resizing and focused-field scrolling. | Auth FC-1206 and Spark Magic FC-73596 fixtures |
 | Viewport-constrained sheet | Constrain sheet height to the available viewport, scroll sheet content and fix close and actions. | Little Updates FC-32859 |
 | Responsive modal | Dim the full underlay, limit the foreground width and return focus to the caller on dismiss. | Couple Space FC-24911 |
 

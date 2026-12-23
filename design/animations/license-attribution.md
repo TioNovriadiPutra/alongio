@@ -12,6 +12,5 @@ Creator credit is optional and encouraged. If credits are added, make them visib
 | `task-success.json` | Success | Rafly Nurfallah | [LottieFiles listing](https://lottiefiles.com/free-animation/success-animation-tkSmff4Qcn) |
 | `celebration-confetti.json` | Party Pastel Confetti | Kawaiicolors | [LottieFiles listing](https://lottiefiles.com/free-animation/party-pastel-confetti-FPl4hTEDBO) |
 | `save-success.json` | Heart burst animation | Nick Hart | [LottieFiles listing](https://lottiefiles.com/free-animation/heart-burst-animation-elVuZR5fvz) |
-| `kitchen-loading.json` | Boiling Pot | Joshua Trimmer | [LottieFiles listing](https://lottiefiles.com/free-animation/boiling-pot-tLTsKQiX1e) |
 
 Keep the exact published license text with the distribution when an asset is bundled. The table supplies the information for optional creator credits.

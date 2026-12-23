@@ -9,7 +9,7 @@
 <p><strong>A playful personal &amp; couple lifestyle companion — designed &amp; engineered from first principles.</strong></p>
 
 <p>
-  Organize daily plans, preserve shared memories, and cook together inside a warm,<br />
+  Organize daily plans, preserve shared memories, and spark deeper bonds inside a warm,<br />
   <em>Romantic Playful Geometric Abstract</em> mobile experience built with React Native, Reanimated, and custom 60fps Lottie mascots.
 </p>
 
@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/Expo-SDK_58-29272B?style=for-the-badge&logo=expo&logoColor=F8F1E5" alt="Expo SDK 58" />
   <img src="https://img.shields.io/badge/TypeScript-6.0-29272B?style=for-the-badge&logo=typescript&logoColor=A6A3E3" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Reanimated-4.7-29272B?style=for-the-badge&logoColor=E88C9F" alt="Reanimated 4" />
-  <img src="https://img.shields.io/badge/Lottie-20_Custom_60fps-29272B?style=for-the-badge&logoColor=A1C5A1" alt="Custom Lottie Mascots" />
+  <img src="https://img.shields.io/badge/Lottie-24_Custom_60fps-29272B?style=for-the-badge&logoColor=A1C5A1" alt="Custom Lottie Mascots" />
   <img src="https://img.shields.io/badge/Firebase-Auth_%26_Firestore-29272B?style=for-the-badge&logo=firebase&logoColor=F3D36B" alt="Firebase" />
 </p>
 
@@ -53,8 +53,8 @@
       <br /><sub><strong>Heart Diary</strong></sub>
     </td>
     <td align="center" width="20%">
-      <img src="design/screens/05-little-kitchen/02-shared.png" alt="Little Kitchen" width="175" />
-      <br /><sub><strong>Little Kitchen</strong></sub>
+      <img src="design/screens/05-little-sparks/02-couple-sparks.png" alt="Little Sparks" width="175" />
+      <br /><sub><strong>Little Sparks</strong></sub>
     </td>
   </tr>
 </table>
@@ -67,9 +67,9 @@
 
 Most productivity apps feel like cold corporate spreadsheets. **Alongio** reimagines everyday personal and couple organization as a warm, character-driven companion—balancing thoughtful UX engineering with joyful visual craft.
 
-- **Two Seamless Modes**: Switch effortlessly between **Personal Mode** (private plans, private diary entries, solo meals) and **Couple Mode** (shared routines, collaborative memories, meal plans for two)—with privacy respected by default.
-- **Crafted End-to-End**: Every token, component, illustration, Lottie animation, toast state, and responsive breakpoint (`320px → 440px`) is authored in one cohesive system ([`design/Alongio.figcraft`](design/Alongio.figcraft) — **11 pages**, **412 reusable components**) before translating cleanly into React Native.
-- **Built for Tactile Delight**: Combines **UI-thread Reanimated 4 physics** with **20 custom 60fps one-shot Lottie cartoon assets**, all backed by `useReducedMotion()` accessibility fallbacks.
+- **Two Seamless Modes**: Switch effortlessly between **Personal Mode** (private plans, private diary entries, solo daily sparks &amp; bucket lists) and **Couple Mode** (shared routines, collaborative memories, locked-reveal daily sparks &amp; shared date wish jars)—with privacy respected by default.
+- **Crafted End-to-End**: Every token, component, illustration, Lottie animation, toast state, and responsive breakpoint (`320px → 440px`) is authored in one cohesive system ([`design/Alongio.figcraft`](design/Alongio.figcraft) — **11 pages**) before translating cleanly into React Native.
+- **Built for Tactile Delight**: Combines **UI-thread Reanimated 4 physics** with **24 custom 60fps Lottie cartoon assets**, all backed by `useReducedMotion()` accessibility fallbacks.
 
 ---
 
@@ -131,28 +131,28 @@ A warm editorial journaling space where entries remain private by default until 
 
 ---
 
-### 3. Little Kitchen — *Made with love.*
-> **Accent:** Matcha Green (`#A1C5A1`) · **Focus:** Illustrated cookbook, **Kitchen Magic** AI assistant, and meal planning
+### 3. Little Sparks — *Little sparks, deeper bonds.*
+> **Accent:** Matcha Green (`#A1C5A1`) · **Focus:** Daily connection ritual, shared wish jar, **Spark Magic** AI companion &amp; **Alongio Plus**
 
-Discover cozy recipes, describe or photograph ingredients in your fridge using **Kitchen Magic** (multimodal AI recipe generation), save favorites, and schedule meals together.
+Answer a zero-cost, context-aware **Daily Spark** prompt with **Locked Reveal** in Couple Mode (answers stay sealed until both reply), collect solo or shared bucket-list ideas in **Spark List** with *Pick Together* voting and 1-tap bridges into **Tiny Planner** &amp; **Heart Diary**, generate warm ideas or custom questions using **Spark Magic** (*Prompt-First + Optional Chips*), swipe **Card Decks** in *Live Draw Mode*, and revisit milestones in **Monthly Spark Wrapped**.
 
 <table>
   <tr>
     <td align="center" width="25%">
-      <img src="design/screens/05-little-kitchen/01-personal.png" alt="Personal Kitchen" width="200" />
-      <br /><sub>Personal Kitchen</sub>
+      <img src="design/screens/05-little-sparks/02-couple-sparks.png" alt="Couple Little Sparks" width="200" />
+      <br /><sub>Daily Spark Stacked Deck</sub>
     </td>
     <td align="center" width="25%">
-      <img src="design/screens/05-little-kitchen/02-shared.png" alt="Shared Kitchen" width="200" />
-      <br /><sub>Shared Kitchen for Two</sub>
+      <img src="design/screens/05-little-sparks/06-unlocked-reveal.png" alt="Unlocked Reveal" width="200" />
+      <br /><sub>Locked Reveal &amp; AI Reflection</sub>
     </td>
     <td align="center" width="25%">
-      <img src="design/screens/05-little-kitchen/05-discover.png" alt="Recipe Discovery" width="200" />
-      <br /><sub>Recipe Discovery</sub>
+      <img src="design/screens/05-little-sparks/07-spark-list.png" alt="Spark List Wish Jar" width="200" />
+      <br /><sub>Shared Wish Jar &amp; Pick Together</sub>
     </td>
     <td align="center" width="25%">
-      <img src="design/screens/05-little-kitchen/21-toast.png" alt="Recipe Detail" width="200" />
-      <br /><sub>Illustrated Recipe View</sub>
+      <img src="design/screens/05-little-sparks/11-spark-magic-composer.png" alt="Spark Magic Flexible Composer" width="200" />
+      <br /><sub>Flexible Spark Magic AI</sub>
     </td>
   </tr>
 </table>
@@ -203,7 +203,7 @@ Alongio's visual direction is **Romantic Playful Geometric Abstract**—soft Bau
 | `pink` | `#E88C9F` | Heart Diary accent, couple connection motifs, error surfaces |
 | `indigo` | `#A6A3E3` | Shared space hero, profile accents, decorative contrast |
 | `yellow` | `#F3D36B` | Tiny Planner accent, active tab pill, warning surfaces |
-| `green` | `#A1C5A1` | Little Kitchen accent, success states, Together Growth progress |
+| `green` | `#A1C5A1` | Little Sparks accent, success states, Together Growth progress |
 | `lavender` | `#DDD5F3` | Quiet interactive surfaces, secondary cards, informational toasts |
 | `muted` | `#70686A` | Supporting copy and subtle captions on cream |
 
@@ -238,8 +238,10 @@ Every user journey ships with consistent, accessible feedback—**Success**, **E
   <img src="design/screens/feedback/planner-toasts.png" alt="Tiny Planner Toasts" width="100%" />
 - **Heart Diary** (`Entry saved`, `Shared with partner`, `Entry removed · Undo`, `Photo upload failed · Retry`)
   <img src="design/screens/feedback/diary-toasts.png" alt="Heart Diary Toasts" width="100%" />
-- **Little Kitchen** (`Recipe saved`, `Added to meal plan`, `Removed from meal plan · Undo`, `Generation failed · Retry`)
-  <img src="design/screens/feedback/kitchen-toasts.png" alt="Little Kitchen Toasts" width="100%" />
+- **Little Sparks** (`Unlocked today's spark!`, `Spark saved`, `Added to Tiny Planner`, `Saved to Heart Diary`, `Couldn't generate ideas · Retry`)
+  <img src="design/screens/05-little-sparks/24-sparks-top-toasts.png" alt="Little Sparks Toasts" width="320" />
+- **Alongio Plus · One Plan for Two** (Global USD &amp; Indonesia IDR native App Store / Google Play billing handoff)
+  <table><tr><td align="center" width="33%"><img src="design/screens/07-profile-settings/41-alongio-plus-paywall.png" alt="Alongio Plus USD" width="200" /><br /><sub><strong>Global (USD)</strong></sub></td><td align="center" width="33%"><img src="design/screens/07-profile-settings/45-alongio-plus-paywall-idr.png" alt="Alongio Plus IDR" width="200" /><br /><sub><strong>Indonesia (IDR)</strong></sub></td><td align="center" width="33%"><img src="design/screens/07-profile-settings/44-alongio-plus-store-sheet.png" alt="Native Store Billing Sheet" width="200" /><br /><sub><strong>Native Store Checkout</strong></sub></td></tr></table>
 - **Couple Space** (`Invite code copied`, `You're connected!`, `Invitation canceled`, `Couldn't connect`)
   <img src="design/screens/feedback/couple-space-toasts.png" alt="Couple Space Toasts" width="100%" />
 - **Profile &amp; Settings** (`Profile updated`, `Password updated`, `Couple Mode active`, `Couldn't save · Retry`)
@@ -258,7 +260,7 @@ Every user journey ships with consistent, accessible feedback—**Success**, **E
 Alongio separates motion into **two clean layers** ([`design/MOTION.md`](design/MOTION.md)) so storytelling feels rich while core interactions stay razor-fast:
 
 1. **Functional UI Motion (React Native Reanimated 4)**: UI-thread worklets for button press (`90ms`), state changes (`180ms`), smooth sliding yellow tab pills (`mass: 1, stiffness: 260, damping: 30`), Gorhom bottom sheets (`240ms`), and keyboard-aware layouts.
-2. **2D Cartoon Storytelling (20 Custom Lottie Assets)**: Flat top-level vector layers (`0` precomp alpha mattes, 3D transforms, explicit keyframe end-values, `60 fps`, **one-shot with tap-to-replay**) engineered specifically for native `lottie-android` and `lottie-ios` under React Native Fabric, with automatic static fallbacks when Reduce Motion is enabled.
+2. **2D Cartoon Storytelling (24 Custom Lottie Assets)**: Flat top-level vector layers (`0` precomp alpha mattes, 3D transforms, explicit keyframe end-values, `60 fps`) engineered specifically for native `lottie-android` and `lottie-ios` under React Native Fabric, with automatic static fallbacks when Reduce Motion is enabled.
 
 <table>
   <tr>
@@ -273,18 +275,18 @@ Alongio separates motion into **two clean layers** ([`design/MOTION.md`](design/
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="design/animations/previews/home-personal-space-mascot-sheet.png" alt="Home Personal Space Mascot Lottie QA Sheet" width="100%" />
-      <br /><sub><code>home-personal-space-mascot.json</code> · 24.2 KB · Personal Mode Hero</sub>
+      <img src="design/animations/previews/auth-onboarding-sparks-sheet.png" alt="Onboarding Little Sparks Lottie QA Sheet" width="100%" />
+      <br /><sub><code>auth-onboarding-sparks.json</code> · 16.1 KB · Onboarding 3/3</sub>
     </td>
     <td align="center" width="50%">
-      <img src="design/animations/previews/planner-levelup-celebration-sheet.png" alt="Together Growth Level Up Celebration" width="100%" />
-      <br /><sub><code>planner-levelup-celebration.json</code> · 43.7 KB · Together Growth</sub>
+      <img src="design/animations/previews/sparks-reveal-celebration-sheet.png" alt="Daily Spark Reveal Celebration Lottie QA Sheet" width="100%" />
+      <br /><sub><code>sparks-reveal-celebration.json</code> · 24.8 KB · Locked Reveal</sub>
     </td>
   </tr>
 </table>
 
 <details>
-<summary><strong>🎞️ Full Lottie Asset Inventory (20 Native-Ready Files in <code>src/assets/animations/</code>)</strong></summary>
+<summary><strong>🎞️ Full Lottie Asset Inventory (24 Native-Ready MVP Files in <code>src/assets/animations/</code>)</strong></summary>
 
 | Asset | Module | Canvas | Motion Story |
 | :--- | :--- | :---: | :--- |
@@ -292,7 +294,7 @@ Alongio separates motion into **two clean layers** ([`design/MOTION.md`](design/
 | [`auth-welcome-mascots.json`](src/assets/animations/auth-welcome-mascots.json) | Auth · Greeting | `350×322` | Squash anticipation, staggered jumps, wink & heart pop |
 | [`auth-onboarding-planner.json`](src/assets/animations/auth-onboarding-planner.json) | Onboarding · 1 | `350×322` | Calendar bounce & checkmark celebration boom |
 | [`auth-onboarding-diary.json`](src/assets/animations/auth-onboarding-diary.json) | Onboarding · 2 | `350×322` | Diary soar, ribbon sway & floating heart pop |
-| [`auth-onboarding-kitchen.json`](src/assets/animations/auth-onboarding-kitchen.json) | Onboarding · 3 | `350×322` | Cozy pot simmer, chopstick stir & rising steam |
+| [`auth-onboarding-sparks.json`](src/assets/animations/auth-onboarding-sparks.json) | Onboarding · 3 | `350×322` | Stacked Spark Cards squash-bounce, back-card fan & 4-point sparkle pop |
 | [`auth-email-verified.json`](src/assets/animations/auth-email-verified.json) | Auth · Verified | `350×232` | Circle spring pop, checkmark draw-in & ink ray burst |
 | [`auth-reset-inbox.json`](src/assets/animations/auth-reset-inbox.json) | Auth · Reset | `350×232` | Airmail swoop-in, landing squash & flap seal draw |
 | [`home-personal-space-mascot.json`](src/assets/animations/home-personal-space-mascot.json) | Home · Personal | `354×163` | Solo mascot squash-leap, 4-point star spin-pop & wink |
@@ -308,6 +310,10 @@ Alongio separates motion into **two clean layers** ([`design/MOTION.md`](design/
 | [`diary-state-empty.json`](src/assets/animations/diary-state-empty.json) | Heart Diary · Empty | `350×132` | Love-letter envelope float, heart seal beat & star glints |
 | [`diary-state-connect.json`](src/assets/animations/diary-state-connect.json) | Heart Diary · Connect | `350×132` | Paired mascots gentle hop inviting partner connection |
 | [`diary-state-pending.json`](src/assets/animations/diary-state-pending.json) | Heart Diary · Pending | `350×132` | Waiting envelope bob & hovering heart seal |
+| [`sparks-reveal-celebration.json`](src/assets/animations/sparks-reveal-celebration.json) | Little Sparks · Reveal | `350×240` | Golden wax seal pops open as paired cards fan out with sparkle burst |
+| [`sparks-magic-mixing.json`](src/assets/animations/sparks-magic-mixing.json) | Little Sparks · AI Load | `350×240` | Three orbiting 4-point sparkles swirling above paired mascots |
+| [`sparks-wish-jar-empty.json`](src/assets/animations/sparks-wish-jar-empty.json) | Little Sparks · Empty | `350×236` | Cream wish jar lid pop, floating sparkles & peeking mascots |
+| [`sparks-deck-complete.json`](src/assets/animations/sparks-deck-complete.json) | Little Sparks · Deck | `350×240` | Completed card stack elastic checkmark seal & cheering mascots |
 
 </details>
 
@@ -339,16 +345,17 @@ alongio-v1/
 │   └── screens/             # Exported UI, Design System & Feedback previews
 ├── docs/
 │   ├── product.md           # Product vision & user modes
-│   └── mvp.md               # Complete MVP 1 functional specification
+│   ├── mvp.md               # Complete MVP 1 functional specification
+│   └── little-sparks.md     # Little Sparks & Alongio Plus specification
 ├── services/
 │   ├── email-service/       # Standalone Express 5 + TypeScript + Resend 6-digit OTP email service (port 3000)
 │   └── util-service/        # Standalone Express 5 + TypeScript utility service for signed Cloudinary cleanup (port 3001)
 └── src/
-    ├── assets/              # Bundled fonts, .webp illustrations, custom notification chime & 20 60fps Lottie JSONs
+    ├── assets/              # Bundled fonts, .webp illustrations, custom notification chime & 24 60fps Lottie JSONs
     ├── components/          # Shared primitives (MascotAnimation, Button, UIOTPInput, UIProfileImageInput) & custom UI (Toast)
     ├── controllers/         # TanStack Query mutation hooks coordinating UI loading, toasts & routing
     ├── interfaces/          # Shared TypeScript contracts & response DTOs
-    ├── pages/               # Feature screens (auth, home, planner, diary, kitchen, ...)
+    ├── pages/               # Feature screens (auth, home, planner, diary, sparks, ...)
     ├── routes/              # AuthRoute & AppRoute session-gated React Navigation stacks
     ├── services/            # Firebase Auth/Firestore, OTP API & Cloudinary media integration
     ├── stores/              # Zustand global stores (authStore session hydration, loading & toast)
@@ -460,8 +467,8 @@ main ──▶ feature/new ──▶ feature/new-dev (+ pull origin dev) ──�
 - [x] Full React Native **Couple Space (`Us`) & Together Growth** (6-character invite codes with 24h expiry, live invitation status & cancellation, partner review & transactional pairing, connection management & disconnect cleanup, live `Shared plans` hub, profile-to-couple member sync, real-time **Together Growth** monthly progress, empty state, and transactional perfect-month / 60fps Lottie level-up celebrations)
 - [x] Full React Native **Home Launcher (Personal & Couple Mode)** (mode-aware greeting & surface switching, 60fps one-shot Personal & Shared Space Lottie mascots with clean mode-switch reload, live `A little reminder` card backed by upcoming planner tasks with empty/error retry & pull-to-refresh, and quick feature launcher tiles)
 - [x] Full React Native **Heart Diary (Personal & Couple Mode)** (real-time Firestore Personal & Shared memories with atomic Personal ↔ Shared migration, monthly `DiaryHistory`, editorial Add/Edit composer with mood stamps & Cloudinary photo attachments, hard delete + non-blocking background Cloudinary cleanup via `services/util-service`, persistent Daily Mood check-ins in `profiles/{uid}/dailyMoods/{dateKey}`, 5 custom 60fps Lottie assets, and custom pull-to-refresh)
-- [ ] **In Progress**: **Little Kitchen** and **Little Updates**
-- [ ] Motion & Lottie storytelling packs for **Little Kitchen**
+- [x] Complete **Little Sparks** (25 screens across 7 sections) & **Alongio Plus** (Global USD + Indonesia IDR + native App Store / Google Play billing handoff) designs + 5 custom 60fps Lottie storytelling assets
+- [ ] **In Progress**: **Little Sparks** (React Native + Spark Magic AI + native StoreKit/Play Billing) and **Little Updates**
 
 ---
 

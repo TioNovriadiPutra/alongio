@@ -9,7 +9,7 @@ The eight FigCraft variables live in **Alongio / Palette**. The **02 — Color P
 | `pink` | #E88C9F | Diary, connection motifs and destructive emphasis | 6.12:1 | 2.15:1 | FC-2, FC-547, FC-595, FC-648, FC-707, FC-757 |
 | `indigo` | #A6A3E3 | Illustration and profile accents | 6.32:1 | 2.09:1 | FC-2, FC-547, FC-595, FC-648, FC-707, FC-757 |
 | `yellow` | #F3D36B | Planner, selection and warning | 10.10:1 | 1.30:1 | FC-2, FC-547, FC-595, FC-648, FC-707, FC-757 |
-| `green` | #A1C5A1 | Kitchen, success and shared progress | 7.76:1 | 1.70:1 | FC-2, FC-547, FC-595, FC-648, FC-757, FC-1072 |
+| `green` | #A1C5A1 | Sparks, success and shared progress | 7.76:1 | 1.70:1 | FC-2, FC-547, FC-595, FC-648, FC-757, FC-1072 |
 | `lavender` | #DDD5F3 | Quiet controls, notification surfaces and info | 10.49:1 | 1.26:1 | FC-2, FC-547, FC-648, FC-707, FC-757, FC-808 |
 | `muted` | #70686A | Supporting copy on cream | 2.73:1 | 4.82:1 | FC-2, FC-547, FC-595, FC-648, FC-707, FC-757 |
 
@@ -19,7 +19,7 @@ The eight FigCraft variables live in **Alongio / Palette**. The **02 — Color P
 | --- | --- | --- | --- |
 | Tiny Planner | `yellow` | `ink` | `green` |
 | Heart Diary | `pink` | `ink` | `lavender` |
-| Little Kitchen | `green` | `ink` | `yellow` |
+| Little Sparks | `green` | `ink` | `yellow` |
 | Couple Space | `pink` | `ink` | `indigo` |
 | Profile & Settings | `indigo` | `ink` | `lavender` |
 | Little Updates | `lavender` | `ink` | `cream` |
