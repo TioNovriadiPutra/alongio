@@ -13,6 +13,12 @@ import {
 } from "@react-navigation/bottom-tabs";
 import type { VisibilityOptionValue } from "@src/components/shared/VisibilityPickerSheet";
 import type { DiaryMoodValue } from "@src/components/custom/DiaryMoodGlyph";
+import type {
+  SparkDeckId,
+  SparkMagicKind,
+  SparkSpaceTab,
+  SparkVibe,
+} from "@src/interfaces/sparkInterface";
 import { UserMode } from "@src/interfaces/stateInterface";
 
 export type AuthStackParamList = {
@@ -85,7 +91,64 @@ export type AppStackParamList = {
         feedback?: DiaryFeedbackParam;
       }
     | undefined;
-  AddDiaryEntry: undefined;
+  LittleSparks:
+    | {
+        tab?: SparkSpaceTab;
+      }
+    | undefined;
+  DailySpark: {
+    mode: SparkSpaceTab;
+    promptId?: string;
+    question?: string;
+    vibe?: SparkVibe;
+  };
+  SparkList:
+    | {
+        tab?: SparkSpaceTab;
+      }
+    | undefined;
+  SparkDetail: {
+    id: string;
+    visibility: VisibilityOptionValue;
+  };
+  CardDecks:
+    | {
+        mode?: SparkSpaceTab;
+      }
+    | undefined;
+  LiveDrawMode: {
+    deckId: SparkDeckId;
+    mode?: SparkSpaceTab;
+  };
+  SparkArchive:
+    | {
+        mode?: SparkSpaceTab;
+      }
+    | undefined;
+  SparkMagic:
+    | {
+        mode?: SparkSpaceTab;
+        initialKind?: SparkMagicKind;
+      }
+    | undefined;
+  MonthlyWrapped:
+    | {
+        mode?: SparkSpaceTab;
+      }
+    | undefined;
+  AddDiaryEntry:
+    | {
+        prefill?: {
+          title?: string;
+          story?: string;
+          visibility?: VisibilityOptionValue;
+        };
+        sourceSpark?: {
+          id: string;
+          visibility: VisibilityOptionValue;
+        };
+      }
+    | undefined;
   DiaryEntryDetail: {
     entry: DiaryEntryDetailParam;
   };
@@ -107,6 +170,12 @@ export type AppStackParamList = {
   AddPlan:
     | {
         defaultVisibility?: VisibilityOptionValue;
+        defaultTitle?: string;
+        defaultNotes?: string;
+        sourceSpark?: {
+          id: string;
+          visibility: VisibilityOptionValue;
+        };
       }
     | undefined;
   PlanDetail: {
@@ -194,6 +263,35 @@ export type MeRouteProp = RouteProp<MainAppStackParamList, "Me">;
 export type UsRouteProp = RouteProp<MainAppStackParamList, "Us">;
 export type PlansRouteProp = RouteProp<MainAppStackParamList, "Plans">;
 export type HeartDiaryRouteProp = RouteProp<AppStackParamList, "HeartDiary">;
+export type LittleSparksRouteProp = RouteProp<
+  AppStackParamList,
+  "LittleSparks"
+>;
+export type DailySparkRouteProp = RouteProp<AppStackParamList, "DailySpark">;
+export type SparkListRouteProp = RouteProp<AppStackParamList, "SparkList">;
+export type SparkDetailRouteProp = RouteProp<AppStackParamList, "SparkDetail">;
+export type SparkDetailNavigationProp = NativeStackNavigationProp<
+  AppStackParamList,
+  "SparkDetail"
+>;
+export type CardDecksRouteProp = RouteProp<AppStackParamList, "CardDecks">;
+export type LiveDrawModeRouteProp = RouteProp<
+  AppStackParamList,
+  "LiveDrawMode"
+>;
+export type SparkArchiveRouteProp = RouteProp<
+  AppStackParamList,
+  "SparkArchive"
+>;
+export type SparkMagicRouteProp = RouteProp<AppStackParamList, "SparkMagic">;
+export type MonthlyWrappedRouteProp = RouteProp<
+  AppStackParamList,
+  "MonthlyWrapped"
+>;
+export type AddDiaryEntryRouteProp = RouteProp<
+  AppStackParamList,
+  "AddDiaryEntry"
+>;
 export type HeartDiaryNavigationProp = NativeStackNavigationProp<
   AppStackParamList,
   "HeartDiary"

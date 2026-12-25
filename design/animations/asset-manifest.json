@@ -172,45 +172,6 @@
         "reactNativeIos": "NOT VERIFIED",
         "reactNativeAndroid": "NOT VERIFIED"
       }
-    },
-    {
-      "id": "kitchen-loading",
-      "category": "Kitchen Loading",
-      "title": "Boiling Pot",
-      "author": "Joshua Trimmer",
-      "sourceUrl": "https://lottiefiles.com/free-animation/boiling-pot-tLTsKQiX1e",
-      "intendedFilename": "kitchen-loading.json",
-      "localPath": null,
-      "downloadStatus": "BLOCKED_NOT_ACQUIRED",
-      "listedStandardJsonKb": 15.6,
-      "license": "Lottie Simple License (FL 9.13.21)",
-      "intendedPlayback": "loop",
-      "approvedFrameIds": [
-        21854
-      ],
-      "reducedMotionFallback": "Approved Kitchen Magic food illustration and progress copy.",
-      "file": {
-        "sizeBytes": null,
-        "sha256": null,
-        "width": null,
-        "height": null,
-        "frameRate": null,
-        "inPoint": null,
-        "outPoint": null,
-        "frameCount": null,
-        "durationSeconds": null,
-        "externalDependencies": null,
-        "featureFlags": null
-      },
-      "validation": {
-        "syntax": "NOT VERIFIED",
-        "structure": "NOT VERIFIED",
-        "transparency": "NOT VERIFIED",
-        "playbackMode": "NOT VERIFIED",
-        "visual": "NOT VERIFIED",
-        "reactNativeIos": "NOT VERIFIED",
-        "reactNativeAndroid": "NOT VERIFIED"
-      }
     }
   ],
   "deferred": [

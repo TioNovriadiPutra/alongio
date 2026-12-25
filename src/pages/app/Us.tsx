@@ -31,7 +31,6 @@ import { useCoupleSpace } from "@src/controllers/coupleController";
 import { useTogetherGrowth } from "@src/controllers/routineController";
 import { getFirstName } from "@src/interfaces/coupleInterface";
 import { useAuthStore } from "@src/stores/authStore";
-import { useToast } from "@src/stores/pageStore";
 import { colors } from "@src/styles/colors";
 import { AppNavigationProp, UsRouteProp } from "@src/utils/navigation";
 
@@ -39,7 +38,6 @@ const Us = () => {
   const [showDisconnectedNotice, setShowDisconnectedNotice] = useState(false);
 
   const profile = useAuthStore((state) => state.profile);
-  const showToast = useToast((state) => state.showToast);
 
   const nav = useNavigation<AppNavigationProp>();
   const route = useRoute<UsRouteProp>();
@@ -88,13 +86,9 @@ const Us = () => {
     nav.navigate("HeartDiary", { tab: "shared" });
   }, [nav]);
 
-  // shortcut: shows info toast until Little Kitchen is implemented
-  const handleComingSoon = useCallback(
-    (feature: string) => {
-      showToast("info", `${feature} is coming soon.`);
-    },
-    [showToast],
-  );
+  const handleOpenSharedSparks = useCallback(() => {
+    nav.navigate("LittleSparks", { tab: "shared" });
+  }, [nav]);
 
   const handleOpenInvite = useCallback(() => {
     nav.navigate("InvitePartner");
@@ -206,7 +200,7 @@ const Us = () => {
                 ? "A little world for the two of you."
                 : showDisconnectedNotice
                   ? "You’re back in Personal Mode. You can reconnect when you’re ready."
-                  : "Make a shared space for the plans, memories, and meals you make together."}
+                  : "Make a shared space for the plans, memories, and sparks you share together."}
             </Text>
           </View>
         </View>
@@ -297,12 +291,12 @@ const Us = () => {
                     styles.miniCard,
                     { backgroundColor: colors["green"] },
                   ]}
-                  onPress={() => handleComingSoon("Little Kitchen")}
+                  onPress={handleOpenSharedSparks}
                   accessibilityRole="button"
-                  accessibilityLabel="Little Kitchen, Shared meal plans"
+                  accessibilityLabel="Little Sparks, Shared sparks & dates"
                 >
                   <View style={styles.miniArt}>
-                    <UsModuleTileArt kind="kitchen" />
+                    <UsModuleTileArt kind="sparks" />
                   </View>
 
                   <View style={styles.miniArrowBadge}>
@@ -310,8 +304,8 @@ const Us = () => {
                   </View>
 
                   <View style={styles.miniCopy}>
-                    <Text style={styles.miniTitle}>Little Kitchen</Text>
-                    <Text style={styles.miniSubtitle}>Shared meal plans</Text>
+                    <Text style={styles.miniTitle}>Little Sparks</Text>
+                    <Text style={styles.miniSubtitle}>Shared sparks & dates</Text>
                   </View>
                 </PressableScale>
               </View>

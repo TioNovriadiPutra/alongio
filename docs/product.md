@@ -32,16 +32,14 @@ The experience should be friendly, playful, and emotionally engaging without ove
 
 ## Potential Feature Domains
 
-- Personal and shared finances
-- Tasks and household responsibilities
-- Reminders and planning
-- Kitchen and meal planning
-- Shared moments and memories
+- Daily sparks, bucket lists, and AI-assisted connection prompts *(MVP 1 — Little Sparks)*
+- Tasks, routines, and shared habit growth *(MVP 1 — Tiny Planner)*
+- Shared moments, moods, and memories *(MVP 1 — Heart Diary)*
+- Kitchen and meal planning *(Deferred — Post-MVP)*
+- Personal and shared finances *(Future exploration)*
 
-These domains represent potential product directions, not finalized MVP requirements.
+These domains represent Alongio's phased product direction across MVP 1 and future releases.
 
 ## Current Objective
 
-Establish Alongio's visual identity, design system, and master home screen before defining and designing the complete MVP.
-
-No application implementation is permitted during this phase.
+Complete MVP 1 across Alongio's three cohesive core modules (**Tiny Planner**, **Heart Diary**, and **Little Sparks**) following our FigCraft-first design-to-code workflow, with a sustainable freemium path (**Alongio Plus**) designed around Personal and Couple Modes.

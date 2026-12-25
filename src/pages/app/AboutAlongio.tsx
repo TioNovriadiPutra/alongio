@@ -61,8 +61,8 @@ const AboutAlongio = () => {
           <Text style={styles.tagline}>A little more together</Text>
 
           <Text style={styles.description}>
-            A calm companion for the little plans, memories, and meals that make
-            a day yours.
+            A calm companion for the little plans, memories, and sparks that
+            make a day yours.
           </Text>
         </View>
 

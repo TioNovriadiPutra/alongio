@@ -36,12 +36,12 @@ const PAGE_DATA: OnboardingSlideType[] = [
     animation: require("@src/assets/animations/auth-onboarding-diary.json"),
   },
   {
-    tag: "LITTLE KITCHEN",
-    title: `Good food,\nsmall joys.`,
+    tag: "LITTLE SPARKS",
+    title: `Little sparks,\ndeeper bonds.`,
     description:
-      "Find recipes for the ingredients you have and plan meals you’ll look forward to.",
+      "Answer daily spark prompts, collect shared ideas, and turn them into plans.",
     vector: require("@src/assets/images/onboarding3.webp"),
-    animation: require("@src/assets/animations/auth-onboarding-kitchen.json"),
+    animation: require("@src/assets/animations/auth-onboarding-sparks.json"),
   },
 ];
 

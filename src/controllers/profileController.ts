@@ -10,6 +10,7 @@ import {
   logoutAccount,
   updateExperienceMode,
   updateNotificationPreferences,
+  updatePersonalizeSparks,
   updateProfile,
   UpdateProfileInput,
 } from "@src/services/profileService";
@@ -104,6 +105,12 @@ function useProfileController() {
     onError: (error) => showToast("failed", error.message),
   });
 
+  const updatePersonalizeSparksMutation = useMutation({
+    mutationKey: ["updatePersonalizeSparks"],
+    mutationFn: (enabled: boolean) => updatePersonalizeSparks(enabled),
+    onError: (error) => showToast("failed", error.message),
+  });
+
   return {
     updateModeService: (mode: UserMode) => updateModeMutation.mutate(mode),
     updateProfileService: (body: UpdateProfileInput) =>
@@ -115,6 +122,11 @@ function useProfileController() {
     logoutService: () => logoutMutation.mutate(),
     updateNotificationsService: (notifications: NotificationPreferences) =>
       updateNotificationsMutation.mutate(notifications),
+    updatePersonalizeSparksService: (
+      enabled: boolean,
+      onError?: () => void,
+    ) => updatePersonalizeSparksMutation.mutate(enabled, { onError }),
+    isUpdatingPersonalizeSparks: updatePersonalizeSparksMutation.isPending,
   };
 }
 

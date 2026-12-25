@@ -220,3 +220,39 @@ export async function updateNotificationPreferences(
     );
   }
 }
+
+export async function updatePersonalizeSparks(
+  personalizeSparks: boolean,
+): Promise<ResType<boolean>> {
+  try {
+    const user = firebaseAuth.currentUser;
+
+    if (!user) throw { status: 401 };
+
+    await setDoc(
+      doc(firebaseDb, "profiles", user.uid),
+      {
+        personalizeSparks,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true },
+    );
+
+    if (__DEV__) {
+      console.log("[profileService] updatePersonalizeSparks:", personalizeSparks);
+    }
+
+    return successResponse(
+      "Spark personalization updated.",
+      personalizeSparks,
+    );
+  } catch (error) {
+    if (__DEV__) {
+      console.error("[profileService] updatePersonalizeSparks error:", error);
+    }
+    throw mapError(
+      error,
+      "Couldn't save your privacy preference. Please try again.",
+    );
+  }
+}

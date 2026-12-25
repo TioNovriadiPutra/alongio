@@ -67,7 +67,7 @@ const PartnerConnection = () => {
             </Text>
 
             <Text style={styles.heroSubtitle}>
-              You can open shared plans, memories, and meals from Us.
+              You can open shared plans, memories, and sparks from Us.
             </Text>
           </View>
         </View>
@@ -135,7 +135,7 @@ const PartnerConnection = () => {
       {showDisconnectSheet && (
         <DiscardChangesSheet
           title={`Disconnect from ${partnerFirstName}?`}
-          description="Your shared space will close. You’ll stop sharing plans, memories, and meals through Us. Your personal space stays private."
+          description="Your shared space will close. You’ll stop sharing plans, memories, and sparks through Us."
           confirmLabel="Disconnect"
           cancelLabel="Stay connected"
           cancelVariant="lavender"

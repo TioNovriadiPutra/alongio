@@ -21,6 +21,7 @@ import {
 } from "@src/interfaces/coupleInterface";
 import type { TogetherGrowthMonthSummary } from "@src/interfaces/routineInterface";
 import { ResType } from "@src/interfaces/responseInterface";
+import { migratePendingCoupleSpark } from "@src/services/sparkService";
 import { firebaseAuth, firebaseDb } from "@src/utils/firebase";
 import { mapError, successResponse } from "@src/utils/serviceHelper";
 
@@ -501,6 +502,8 @@ export async function acceptCoupleInvite(
       };
     });
 
+    void migratePendingCoupleSpark(result.coupleId);
+
     return successResponse("You’re connected!", result);
   } catch (error) {
     if (error instanceof CoupleLookupError) throw error;
@@ -527,6 +530,8 @@ export async function syncAcceptedCoupleInvite(
     },
     { merge: true },
   );
+
+  void migratePendingCoupleSpark(coupleId);
 }
 
 export async function fetchCoupleSpace(

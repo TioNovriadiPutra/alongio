@@ -5,6 +5,7 @@ export interface AuthenticatedRequest extends Request {
   user?: {
     uid: string;
     email?: string;
+    emailVerified: boolean;
   };
 }
 
@@ -30,6 +31,7 @@ export async function verifyFirebaseToken(
     req.user = {
       uid: decoded.uid,
       email: decoded.email,
+      emailVerified: Boolean(decoded.email_verified),
     };
 
     return next();
@@ -40,4 +42,19 @@ export async function verifyFirebaseToken(
       data: {},
     });
   }
+}
+
+export function requireVerifiedEmail(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction,
+) {
+  if (!req.user?.emailVerified) {
+    return res.status(403).json({
+      success: false,
+      message: "Please verify your email before using Spark Magic.",
+      data: {},
+    });
+  }
+  return next();
 }

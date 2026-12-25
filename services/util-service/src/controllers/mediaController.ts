@@ -71,6 +71,7 @@ export async function deleteCloudinaryImage(
           "Content-Type": "application/x-www-form-urlencoded",
         },
         body: formBody.toString(),
+        signal: AbortSignal.timeout(12_000),
       },
     );
 

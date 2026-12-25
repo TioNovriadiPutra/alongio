@@ -26,7 +26,7 @@ const SPACE_DATA: Array<{
 }> = [
   {
     label: "Personal mode",
-    desc: "A private space for your plans, diary, and meals.",
+    desc: "A private space for your plans, diary, and sparks.",
     vector: require("@src/assets/images/personalVector.webp"),
     value: "personal",
     color: colors["green"],

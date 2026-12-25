@@ -389,8 +389,13 @@ function usePlannerController() {
   );
 
   return {
-    createTaskService: (body: CreateTaskInput) =>
-      createTaskMutation.mutate(body),
+    createTaskService: (
+      body: CreateTaskInput,
+      onCreated?: (taskId?: string) => void,
+    ) =>
+      createTaskMutation.mutate(body, {
+        onSuccess: (response) => onCreated?.(response.data?.id),
+      }),
     updateTaskService: (body: UpdateTaskInput) =>
       updateTaskMutation.mutate(body),
     toggleTaskService,

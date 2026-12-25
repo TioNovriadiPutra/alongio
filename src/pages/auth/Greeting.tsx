@@ -127,8 +127,8 @@ const Greeting = () => {
         <Text style={styles.quotes}>Little things.{"\n"}Better together.</Text>
 
         <Text style={styles.desc}>
-          A playful place for plans, memories, and meals. Make it yours or share
-          it with someone.
+          A warm place for plans, memories, and sparks. Make it yours or share
+          with someone.
         </Text>
       </Animated.View>
 

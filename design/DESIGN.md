@@ -32,8 +32,8 @@ All modules share one global design system (palette, typography, spacing/sizing 
   - Optimistic, energetic, organized, collaborative. Playful productivity & geometric habit tracking with structured cards, calendar grids, progress indicators, checkmarks, squares, and stars.
 - **Heart Diary** — Accent: **Romantic Pink (`#E88C9F`)** · *Tagline: Dear little heart.*
   - Intimate, romantic, nostalgic, reflective. Digital scrapbook & memory journal with editorial compositions, memory cards, expressive mood selectors, photo arrangements, hearts, overlapping circles, abstract flowers, stickers, and frames. Must not look like a generic notes app or recolored Tiny Planner.
-- **Little Kitchen** — Accent: **Matcha Green (`#A1C5A1`)** · *Tagline: Made with love.*
-  - Cozy, cheerful, creative, comforting. Illustrated cookbook & food editorial with expressive recipe cards, ingredient compositions, visual cooking steps, meal planning, bowls, arches, semicircles, abstract ingredients, and utensils. Must not look like a generic recipe database or delivery app.
+- **Little Sparks** — Accent: **Matcha Green (`#A1C5A1`)** · *Tagline: Little sparks, deeper bonds.*
+  - Warm, curious, playful, emotionally resonant. Tactile card-deck & shared wish-jar editorial with stacked Daily Spark cards, locked-reveal blur/seal mechanics, four-point sparkles, vibe chips, Spark List bucket-list items, focused Spark Magic AI chip sheet, and illustrated Monthly Wrapped cards. Must not look like a generic AI chatbot, corporate form, or noisy dating app. *(Replaces Little Kitchen for MVP 1; Little Kitchen is deferred to Post-MVP.)*
 - **Couple Space** — Accents: **Romantic Pink & Soft Indigo**. Private little world for two; paired mascots, complementary/overlapping shapes, shared achievements.
 - **Profile & Settings** — Accents: **Soft Indigo & Lavender**. *Playful Personal Space*: calm, approachable; individual mascots, geometric avatars, colorful icon wells.
 - **Notification Center** — Foundation: **Warm Canvas & Lavender**. *Little Updates*: helpful, unobtrusive; small expressive icons, module accent badges, contextual illustrations.
@@ -66,7 +66,7 @@ Never create a new FigCraft page arbitrarily unless explicitly authorized for a 
 - **Home** → Home launcher states
 - **03 — Tiny Planner** → Tasks, calendar, routines, Together Growth, planner feedback/toasts
 - **04 — Heart Diary** → Diary entries, mood, photos, sharing, diary feedback/toasts
-- **05 — Little Kitchen** → Kitchen overview, recipes, Kitchen Magic, saved recipes, meal planning, kitchen feedback/toasts
+- **05 — Little Sparks** → Sparks overview, Daily Spark (unanswered, pre-connection locked invite, waiting, revealed), Spark List & starter chips, Spark Magic AI sheet, Card Decks & Archive, Monthly Wrapped, sparks feedback/toasts *(replaces legacy `05 — Little Kitchen` for MVP 1)*
 - **06 — Couple Space** → Partner connection, invitations, couple management states
 - **07 — Profile & Settings** → Profile, mode settings, account security, settings feedback/toasts
 - **08 — Little Updates** → Notification inbox, history, permissions, update states
