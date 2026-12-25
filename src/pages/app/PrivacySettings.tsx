@@ -1,27 +1,29 @@
+import { useCallback, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import {
   InfoCircle,
-  Lock,
   Profile2User,
   ShieldTick,
 } from "iconsax-react-nativejs";
-import { ScreenHeader } from "@src/components/shared";
+import { ScreenHeader, ToggleSwitch } from "@src/components/shared";
+import useProfileController from "@src/controllers/profileController";
+import { useAuthStore } from "@src/stores/authStore";
 import { colors } from "@src/styles/colors";
 
 const PRIVACY_CARDS = [
   {
     key: "personal",
     title: "Personal stays private",
-    copy: "Your personal tasks, diary entries, and meal plans are private by default.",
+    copy: "Your personal tasks, diary entries, and sparks are private by default.",
     surface: colors["lavender"],
-    Icon: Lock,
+    Icon: null,
   },
   {
     key: "shared",
     title: "You choose what to share",
-    copy: "Shared plans, memories, and meals appear in the shared space when you share them.",
+    copy: "Shared plans, memories, and sparks appear in the shared space when you share them.",
     surface: colors["green"],
     Icon: Profile2User,
   },
@@ -42,7 +44,37 @@ const PRIVACY_CARDS = [
 ] as const;
 
 const PrivacySettings = () => {
+  const [personalizeSparks, setPersonalizeSparks] = useState(
+    () => useAuthStore.getState().profile?.personalizeSparks ?? true,
+  );
+
+  const savedPersonalizeSparks = useAuthStore(
+    (state) => state.profile?.personalizeSparks,
+  );
+
   const insets = useSafeAreaInsets();
+  const { updatePersonalizeSparksService, isUpdatingPersonalizeSparks } =
+    useProfileController();
+
+  const handleTogglePersonalizeSparks = useCallback(() => {
+    if (isUpdatingPersonalizeSparks) return;
+    const previous = personalizeSparks;
+    const next = !previous;
+    setPersonalizeSparks(next);
+    updatePersonalizeSparksService(next, () => {
+      setPersonalizeSparks(previous);
+    });
+  }, [
+    isUpdatingPersonalizeSparks,
+    personalizeSparks,
+    updatePersonalizeSparksService,
+  ]);
+
+  useEffect(() => {
+    if (typeof savedPersonalizeSparks === "boolean") {
+      setPersonalizeSparks(savedPersonalizeSparks);
+    }
+  }, [savedPersonalizeSparks]);
 
   return (
     <View style={[styles.container, { paddingTop: Math.max(insets.top, 48) }]}>
@@ -115,13 +147,73 @@ const PrivacySettings = () => {
             style={[styles.infoCard, { backgroundColor: surface }]}
           >
             <View style={styles.cardHeader}>
-              <Icon size={20} color={colors["ink"]} />
+              {Icon ? (
+                <Icon size={20} color={colors["ink"]} />
+              ) : (
+                <View pointerEvents="none">
+                  <Svg width={20} height={20} viewBox="0 0 20 20">
+                    <Path
+                      d="M6.2 9.5 V6.3 C6.2 4.2 7.9 2.5 10 2.5 C12.1 2.5 13.8 4.2 13.8 6.3 V9.5"
+                      fill="none"
+                      stroke={colors["ink"]}
+                      strokeWidth={1.7}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <Rect
+                      x={4}
+                      y={9.5}
+                      width={12}
+                      height={8.3}
+                      rx={2.2}
+                      fill="none"
+                      stroke={colors["ink"]}
+                      strokeWidth={1.7}
+                      strokeLinejoin="round"
+                    />
+                    <Path
+                      d="M10 12.2 V15.1"
+                      fill="none"
+                      stroke={colors["ink"]}
+                      strokeWidth={1.7}
+                      strokeLinecap="round"
+                    />
+                  </Svg>
+                </View>
+              )}
               <Text style={styles.cardTitle}>{title}</Text>
             </View>
 
             <Text style={styles.cardCopy}>{copy}</Text>
           </View>
         ))}
+
+        <View style={styles.toggleCard}>
+          <View style={styles.sparkBadge}>
+            <View pointerEvents="none">
+              <Svg width={18} height={18} viewBox="0 0 18 18">
+                <Path
+                  d="M9 1 Q9.6 7.8 17 9 Q9.6 10.2 9 17 Q8.4 10.2 1 9 Q8.4 7.8 9 1 Z"
+                  fill={colors["ink"]}
+                />
+              </Svg>
+            </View>
+          </View>
+
+          <View style={styles.toggleCopy}>
+            <Text style={styles.toggleTitle}>Personalize Sparks</Text>
+            <Text style={styles.toggleSubtitle}>
+              Use my mood & planner pace
+            </Text>
+          </View>
+
+          <ToggleSwitch
+            value={personalizeSparks}
+            disabled={isUpdatingPersonalizeSparks}
+            label="Personalize Sparks"
+            onToggle={handleTogglePersonalizeSparks}
+          />
+        </View>
       </ScrollView>
     </View>
   );
@@ -180,5 +272,42 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 19,
     color: colors["ink"],
+  },
+  toggleCard: {
+    minHeight: 68,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors["ink"],
+    backgroundColor: colors["cream"],
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  sparkBadge: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: colors["green"],
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  toggleCopy: {
+    flex: 1,
+    gap: 2,
+  },
+  toggleTitle: {
+    fontFamily: "SpaceBold",
+    fontSize: 16,
+    lineHeight: 21,
+    letterSpacing: -0.35,
+    color: colors["ink"],
+  },
+  toggleSubtitle: {
+    fontFamily: "DMRegular",
+    fontSize: 13,
+    lineHeight: 17,
+    color: colors["muted"],
   },
 });

@@ -25,7 +25,7 @@ const PREFERENCE_ITEMS = [
   { key: "taskReminders", label: "Task & routine reminders" },
   { key: "sharedActivity", label: "Shared activity updates" },
   { key: "sharedDiary", label: "Shared diary entries" },
-  { key: "mealReminders", label: "Meal reminders" },
+  { key: "sparkReminders", label: "Daily Spark reminders" },
   { key: "partnerUpdates", label: "Partner connection updates" },
   { key: "togetherGrowth", label: "Together Growth awards" },
 ] as const;

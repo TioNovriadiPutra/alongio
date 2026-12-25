@@ -43,6 +43,26 @@ import {
   setDoc,
 } from "@react-native-firebase/firestore";
 
+const EXPECTED_AUTH_ERROR_CODES = new Set([
+  "auth/invalid-credential",
+  "auth/wrong-password",
+  "auth/user-not-found",
+  "auth/invalid-email",
+  "auth/email-already-in-use",
+  "auth/weak-password",
+  "auth/too-many-requests",
+]);
+
+const logAuthError = (context: string, error: unknown) => {
+  if (!__DEV__) return;
+  const code = (error as { code?: unknown })?.code;
+  if (typeof code === "string" && EXPECTED_AUTH_ERROR_CODES.has(code)) {
+    console.log(`[authService] ${context} failed (${code})`);
+    return;
+  }
+  console.error(`[authService] ${context} error:`, error);
+};
+
 export async function login(body: LoginInput): Promise<ResType<LoginDTO>> {
   try {
     const email = body.email.trim();
@@ -112,9 +132,7 @@ export async function login(body: LoginInput): Promise<ResType<LoginDTO>> {
       nextStep: undefined,
     });
   } catch (error) {
-    if (__DEV__) {
-      console.error("[authService] login error:", error);
-    }
+    logAuthError("login", error);
 
     throw loginErrorResponse(error);
   }
@@ -194,9 +212,7 @@ export async function register(
       );
     }
   } catch (error) {
-    if (__DEV__) {
-      console.error("[authService] register error:", error);
-    }
+    logAuthError("register", error);
 
     throw registerErrorResponse(error);
   }
@@ -534,6 +550,8 @@ export async function setupSpace(body: UserMode): Promise<ResType> {
         mode: body,
         coupleId: null,
         activeInviteCode: null,
+        notifications: DEFAULT_NOTIFICATION_PREFERENCES,
+        personalizeSparks: true,
         updatedAt: serverTimestamp(),
       },
       { merge: true },
@@ -584,10 +602,10 @@ export function subscribeUserProfile(
           typeof rawNotifs.sharedDiary === "boolean"
             ? rawNotifs.sharedDiary
             : DEFAULT_NOTIFICATION_PREFERENCES.sharedDiary,
-        mealReminders:
-          typeof rawNotifs.mealReminders === "boolean"
-            ? rawNotifs.mealReminders
-            : DEFAULT_NOTIFICATION_PREFERENCES.mealReminders,
+        sparkReminders:
+          typeof rawNotifs.sparkReminders === "boolean"
+            ? rawNotifs.sparkReminders
+            : DEFAULT_NOTIFICATION_PREFERENCES.sparkReminders,
         partnerUpdates:
           typeof rawNotifs.partnerUpdates === "boolean"
             ? rawNotifs.partnerUpdates
@@ -610,9 +628,16 @@ export function subscribeUserProfile(
             ? data.activeInviteCode
             : null,
         notifications,
+        personalizeSparks:
+          typeof data?.personalizeSparks === "boolean"
+            ? data.personalizeSparks
+            : true,
       });
     },
-    () => {
+    (error) => {
+      if (__DEV__) {
+        console.error("[authService] subscribeUserProfile error:", error);
+      }
       onChange(null);
     },
   );

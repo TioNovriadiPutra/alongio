@@ -3,7 +3,7 @@ import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { colors } from "@src/styles/colors";
 
 type UsModuleTileArtProps = {
-  kind: "planner" | "diary" | "kitchen";
+  kind: "planner" | "diary" | "sparks";
 };
 
 const UsModuleTileArt = ({ kind }: UsModuleTileArtProps) => {
@@ -71,28 +71,31 @@ const UsModuleTileArt = ({ kind }: UsModuleTileArtProps) => {
     <View pointerEvents="none">
       <Svg width={51} height={46} viewBox="0 0 51 46">
         <Circle cx={24.64} cy={20.79} r={18.48} fill={colors["yellow"]} />
-        <Path
-          d="M9.24 22.33 L39.27 22.33 C36.7 33.11 31.83 38.5 24.64 38.5 C17.45 38.5 12.32 33.11 9.24 22.33 Z"
+        <Rect
+          x={0}
+          y={0}
+          width={19.5}
+          height={23.5}
+          rx={4.5}
+          fill={colors["indigo"]}
+          stroke={colors["ink"]}
+          strokeWidth={1.5}
+          transform="matrix(0.9816 0.1908 -0.1908 0.9816 13.17 9.41)"
+        />
+        <Rect
+          x={0}
+          y={0}
+          width={20.5}
+          height={24.5}
+          rx={4.8}
           fill={colors["cream"]}
           stroke={colors["ink"]}
-          strokeWidth={1.4}
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          strokeWidth={1.5}
+          transform="matrix(0.9936 -0.1132 0.1132 0.9936 17.03 10.79)"
         />
         <Path
-          d="M9.24 22.33 C18.99 17.2 29 17.2 39.27 22.33 C29.52 27.46 19.51 27.46 9.24 22.33 Z"
+          d="M28.5 16.0 Q28.9 20.5 34.0 21.5 Q28.9 22.5 28.5 27.0 Q28.1 22.5 23.0 21.5 Q28.1 20.5 28.5 16.0 Z"
           fill={colors["pink"]}
-          stroke={colors["ink"]}
-          strokeWidth={1.4}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <Path
-          d="M30.03 23.1 L40.04 9.24"
-          fill="none"
-          stroke={colors["ink"]}
-          strokeWidth={1.85}
-          strokeLinecap="round"
         />
       </Svg>
     </View>

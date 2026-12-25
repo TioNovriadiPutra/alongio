@@ -75,7 +75,7 @@ Instead of calling an LLM for every daily prompt, Alongio computes a lightweight
 
 A joyful wishlist for things users want to experience solo or together.
 
-- Create, edit, categorize (`Date Night`, `Cozy Home`, `Adventure`, `Me-Time`, `Dream Someday`), and complete Spark items.
+- Create, edit, categorize (`Little Date`, `Cozy Home`, `Adventure`, `Me-Time`, `Dream Someday`, `Little Talk`), add optional multi-option picks inside 1 card, react warmly (`Love it`, `Let’s talk`, `Maybe later`), and complete Spark items.
 - Choose **Personal** or **Shared** visibility (matching Alongio's existing visibility model).
 - **1-Tap Planner Integration:** Tap **"Plan in Tiny Planner"** on any Spark item to pre-fill a Tiny Planner task with title, date, and matching visibility.
 - **1-Tap Diary Integration:** Marking a Spark item as completed offers **"Save memory to Heart Diary"**, opening a pre-filled diary draft so memories are captured effortlessly.
@@ -175,7 +175,7 @@ Before any React Native implementation begins, all screens must be designed and 
    - Locked waiting state (*"Waiting for [Partner] to unlock today's spark"*)
    - Unlocked dual-answer card with reactions, optional AI Micro-Reflection, and calm inline 1-tap **"Keep in Heart Diary"**
 3. **Spark List (Bucket List) & Item Detail**
-   - Category filters (`All`, `Date Night`, `Cozy Home`, `Adventure`, `Me-Time`, `Done`)
+   - Category filters (`All`, `Little Date`, `Cozy Home`, `Adventure`, `Me-Time`, `Dream Someday`, `Little Talk`, `Done`)
    - Empty state with 3 mode-aware **Starter Idea Chips** (1-tap add) + Spark Magic shortcut
    - Create / Edit Spark bottom sheet (with Personal / Shared visibility picker)
    - Detail view with 1-tap **"Plan in Tiny Planner"** and **"Mark Done → Save to Heart Diary"**

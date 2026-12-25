@@ -80,7 +80,7 @@ const ConfirmPartner = () => {
         </View>
 
         <Text style={styles.consentCopy}>
-          Shared plans, memories, and meals will appear in Us once you connect.
+          Shared plans, memories, and sparks will appear in Us once you connect.
         </Text>
       </ScrollView>
 

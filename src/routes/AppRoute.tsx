@@ -13,7 +13,9 @@ import {
   AddDiaryEntry,
   AddPlan,
   AddRoutine,
+  CardDecks,
   ConfirmPartner,
+  DailySpark,
   DiaryEntryDetail,
   DiaryEntryPhoto,
   DiaryHistory,
@@ -26,7 +28,10 @@ import {
   HeartDiary,
   Home,
   InvitePartner,
+  LittleSparks,
+  LiveDrawMode,
   Me,
+  MonthlyWrapped,
   NotificationSettings,
   PartnerConnected,
   PartnerConnection,
@@ -38,6 +43,10 @@ import {
   RoutineDetail,
   RoutineHistory,
   SharedPlans,
+  SparkArchive,
+  SparkDetail,
+  SparkList,
+  SparkMagic,
   TogetherGrowth,
   Us,
 } from "@src/pages/app";
@@ -181,6 +190,15 @@ const AppRoute = () => {
     >
       <AppStack.Screen name="MainApp" component={MainAppRoute} />
       <AppStack.Screen name="HeartDiary" component={HeartDiary} />
+      <AppStack.Screen name="LittleSparks" component={LittleSparks} />
+      <AppStack.Screen name="DailySpark" component={DailySpark} />
+      <AppStack.Screen name="SparkList" component={SparkList} />
+      <AppStack.Screen name="SparkDetail" component={SparkDetail} />
+      <AppStack.Screen name="CardDecks" component={CardDecks} />
+      <AppStack.Screen name="LiveDrawMode" component={LiveDrawMode} />
+      <AppStack.Screen name="SparkArchive" component={SparkArchive} />
+      <AppStack.Screen name="SparkMagic" component={SparkMagic} />
+      <AppStack.Screen name="MonthlyWrapped" component={MonthlyWrapped} />
       <AppStack.Screen name="AddDiaryEntry" component={AddDiaryEntry} />
       <AppStack.Screen name="DiaryEntryDetail" component={DiaryEntryDetail} />
       <AppStack.Screen name="EditDiaryEntry" component={EditDiaryEntry} />

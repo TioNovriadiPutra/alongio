@@ -1,5 +1,14 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
+import Animated, {
+  interpolate,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
 import {
   MascotAnimation,
   PressableScale,
@@ -13,8 +22,8 @@ import {
   toDateKey,
 } from "@src/interfaces/plannerInterface";
 import { useAuthStore } from "@src/stores/authStore";
-import { useToast } from "@src/stores/pageStore";
 import { colors } from "@src/styles/colors";
+import { motion } from "@src/styles/motion";
 import { AppNavigationProp } from "@src/utils/navigation";
 import { dateFormatter } from "@src/utils/uiHelper";
 import { Image } from "expo-image";
@@ -35,13 +44,58 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 const PERSONAL_HERO_MASCOT = require("@src/assets/animations/home-personal-space-mascot.json");
 const SHARED_HERO_MASCOT = require("@src/assets/animations/home-shared-space-mascots.json");
 
+const PLAYFUL_SPRING = {
+  mass: 1,
+  stiffness: 200,
+  damping: 18,
+};
+
 const Home = () => {
   const profile = useAuthStore((state) => state.profile);
-  const showToast = useToast((state) => state.showToast);
 
   const isFocused = useIsFocused();
   const nav = useNavigation<AppNavigationProp>();
   const insets = useSafeAreaInsets();
+  const reducedMotion = useReducedMotion();
+  const headerAnim = useSharedValue(reducedMotion ? 1 : 0);
+  const headlineAnim = useSharedValue(reducedMotion ? 1 : 0);
+  const heroAnim = useSharedValue(reducedMotion ? 1 : 0);
+  const plannerAnim = useSharedValue(reducedMotion ? 1 : 0);
+  const gridAnim = useSharedValue(reducedMotion ? 1 : 0);
+  const reminderAnim = useSharedValue(reducedMotion ? 1 : 0);
+
+  const headerStyle = useAnimatedStyle(() => ({
+    opacity: headerAnim.value,
+    transform: [{ translateY: interpolate(headerAnim.value, [0, 1], [-10, 0]) }],
+  }));
+
+  const headlineStyle = useAnimatedStyle(() => ({
+    opacity: headlineAnim.value,
+    transform: [{ translateY: interpolate(headlineAnim.value, [0, 1], [16, 0]) }],
+  }));
+
+  const heroStyle = useAnimatedStyle(() => ({
+    opacity: heroAnim.value,
+    transform: [
+      { translateY: interpolate(heroAnim.value, [0, 1], [22, 0]) },
+      { scale: interpolate(heroAnim.value, [0, 1], [0.94, 1]) },
+    ],
+  }));
+
+  const plannerStyle = useAnimatedStyle(() => ({
+    opacity: plannerAnim.value,
+    transform: [{ translateY: interpolate(plannerAnim.value, [0, 1], [20, 0]) }],
+  }));
+
+  const gridStyle = useAnimatedStyle(() => ({
+    opacity: gridAnim.value,
+    transform: [{ translateY: interpolate(gridAnim.value, [0, 1], [22, 0]) }],
+  }));
+
+  const reminderStyle = useAnimatedStyle(() => ({
+    opacity: reminderAnim.value,
+    transform: [{ translateY: interpolate(reminderAnim.value, [0, 1], [20, 0]) }],
+  }));
   const {
     tasks,
     isLoading: isTasksLoading,
@@ -128,6 +182,12 @@ const Home = () => {
     nav.navigate("HeartDiary");
   }, [nav]);
 
+  const handleOpenLittleSparks = useCallback(() => {
+    nav.navigate("LittleSparks", {
+      tab: isPersonalMode ? "personal" : "shared",
+    });
+  }, [isPersonalMode, nav]);
+
   const handleOpenReminder = useCallback(() => {
     if (nextReminder) {
       nav.navigate("PlanDetail", { id: nextReminder.id });
@@ -144,13 +204,35 @@ const Home = () => {
     void refetchTasks();
   }, [refetchTasks]);
 
-  // shortcut: shows info toast until Little Kitchen is implemented
-  const handleComingSoon = useCallback(
-    (feature: string) => {
-      showToast("info", `${feature} is coming soon.`);
-    },
-    [showToast],
-  );
+  useEffect(() => {
+    if (reducedMotion) {
+      headerAnim.value = 1;
+      headlineAnim.value = 1;
+      heroAnim.value = 1;
+      plannerAnim.value = 1;
+      gridAnim.value = 1;
+      reminderAnim.value = 1;
+      return;
+    }
+
+    headerAnim.value = withTiming(1, {
+      duration: 280,
+      easing: motion.easing.enter,
+    });
+    headlineAnim.value = withDelay(50, withSpring(1, motion.spring.mascot));
+    heroAnim.value = withDelay(110, withSpring(1, PLAYFUL_SPRING));
+    plannerAnim.value = withDelay(180, withSpring(1, motion.spring.mascot));
+    gridAnim.value = withDelay(240, withSpring(1, motion.spring.mascot));
+    reminderAnim.value = withDelay(300, withSpring(1, motion.spring.mascot));
+  }, [
+    gridAnim,
+    headerAnim,
+    headlineAnim,
+    heroAnim,
+    plannerAnim,
+    reducedMotion,
+    reminderAnim,
+  ]);
 
   return (
     <PullToRefreshScrollView
@@ -164,7 +246,7 @@ const Home = () => {
       onRefresh={handleRefresh}
       progressViewOffset={Math.max(insets.top + 8, 44)}
     >
-      <View style={styles.header}>
+      <Animated.View style={[styles.header, headerStyle]}>
         <Image
           source={require("@src/assets/images/logoFull.webp")}
           style={styles.logo}
@@ -181,9 +263,9 @@ const Home = () => {
         >
           <Notification size={17} color={colors["ink"]} />
         </TouchableOpacity>
-      </View>
+      </Animated.View>
 
-      <View style={styles.headline}>
+      <Animated.View style={[styles.headline, headlineStyle]}>
         <Text style={styles.date}>{dateFormatter(today).toUpperCase()}</Text>
 
         <Text style={styles.headlineTitle} numberOfLines={1} adjustsFontSizeToFit>
@@ -191,9 +273,9 @@ const Home = () => {
         </Text>
 
         <Text style={styles.headlineSubTitle}>{headlineSubtitle}</Text>
-      </View>
+      </Animated.View>
 
-      <View
+      <Animated.View
         style={[
           styles.heroCard,
           {
@@ -201,6 +283,7 @@ const Home = () => {
               ? colors["green"]
               : colors["indigo"],
           },
+          heroStyle,
         ]}
       >
         <MascotAnimation
@@ -240,42 +323,44 @@ const Home = () => {
             />
           </PressableScale>
         </View>
-      </View>
+      </Animated.View>
 
       <View style={styles.contentContainer}>
-        <Text style={styles.contentTitle}>Your little things.</Text>
+        <Animated.View style={[styles.plannerSection, plannerStyle]}>
+          <Text style={styles.contentTitle}>Your little things.</Text>
 
-        <PressableScale
-          haptic
-          style={styles.plannerCard}
-          onPress={handleOpenPlans}
-          accessibilityRole="button"
-          accessibilityLabel="Tiny Planner, Little plans, big days."
-        >
-          <View style={styles.plannerLeft}>
-            <ArrowUp
-              size={20}
-              strokeWidth={2.45}
-              color={colors["ink"]}
-              style={{ transform: [{ rotate: "45deg" }] }}
-            />
+          <PressableScale
+            haptic
+            style={styles.plannerCard}
+            onPress={handleOpenPlans}
+            accessibilityRole="button"
+            accessibilityLabel="Tiny Planner, Little plans, big days."
+          >
+            <View style={styles.plannerLeft}>
+              <ArrowUp
+                size={20}
+                strokeWidth={2.45}
+                color={colors["ink"]}
+                style={{ transform: [{ rotate: "45deg" }] }}
+              />
 
-            <View style={styles.plannerTextGroup}>
-              <Text style={styles.plannerTitle}>Tiny Planner</Text>
-              <Text style={styles.plannerSubtitle}>
-                Little plans, big days.
-              </Text>
+              <View style={styles.plannerTextGroup}>
+                <Text style={styles.plannerTitle}>Tiny Planner</Text>
+                <Text style={styles.plannerSubtitle}>
+                  Little plans, big days.
+                </Text>
+              </View>
             </View>
-          </View>
 
-          <Image
-            source={require("@src/assets/images/homePlanner.webp")}
-            style={styles.plannerIllustration}
-            contentFit="contain"
-          />
-        </PressableScale>
+            <Image
+              source={require("@src/assets/images/homePlanner.webp")}
+              style={styles.plannerIllustration}
+              contentFit="contain"
+            />
+          </PressableScale>
+        </Animated.View>
 
-        <View style={styles.grid}>
+        <Animated.View style={[styles.grid, gridStyle]}>
           <PressableScale
             haptic
             containerStyle={{ flex: 1 }}
@@ -308,9 +393,9 @@ const Home = () => {
             haptic
             containerStyle={{ flex: 1 }}
             style={[styles.gridButton, { backgroundColor: colors["green"] }]}
-            onPress={() => handleComingSoon("Little Kitchen")}
+            onPress={handleOpenLittleSparks}
             accessibilityRole="button"
-            accessibilityLabel="Little Kitchen, Made with love."
+            accessibilityLabel="Little Sparks, Spark deeper bonds."
           >
             <ArrowUp
               size={20}
@@ -320,40 +405,42 @@ const Home = () => {
             />
 
             <Image
-              source={require("@src/assets/images/homeKitchen.webp")}
+              source={require("@src/assets/images/homeSparks.webp")}
               style={styles.gridButtonIllustration}
               contentFit="contain"
             />
 
             <View style={styles.gridDescription}>
-              <Text style={styles.gridTitle}>Little Kitchen</Text>
+              <Text style={styles.gridTitle}>Little Sparks</Text>
 
-              <Text style={styles.gridSubTitle}>Made with love.</Text>
+              <Text style={styles.gridSubTitle}>Spark deeper bonds.</Text>
             </View>
           </PressableScale>
-        </View>
+        </Animated.View>
 
-        <PressableScale
-          scaleTo={0.98}
-          haptic
-          style={styles.reminderCard}
-          onPress={handleOpenReminder}
-          accessibilityRole="button"
-          accessibilityLabel={`A little reminder, ${reminderDetail}`}
-        >
-          <View style={styles.reminderIconBadge}>
-            <Calendar size={20} color={colors["ink"]} />
-          </View>
+        <Animated.View style={reminderStyle}>
+          <PressableScale
+            scaleTo={0.98}
+            haptic
+            style={styles.reminderCard}
+            onPress={handleOpenReminder}
+            accessibilityRole="button"
+            accessibilityLabel={`A little reminder, ${reminderDetail}`}
+          >
+            <View style={styles.reminderIconBadge}>
+              <Calendar size={20} color={colors["ink"]} />
+            </View>
 
-          <View style={styles.reminderText}>
-            <Text style={styles.reminderTitle}>A little reminder</Text>
-            <Text style={styles.reminderDetail} numberOfLines={1}>
-              {reminderDetail}
-            </Text>
-          </View>
+            <View style={styles.reminderText}>
+              <Text style={styles.reminderTitle}>A little reminder</Text>
+              <Text style={styles.reminderDetail} numberOfLines={1}>
+                {reminderDetail}
+              </Text>
+            </View>
 
-          <ArrowRight2 size={16} color={colors["ink"]} />
-        </PressableScale>
+            <ArrowRight2 size={16} color={colors["ink"]} />
+          </PressableScale>
+        </Animated.View>
       </View>
     </PullToRefreshScrollView>
   );
@@ -459,6 +546,9 @@ const styles = StyleSheet.create({
     color: colors["cream"],
   },
   contentContainer: {
+    gap: 8,
+  },
+  plannerSection: {
     gap: 8,
   },
   contentTitle: {

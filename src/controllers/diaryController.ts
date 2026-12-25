@@ -284,8 +284,13 @@ function useDiaryController() {
   });
 
   return {
-    createDiaryEntryService: (body: CreateDiaryEntryInput) =>
-      createDiaryEntryMutation.mutate(body),
+    createDiaryEntryService: (
+      body: CreateDiaryEntryInput,
+      onCreated?: (entryId?: string) => void,
+    ) =>
+      createDiaryEntryMutation.mutate(body, {
+        onSuccess: (response) => onCreated?.(response.data?.id),
+      }),
     updateDiaryEntryService: (body: UpdateDiaryEntryInput) =>
       updateDiaryEntryMutation.mutate(body),
     deleteDiaryEntryService: (

@@ -26,7 +26,7 @@ export type NotificationPreferences = {
   taskReminders: boolean;
   sharedActivity: boolean;
   sharedDiary: boolean;
-  mealReminders: boolean;
+  sparkReminders: boolean;
   partnerUpdates: boolean;
   togetherGrowth: boolean;
 };
@@ -35,7 +35,7 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
   taskReminders: true,
   sharedActivity: true,
   sharedDiary: true,
-  mealReminders: true,
+  sparkReminders: true,
   partnerUpdates: true,
   togetherGrowth: true,
 };
@@ -48,6 +48,7 @@ export type UserProfile = {
   coupleId: string | null;
   activeInviteCode: string | null;
   notifications: NotificationPreferences;
+  personalizeSparks: boolean;
 };
 
 export type AuthStateType = {
