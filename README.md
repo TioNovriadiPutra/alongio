@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/Expo-SDK_58-29272B?style=for-the-badge&logo=expo&logoColor=F8F1E5" alt="Expo SDK 58" />
   <img src="https://img.shields.io/badge/TypeScript-6.0-29272B?style=for-the-badge&logo=typescript&logoColor=A6A3E3" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Reanimated-4.7-29272B?style=for-the-badge&logoColor=E88C9F" alt="Reanimated 4" />
-  <img src="https://img.shields.io/badge/Lottie-24_Custom_60fps-29272B?style=for-the-badge&logoColor=A1C5A1" alt="Custom Lottie Mascots" />
+  <img src="https://img.shields.io/badge/Lottie-26_Custom_60fps-29272B?style=for-the-badge&logoColor=A1C5A1" alt="Custom Lottie Mascots" />
   <img src="https://img.shields.io/badge/Firebase-Auth_%26_Firestore-29272B?style=for-the-badge&logo=firebase&logoColor=F3D36B" alt="Firebase" />
 </p>
 
@@ -69,7 +69,7 @@ Most productivity apps feel like cold corporate spreadsheets. **Alongio** reimag
 
 - **Two Seamless Modes**: Switch effortlessly between **Personal Mode** (private plans, private diary entries, solo daily sparks &amp; bucket lists) and **Couple Mode** (shared routines, collaborative memories, locked-reveal daily sparks &amp; shared date wish jars)—with privacy respected by default.
 - **Crafted End-to-End**: Every token, component, illustration, Lottie animation, toast state, and responsive breakpoint (`320px → 440px`) is authored in one cohesive system ([`design/Alongio.figcraft`](design/Alongio.figcraft) — **11 pages**) before translating cleanly into React Native.
-- **Built for Tactile Delight**: Combines **UI-thread Reanimated 4 physics** with **24 custom 60fps Lottie cartoon assets**, all backed by `useReducedMotion()` accessibility fallbacks.
+- **Built for Tactile Delight**: Combines **UI-thread Reanimated 4 physics** with **26 custom 60fps Lottie cartoon assets**, all backed by `useReducedMotion()` accessibility fallbacks.
 
 ---
 
@@ -134,7 +134,7 @@ A warm editorial journaling space where entries remain private by default until 
 ### 3. Little Sparks — *Little sparks, deeper bonds.*
 > **Accent:** Matcha Green (`#A1C5A1`) · **Focus:** Daily connection ritual, shared wish jar, **Spark Magic** AI companion &amp; **Alongio Plus**
 
-Answer a zero-cost, context-aware **Daily Spark** prompt with **Locked Reveal** in Couple Mode (answers stay sealed until both reply), collect solo or shared bucket-list ideas in **Spark List** with *Pick Together* voting and 1-tap bridges into **Tiny Planner** &amp; **Heart Diary**, generate warm ideas or custom questions using **Spark Magic** (*Prompt-First + Optional Chips*), swipe **Card Decks** in *Live Draw Mode*, and revisit milestones in **Monthly Spark Wrapped**.
+Answer a zero-cost, context-aware **Daily Spark** prompt with **Locked Reveal** in Couple Mode (answers stay sealed until both reply), collect solo or shared ideas &amp; quotes in **Spark List** (`Little Date`, `Cozy Home`, `Adventure`, `Me-Time`, `Dream Someday`, `Little Talk`) with **Warm Reaction Stamps** (*Love it*, *Let's talk*, *Maybe later*), **Multi-Option Pick Together** inside a single card, and 1-tap bridges into **Tiny Planner** &amp; **Heart Diary**, generate warm ideas or custom questions using **Spark Magic** (*Prompt-First + Optional Chips* powered by Gemini behind `services/util-service`), swipe stacked **Card Decks** in *Live Draw Mode*, browse **Spark Archive**, and revisit milestones in **Monthly Spark Wrapped**.
 
 <table>
   <tr>
@@ -260,7 +260,7 @@ Every user journey ships with consistent, accessible feedback—**Success**, **E
 Alongio separates motion into **two clean layers** ([`design/MOTION.md`](design/MOTION.md)) so storytelling feels rich while core interactions stay razor-fast:
 
 1. **Functional UI Motion (React Native Reanimated 4)**: UI-thread worklets for button press (`90ms`), state changes (`180ms`), smooth sliding yellow tab pills (`mass: 1, stiffness: 260, damping: 30`), Gorhom bottom sheets (`240ms`), and keyboard-aware layouts.
-2. **2D Cartoon Storytelling (24 Custom Lottie Assets)**: Flat top-level vector layers (`0` precomp alpha mattes, 3D transforms, explicit keyframe end-values, `60 fps`) engineered specifically for native `lottie-android` and `lottie-ios` under React Native Fabric, with automatic static fallbacks when Reduce Motion is enabled.
+2. **2D Cartoon Storytelling (26 Custom Lottie Assets)**: Flat top-level vector layers (`0` precomp alpha mattes, 3D transforms, explicit keyframe end-values, `60 fps`) engineered specifically for native `lottie-android` and `lottie-ios` under React Native Fabric, with automatic static fallbacks when Reduce Motion is enabled.
 
 <table>
   <tr>
@@ -286,7 +286,7 @@ Alongio separates motion into **two clean layers** ([`design/MOTION.md`](design/
 </table>
 
 <details>
-<summary><strong>🎞️ Full Lottie Asset Inventory (24 Native-Ready MVP Files in <code>src/assets/animations/</code>)</strong></summary>
+<summary><strong>🎞️ Full Lottie Asset Inventory (26 Native-Ready MVP Files in <code>src/assets/animations/</code>)</strong></summary>
 
 | Asset | Module | Canvas | Motion Story |
 | :--- | :--- | :---: | :--- |
@@ -310,6 +310,8 @@ Alongio separates motion into **two clean layers** ([`design/MOTION.md`](design/
 | [`diary-state-empty.json`](src/assets/animations/diary-state-empty.json) | Heart Diary · Empty | `350×132` | Love-letter envelope float, heart seal beat & star glints |
 | [`diary-state-connect.json`](src/assets/animations/diary-state-connect.json) | Heart Diary · Connect | `350×132` | Paired mascots gentle hop inviting partner connection |
 | [`diary-state-pending.json`](src/assets/animations/diary-state-pending.json) | Heart Diary · Pending | `350×132` | Waiting envelope bob & hovering heart seal |
+| [`sparks-hero-personal.json`](src/assets/animations/sparks-hero-personal.json) | Little Sparks · Personal | `164×240` | Solo mascot warm sparkle float & gentle blink |
+| [`sparks-hero-shared.json`](src/assets/animations/sparks-hero-shared.json) | Little Sparks · Shared | `164×240` | Paired couple mascots lean-in & floating 4-point sparkle |
 | [`sparks-reveal-celebration.json`](src/assets/animations/sparks-reveal-celebration.json) | Little Sparks · Reveal | `350×240` | Golden wax seal pops open as paired cards fan out with sparkle burst |
 | [`sparks-magic-mixing.json`](src/assets/animations/sparks-magic-mixing.json) | Little Sparks · AI Load | `350×240` | Three orbiting 4-point sparkles swirling above paired mascots |
 | [`sparks-wish-jar-empty.json`](src/assets/animations/sparks-wish-jar-empty.json) | Little Sparks · Empty | `350×236` | Cream wish jar lid pop, floating sparkles & peeking mascots |
@@ -327,7 +329,7 @@ Alongio separates motion into **two clean layers** ([`design/MOTION.md`](design/
 | **Motion & Gestures** | `react-native-reanimated 4.7` · `react-native-gesture-handler 3.3` · `lottie-react-native 7.5` · `@gorhom/bottom-sheet 5` |
 | **Navigation** | `@react-navigation/native 7` · `@react-navigation/native-stack 7` · `@react-navigation/bottom-tabs 7` |
 | **State & Persistence** | `@tanstack/react-query 5` · `zustand 5` · `@react-native-async-storage/async-storage` |
-| **Backend & Services** | `@react-native-firebase/auth` · `@react-native-firebase/firestore` · Express 5 + TypeScript + Resend *(6-digit Email Verification & Password Reset OTP in `services/email-service/`)* · Express 5 + TypeScript Utility Service *(signed Cloudinary media cleanup in `services/util-service/`)* · Cloudinary *(profile & diary media)* |
+| **Backend & Services** | `@react-native-firebase/auth` · `@react-native-firebase/firestore` · Express 5 + TypeScript + Resend *(6-digit Email Verification & Password Reset OTP in `services/email-service/`)* · Express 5 + TypeScript Utility Service *(signed Cloudinary media cleanup & hardened Gemini Spark Magic AI endpoint in `services/util-service/`)* · Cloudinary *(profile & diary media)* |
 | **Forms, Media & Device** | `react-hook-form 7` · `expo-notifications` · `expo-image` · `expo-image-picker` · `expo-haptics` · `react-native-svg` · `date-fns 4` |
 | **Design & Prototyping** | FigCraft (`design/Alongio.figcraft`) · Tokenized Design System (`design/system/tokens.json`) |
 
@@ -349,9 +351,9 @@ alongio-v1/
 │   └── little-sparks.md     # Little Sparks & Alongio Plus specification
 ├── services/
 │   ├── email-service/       # Standalone Express 5 + TypeScript + Resend 6-digit OTP email service (port 3000)
-│   └── util-service/        # Standalone Express 5 + TypeScript utility service for signed Cloudinary cleanup (port 3001)
+│   └── util-service/        # Standalone Express 5 + TypeScript utility service for Cloudinary cleanup & Gemini Spark Magic AI (port 3001)
 └── src/
-    ├── assets/              # Bundled fonts, .webp illustrations, custom notification chime & 24 60fps Lottie JSONs
+    ├── assets/              # Bundled fonts, .webp illustrations, custom notification chime & 26 60fps Lottie JSONs
     ├── components/          # Shared primitives (MascotAnimation, Button, UIOTPInput, UIProfileImageInput) & custom UI (Toast)
     ├── controllers/         # TanStack Query mutation hooks coordinating UI loading, toasts & routing
     ├── interfaces/          # Shared TypeScript contracts & response DTOs
@@ -395,11 +397,12 @@ npm install
 # FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
 npm run dev
 
-# 5. (Optional) Run the standalone utility service locally (for background Cloudinary photo deletion)
+# 5. (Optional) Run the standalone utility service locally (Cloudinary photo deletion & Spark Magic AI)
 cd ../util-service
 npm install
 # Create services/util-service/.env with synthetic placeholders replaced by your own sandbox values:
 # PORT=3001
+# ALLOWED_ORIGINS=
 # FIREBASE_PROJECT_ID=your-firebase-project-id
 # FIREBASE_CLIENT_EMAIL=firebase-adminsdk@your-project.iam.gserviceaccount.com
 # FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
@@ -407,6 +410,12 @@ npm install
 # CLOUDINARY_API_KEY=your_cloudinary_api_key
 # CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 # CLOUDINARY_ALLOWED_PREFIX=
+# SPARK_MAGIC_ENABLED=true
+# GEMINI_API_KEY=your_gemini_api_key
+# GEMINI_MODEL=gemini-3.5-flash-lite
+# SPARK_MAGIC_FREE_LIMIT=3
+# SPARK_MAGIC_PLUS_LIMIT=40
+# GEMINI_DAILY_CAP=300
 npm run dev
 
 # 6. Run a local Expo Development Build from the repo root (requires your own Firebase sandbox config)
@@ -467,8 +476,9 @@ main ──▶ feature/new ──▶ feature/new-dev (+ pull origin dev) ──�
 - [x] Full React Native **Couple Space (`Us`) & Together Growth** (6-character invite codes with 24h expiry, live invitation status & cancellation, partner review & transactional pairing, connection management & disconnect cleanup, live `Shared plans` hub, profile-to-couple member sync, real-time **Together Growth** monthly progress, empty state, and transactional perfect-month / 60fps Lottie level-up celebrations)
 - [x] Full React Native **Home Launcher (Personal & Couple Mode)** (mode-aware greeting & surface switching, 60fps one-shot Personal & Shared Space Lottie mascots with clean mode-switch reload, live `A little reminder` card backed by upcoming planner tasks with empty/error retry & pull-to-refresh, and quick feature launcher tiles)
 - [x] Full React Native **Heart Diary (Personal & Couple Mode)** (real-time Firestore Personal & Shared memories with atomic Personal ↔ Shared migration, monthly `DiaryHistory`, editorial Add/Edit composer with mood stamps & Cloudinary photo attachments, hard delete + non-blocking background Cloudinary cleanup via `services/util-service`, persistent Daily Mood check-ins in `profiles/{uid}/dailyMoods/{dateKey}`, 5 custom 60fps Lottie assets, and custom pull-to-refresh)
-- [x] Complete **Little Sparks** (25 screens across 7 sections) & **Alongio Plus** (Global USD + Indonesia IDR + native App Store / Google Play billing handoff) designs + 5 custom 60fps Lottie storytelling assets
-- [ ] **In Progress**: **Little Sparks** (React Native + Spark Magic AI + native StoreKit/Play Billing) and **Little Updates**
+- [x] Complete **Little Sparks** (27 screens across 8 sections) & **Alongio Plus** (Global USD + Indonesia IDR + native App Store / Google Play billing handoff) designs + 7 custom 60fps Lottie storytelling assets
+- [x] Full React Native **Little Sparks (Personal & Couple Mode)** (Daily Spark with context-aware Layer-1 prompts, pre-connection sealed invite with automatic couple migration, Locked Reveal & 60fps Lottie celebration, Spark List with `Little Date` / `Little Talk` categories, Warm Reaction Stamps, Multi-Option Pick Together inside a single card & 1-tap bridges into Tiny Planner and Heart Diary, anti-spam tap guard, Card Decks + fluid stacked Reanimated Live Draw Mode & Deck Complete, 14-day Spark Archive, Monthly Spark Wrapped, and hardened Gemini **Spark Magic** AI in `services/util-service` with server-side monthly quota, global daily cap, burst/in-flight guards, `x-goog-api-key` header & 2-layer off-topic guardrails)
+- [ ] **In Progress**: **Alongio Plus** (*One Plan for Two* entitlement, Paywall & native StoreKit/Play Billing) and **Little Updates**
 
 ---
 
